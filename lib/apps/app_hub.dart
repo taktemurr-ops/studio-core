@@ -640,12 +640,21 @@ class AppToolPage extends StatefulWidget {
 }
 
 class _AppToolPageState extends State<AppToolPage> {
-  late final ToolContext _ctx = ToolContext(
-    toolId: widget.tool.id,
-    lang: widget.lang,
-    store: widget.services.storeFor(widget.tool.id),
-    services: widget.services,
-  );
+  late ToolContext _ctx = _makeCtx();
+
+  ToolContext _makeCtx() => ToolContext(
+        toolId: widget.tool.id,
+        lang: widget.lang,
+        store: widget.services.storeFor(widget.tool.id),
+        services: widget.services,
+      );
+
+  @override
+  void didUpdateWidget(AppToolPage old) {
+    super.didUpdateWidget(old);
+    // Dil ya da araç değişirse araç yeni bağlamla yeniden kurulur.
+    if (old.lang != widget.lang || old.tool.id != widget.tool.id || old.services != widget.services) _ctx = _makeCtx();
+  }
 
   @override
   void dispose() {
@@ -697,7 +706,7 @@ class _AppToolPageState extends State<AppToolPage> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 760),
-                  child: Builder(builder: (c) => tool.builder(c, _ctx)),
+                  child: KeyedSubtree(key: ValueKey('${tool.id}|${widget.lang}'), child: Builder(builder: (c) => tool.builder(c, _ctx))),
                 ),
               ),
             ),

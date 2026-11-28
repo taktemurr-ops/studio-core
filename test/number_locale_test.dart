@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_core/apps/apps.dart';
 
@@ -40,5 +41,21 @@ void main() {
     expect(parseNumber(formatNumber(1234.5)), 1234.5);
     NumberLocale.lang = 'ja';
     expect(formatNumber(2.5), '2.5');
+  });
+
+  testWidgets('AppResult: sayı RTL dilde soldan sağa, büyük değer kırılmaz', (t) async {
+    await t.pumpWidget(MaterialApp(
+      home: AppLook(
+        style: const ApprovedHubStyle(),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(body: SizedBox(width: 240, child: AppResult(label: 'هجري', value: '19.06.1448 AH', lang: 'ar', big: true))),
+        ),
+      ),
+    ));
+    final txt = t.widget<Text>(find.text('19.06.1448 AH'));
+    expect(txt.textDirection, TextDirection.ltr);
+    expect(txt.maxLines, 1);
+    expect(find.byType(FittedBox), findsOneWidget);
   });
 }
