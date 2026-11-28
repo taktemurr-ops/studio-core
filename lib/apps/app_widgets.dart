@@ -228,14 +228,7 @@ class AppResult extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(children: [
           Expanded(child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 15))),
-          Flexible(
-            child: Text(value,
-                textAlign: TextAlign.end,
-                style: TextStyle(
-                    color: big ? s.number : Colors.white,
-                    fontSize: big ? 28 : 18,
-                    fontWeight: big ? FontWeight.w900 : FontWeight.w700)),
-          ),
+          Flexible(child: _value(s)),
           IconButton(
             visualDensity: VisualDensity.compact,
             tooltip: appTx('copied', lang),
@@ -245,6 +238,22 @@ class AppResult extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  /// Sayı/tarih gibi sağdan sola harf içermeyen değerler RTL dillerde de
+  /// soldan sağa yazılır ("19.06.1448 AH" → "AH 8 … 144" olmasın); büyük
+  /// değerler satır kırılmadan sığacak kadar küçültülür.
+  Widget _value(AppLook s) {
+    final ltr = !RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]').hasMatch(value);
+    final text = Text(value,
+        textAlign: TextAlign.end,
+        textDirection: ltr ? TextDirection.ltr : null,
+        maxLines: big ? 1 : null,
+        softWrap: !big,
+        style: TextStyle(
+            color: big ? s.number : Colors.white, fontSize: big ? 28 : 18, fontWeight: big ? FontWeight.w900 : FontWeight.w700));
+    if (!big) return text;
+    return FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: text);
   }
 
   void _copy(BuildContext context) {
