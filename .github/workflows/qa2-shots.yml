@@ -20,10 +20,17 @@ jobs:
       - name: Görüntüler (base64, küçük JPEG)
         if: always()
         run: |
-          for f in shots/*.png; do
-            convert "$f" -resize 720x720\> -quality 70 "${f%.png}.jpg"
-            echo "=====IMG $(basename "${f%.png}") $(base64 -w0 "${f%.png}.jpg")"
-          done
+          pip install --quiet pillow
+          python3 - <<'PY'
+          import glob, base64, io, os
+          from PIL import Image
+          for f in sorted(glob.glob('shots/*.png')):
+              im = Image.open(f).convert('RGB')
+              im.thumbnail((720, 720))
+              b = io.BytesIO()
+              im.save(b, 'JPEG', quality=70)
+              print('=====IMG', os.path.basename(f)[:-4], base64.b64encode(b.getvalue()).decode())
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
