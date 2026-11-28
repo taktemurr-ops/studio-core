@@ -1,6 +1,7 @@
 name: QA online (geçici teşhis)
 on:
-  workflow_dispatch:
+  push:
+    branches: [qa-online]
 permissions:
   contents: read
 jobs:
