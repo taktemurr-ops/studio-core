@@ -810,10 +810,10 @@ class _OnlineTableState extends State<OnlineTable> {
           ),
         ),
       // Balonlar altta, ipucu düğmesinin üstünde: üstteki hedef/sıra satırını kapatmaz.
-      Positioned(
+      PositionedDirectional(
         bottom: MediaQuery.paddingOf(context).bottom + 84,
-        left: 12,
-        right: 64,
+        start: 12,
+        end: 64,
         child: IgnorePointer(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (final b in _bubbles.take(3))
@@ -821,14 +821,19 @@ class _OnlineTableState extends State<OnlineTable> {
                 color: Theme.of(context).colorScheme.surfaceContainerHigh.withValues(alpha: 0.95),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Text('${_name(b.$1.seat)}: ${_text(b.$1)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                  // Ad ve mesaj yön yalıtımıyla: Arapça ad + Latin mesaj (ya da
+                  // tersi) karışıp ters dizilmesin.
+                  child: Text('\u2068${_name(b.$1.seat)}\u2069: \u2068${_text(b.$1)}\u2069',
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                 ),
               ),
           ]),
         ),
       ),
-      Positioned(
-        right: 10,
+      // Sağdan sola dillerde düğmeler başlangıç kenarına değil bitiş kenarına
+      // (aynalanmış yerleşim; duraklat düğmesinin karşısı).
+      PositionedDirectional(
+        end: 10,
         bottom: MediaQuery.paddingOf(context).bottom + 120,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           FloatingActionButton.small(heroTag: 'chat', tooltip: app.t('chat'), onPressed: _chat, child: const Icon(Icons.chat_bubble)),
