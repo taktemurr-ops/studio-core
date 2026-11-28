@@ -1260,7 +1260,13 @@ class _RoundTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
+    // Yatay tablette masa ekranın yarısını geçmesin: altındaki "Arkadaş çağır"
+    // ve "Botlarla başla" düğmeleri kaydırmadan görünsün.
+    final maxH = MediaQuery.sizeOf(context).height * 0.42;
+    return Center(
+        child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxH * 1.25),
+      child: AspectRatio(
       aspectRatio: 1.25,
       child: LayoutBuilder(builder: (context, c) {
         final w = c.maxWidth, h = c.maxHeight;
@@ -1309,6 +1315,6 @@ class _RoundTable extends StatelessWidget {
             }),
         ]);
       }),
-    );
+    )));
   }
 }
