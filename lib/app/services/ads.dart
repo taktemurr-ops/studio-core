@@ -1,3 +1,4 @@
+import 'lazy_ads.dart';
 import 'store_backend.dart';
 
 /// Ad abstraction. Google Play / App Store builds use Google AdMob (UMP
@@ -21,7 +22,10 @@ abstract class AdsService {
 
   int get failures;
 
-  static AdsService create() => StoreBackends.current.createAds();
+  /// Reklam SDK'sı geç başlatılır (bkz. [LazyAdsService]): çocuk modunda
+  /// yalnızca ebeveyn kapısından sonraki ilk ödüllü istekte, diğerlerinde
+  /// ilk kareden sonra.
+  static AdsService create() => LazyAdsService.wrap(StoreBackends.current.createAds());
 }
 
 class NoAdsService implements AdsService {

@@ -5,11 +5,12 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../ad_ids.dart';
 import 'ads.dart';
+import 'lazy_ads.dart';
 
 AdsService createAdsService() =>
     (Platform.isAndroid || Platform.isIOS) ? AdMobService() : NoAdsService();
 
-class AdMobService implements AdsService {
+class AdMobService implements AdsService, RewardedReadiness {
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
   bool _ready = false;
@@ -21,6 +22,9 @@ class AdMobService implements AdsService {
 
   @override
   int get failures => _failures;
+
+  @override
+  bool get rewardedReady => _rewarded != null;
 
   String get _interstitialId =>
       Platform.isAndroid ? AdIds.androidInterstitial : AdIds.iosInterstitial;

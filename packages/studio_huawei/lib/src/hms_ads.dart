@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:huawei_ads/huawei_ads.dart' as hw;
 import 'package:studio_core/app/ad_ids.dart';
 import 'package:studio_core/app/services/ads.dart';
+import 'package:studio_core/app/services/lazy_ads.dart';
 
 /// Huawei Petal Ads: ödüllü ve geçiş reklamı.
 ///
@@ -13,7 +14,7 @@ import 'package:studio_core/app/services/ads.dart';
 ///   yalnızca kişiselleştirilmemiş reklam; çocuk modunda geçiş reklamı
 ///   bu katmanda da reddedilir;
 /// * yükleme hataları tolere edilir: oyun reklamı hiç beklemez.
-class HmsAdsService implements AdsService {
+class HmsAdsService implements AdsService, RewardedReadiness {
   bool _ready = false;
   bool _child = false;
   bool _personalized = false;
@@ -33,6 +34,9 @@ class HmsAdsService implements AdsService {
 
   @override
   int get failures => _failures;
+
+  @override
+  bool get rewardedReady => _rewarded != null && _rewardedLoaded;
 
   hw.AdParam get _param => hw.AdParam(
         options: hw.RequestOptions(

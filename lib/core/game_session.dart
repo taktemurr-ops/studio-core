@@ -121,6 +121,15 @@ class GameSession {
 
   LevelSpec get nextCampaignSpec => campaignSpec(save.currentLevel);
 
+  /// [playing] kazanılırsa "Sonraki" ile açılacak bölümün tahmini (arka
+  /// planda önceden üretmek için). Kampanya dışı modlarda null.
+  LevelSpec? predictNextAfterWin(LevelSpec playing) {
+    if (playing.mode != GameModeId.campaign) return null;
+    final level = playing.levelId == save.currentLevel ? save.currentLevel + 1 : save.currentLevel;
+    if (level < 1) return null;
+    return planner.spec(level, difficultyOffset: adaptive.offsetAfter(true));
+  }
+
   void _emit(String key, [int n = 1]) {
     if (n == 0) return;
     save.addStat(key, n);

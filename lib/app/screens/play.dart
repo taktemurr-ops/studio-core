@@ -14,6 +14,7 @@ import '../services/gen_runner_stub.dart' if (dart.library.io) '../services/gen_
 import '../game_api.dart';
 import '../parental_gate.dart';
 import '../services/audio.dart';
+import '../services/level_prefetch.dart';
 import '../services/portal.dart';
 import '../studio_ui.dart';
 import '../theme.dart';
@@ -76,19 +77,34 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   @override
   void dispose() {
     Portal.gameplayStop();
+    _prefetch.dispose();
     super.dispose();
   }
+
+  /// Sonraki bölüm arka planda önceden üretilir (en fazla 1, ekrandan
+  /// çıkınca iptal).
+  final LevelPrefetcher _prefetch = LevelPrefetcher(startBackgroundBuild);
 
   Future<void> _generate() async {
     await Future<void>.delayed(const Duration(milliseconds: 16));
     final app = ref.read(appStateProvider);
     try {
-      final g = await runBuild(app.config.rules, _spec);
+      final rules = app.config.rules;
+      GeneratedLevel? g;
+      final ready = _prefetch.take(rules, _spec);
+      _prefetch.cancelAll();
+      if (ready != null) {
+        try {
+          g = await ready;
+        } catch (_) {/* önceden üretim olmadı: normal üretim */}
+      }
+      g ??= await runBuild(rules, _spec);
       if (!mounted) return;
       setState(() => _level = g);
       _clock
         ..reset()
         ..start();
+      _prefetchNext(app);
       if (_spec.levelId == 1 && _spec.mode == GameModeId.campaign && app.save.stat('tutorial_seen') == 0) {
         app.save.stats['tutorial_seen'] = 1;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -99,6 +115,12 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       await app.errors.record(ErrorCategory.levelGen, e);
       if (mounted) setState(() => _error = e);
     }
+  }
+
+  void _prefetchNext(AppState app) {
+    if (widget.match != null || widget.external) return;
+    final next = app.session.predictNextAfterWin(_spec);
+    if (next != null) _prefetch.prefetch(app.config.rules, next);
   }
 
   String get _title {

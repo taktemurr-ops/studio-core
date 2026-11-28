@@ -275,6 +275,10 @@ class AdaptiveDifficulty {
     }
   }
 
+  /// Bir sonuç daha eklenseydi uygulanacak fark (önceden üretim tahmini;
+  /// kaydı değiştirmez).
+  int offsetAfter(bool win) => (AdaptiveDifficulty(recent)..record(win)).offset;
+
   /// -2..+1 offset applied to the planned difficulty.
   int get offset {
     if (recent.length < 3) return 0;
