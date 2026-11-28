@@ -134,35 +134,80 @@ class AppNumberField extends StatelessWidget {
   }
 }
 
-/// Metindeki sayıyı okur: "1.234,5" ve "1,234.5" biçimlerini anlar.
+/// Sayı gösteriminde kullanılan dil. Araç sayfası açılınca [AppToolPage]
+/// ayarlar; varsayılan 'en' (nokta). Ondalık ayırıcısı virgül olan dillerde
+/// [formatNumber] ve [localizeDecimal] virgül yazar.
+class NumberLocale {
+  NumberLocale._();
+  static String lang = 'en';
+
+  /// Ondalık ayırıcısı nokta olan diller (CLDR); diğerlerinde virgül.
+  static const Set<String> dotLangs = {'en', 'he', 'ja', 'ko', 'zh', 'hi', 'bn', 'th', 'ms', 'fil', 'ur', 'ar', 'fa'};
+
+  static bool get comma => !dotLangs.contains(lang);
+  static String get decimal => comma ? ',' : '.';
+}
+
+/// "12.5" gibi makine biçimindeki sayı metnini yerel ondalık ayırıcıyla yazar.
+String localizeDecimal(String s) => NumberLocale.comma ? s.replaceAll('.', ',') : s;
+
+extension LocalDecimal on String {
+  /// [localizeDecimal] kısayolu: `x.toStringAsFixed(2).dec`.
+  String get dec => localizeDecimal(this);
+}
+
+const String _arabicIndic = '٠١٢٣٤٥٦٧٨٩', _persian = '۰۱۲۳۴۵۶۷۸۹';
+
+/// Metindeki sayıyı okur: "1.234,5", "1,234.5", "1.000.000", "١٢٫٥" ve
+/// "۱۲" biçimlerini anlar. Tek ayırıcıdan sonra tam 3 rakam varsa (ör.
+/// "1.000") yerel ayara göre binlik sayılır: virgüllü dillerde nokta,
+/// noktalı dillerde virgül binliktir.
 double? parseNumber(String raw) {
-  var s = raw.trim().replaceAll(' ', '').replaceAll(' ', '');
+  var s = raw.trim().replaceAll(RegExp('[\\s   \']'), '');
+  for (var i = 0; i < 10; i++) {
+    s = s.replaceAll(_arabicIndic[i], '$i').replaceAll(_persian[i], '$i');
+  }
+  s = s.replaceAll('٫', '.').replaceAll('٬', ',').replaceAll('−', '-');
   if (s.isEmpty) return null;
+  final commas = ','.allMatches(s).length, dots = '.'.allMatches(s).length;
   final comma = s.lastIndexOf(',');
   final dot = s.lastIndexOf('.');
+  bool thousandsTail(int i) {
+    final tail = s.substring(i + 1);
+    final head = s.substring(0, i).replaceAll('-', '').replaceAll('+', '');
+    return RegExp(r'^\d{3}$').hasMatch(tail) && head.isNotEmpty && !head.startsWith('0');
+  }
+
   if (comma >= 0 && dot >= 0) {
     if (comma > dot) {
       s = s.replaceAll('.', '').replaceAll(',', '.');
     } else {
       s = s.replaceAll(',', '');
     }
+  } else if (dots > 1) {
+    s = s.replaceAll('.', '');
+  } else if (commas > 1) {
+    s = s.replaceAll(',', '');
   } else if (comma >= 0) {
-    s = s.replaceAll(',', '.');
+    s = !NumberLocale.comma && thousandsTail(comma) ? s.replaceAll(',', '') : s.replaceAll(',', '.');
+  } else if (dot >= 0 && NumberLocale.comma && thousandsTail(dot)) {
+    s = s.replaceAll('.', '');
   }
   return double.tryParse(s);
 }
 
-/// Sayıyı okunur biçimde yazar (en fazla [digits] ondalık, sondaki sıfırlar atılır).
+/// Sayıyı okunur biçimde yazar (en fazla [digits] ondalık, sondaki sıfırlar
+/// atılır); ondalık ayırıcı [NumberLocale]'a göredir.
 String formatNumber(double v, {int digits = 6}) {
   if (v.isNaN || v.isInfinite) return '—';
-  if (v != 0 && (v.abs() >= 1e12 || v.abs() < 1e-6)) return v.toStringAsExponential(4);
+  if (v != 0 && (v.abs() >= 1e12 || v.abs() < 1e-6)) return localizeDecimal(v.toStringAsExponential(4));
   var s = v.toStringAsFixed(digits);
   if (s.contains('.')) {
     s = s.replaceFirst(RegExp(r'0+$'), '');
     if (s.endsWith('.')) s = s.substring(0, s.length - 1);
   }
   if (s == '-0') s = '0';
-  return s;
+  return localizeDecimal(s);
 }
 
 /// Kopyalanabilir sonuç satırı.
