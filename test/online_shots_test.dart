@@ -15,6 +15,7 @@ import 'package:studio_core/app/app_state.dart';
 import 'package:studio_core/app/approved_hub.dart';
 import 'package:studio_core/app/bootstrap.dart';
 import 'package:studio_core/app/game_api.dart';
+import 'package:studio_core/app/hub.dart';
 import 'package:studio_core/app/screens/home.dart';
 import 'package:studio_core/app/services/ads.dart';
 import 'package:studio_core/app/services/audio.dart';
@@ -55,7 +56,7 @@ class _BoardState extends State<_Board> {
     super.initState();
     if (widget.finishAfterMs > 0) {
       Future<void>.delayed(Duration(milliseconds: widget.finishAfterMs), () {
-        if (mounted) widget.ctx.finish(const RoundResult(won: true, score: 300, stars: 2, seconds: 95));
+        if (mounted) widget.ctx.finish(RoundResult(won: true, score: 300, stars: 2, seconds: 95));
       });
     }
   }
