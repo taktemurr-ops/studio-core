@@ -65,7 +65,10 @@ class _ArcadeDuelStageState extends State<ArcadeDuelStage> with SingleTickerProv
   static const double _grid = 4;
   late final Ticker _ticker;
   StreamSubscription<(int, String)>? _sub;
-  final Stopwatch _clock = Stopwatch()..start();
+  /// Kare saatinden (Ticker) ölçülen geçen süre: gerçek cihazda ekran
+  /// yenilemesiyle, testlerde sahte zamanla ilerler (Stopwatch sahte zamanda
+  /// ilerlemiyordu; çok istemcili testler gerçek saniyeler bekliyordu).
+  int _clockMs = 0;
   Duration _last = Duration.zero;
   double _acc = 0;
   bool _ended = false;
@@ -98,7 +101,7 @@ class _ArcadeDuelStageState extends State<ArcadeDuelStage> with SingleTickerProv
   // uzak girdinin görülen dokunma/kaydırma sayaçları
   final Map<int, int> _seenTaps = {}, _seenUps = {};
 
-  int get _now => _clock.elapsedMilliseconds;
+  int get _now => _clockMs;
   DuelSim get _duel => sim as DuelSim;
 
   @override
@@ -182,6 +185,7 @@ class _ArcadeDuelStageState extends State<ArcadeDuelStage> with SingleTickerProv
     if (!mounted) return;
     final dt = _last == Duration.zero ? 0.0 : (t - _last).inMicroseconds / 1e6;
     _last = t;
+    _clockMs = t.inMilliseconds;
     final now = _now;
     if (sync.takeDemoted()) _acc = 0;
     final resume = sync.takeResume();
