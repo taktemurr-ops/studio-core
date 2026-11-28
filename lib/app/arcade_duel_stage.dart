@@ -44,6 +44,11 @@ class ArcadeDuelStage extends StatefulWidget {
     this.sound,
   });
 
+  /// Testler: bu cihazın oyuncusunu da yapay zekâ oynar (çok istemcili
+  /// maç testlerinde her istemci kendi tarafını ağ üzerinden oynar).
+  @visibleForTesting
+  static bool autopilot = false;
+
   @override
   State<ArcadeDuelStage> createState() => _ArcadeDuelStageState();
 }
@@ -136,6 +141,14 @@ class _ArcadeDuelStageState extends State<ArcadeDuelStage> with SingleTickerProv
   // ---- girdi ----
 
   ArcadeInput _localInput() {
+    if (ArcadeDuelStage.autopilot && link != null) {
+      // Gösterim kopyasında bu cihazın oyuncusu her zaman alttadır.
+      final b = widget.bot(view);
+      _down = b.down;
+      _px = b.x;
+      _py = b.y;
+      return b;
+    }
     final i = ArcadeInput(down: _down, x: _px, y: _py, tap: _tapEdge, swipe: _upEdge ? 0 : -1);
     _tapEdge = false;
     _upEdge = false;
