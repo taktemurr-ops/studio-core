@@ -214,11 +214,20 @@ void main() {
           await _shot(tester, '${tag}_3_masa_kopma');
           final pause = find.byIcon(Icons.pause_rounded);
           await tester.tap(pause.first);
-          await tester.pump(const Duration(milliseconds: 600));
-          await tester.tap(find.byIcon(Icons.exit_to_app_rounded).first);
-          await tester.pump(const Duration(milliseconds: 600));
-          expect(find.byKey(const ValueKey('leave-match-dialog')), findsOneWidget);
+          for (var i = 0; i < 10; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await _shot(tester, '${tag}_3b_duraklat');
+          final quit = find.byIcon(Icons.exit_to_app_rounded);
+          if (quit.evaluate().isNotEmpty) {
+            await tester.tap(quit.last);
+            for (var i = 0; i < 6; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+          }
           await _shot(tester, '${tag}_4_cikis_onayi');
+          expect(find.byKey(const ValueKey('leave-match-dialog')), findsOneWidget);
           await tester.tap(find.text(st.t('cancel')).last);
           await tester.pump(const Duration(milliseconds: 600));
           await tester.pumpWidget(const SizedBox());
