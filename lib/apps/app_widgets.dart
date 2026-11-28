@@ -243,7 +243,7 @@ class AppResult extends StatelessWidget {
   /// Sayı/tarih gibi sağdan sola harf içermeyen değerler RTL dillerde de
   /// soldan sağa yazılır ("19.06.1448 AH" → "AH 8 … 144" olmasın); büyük
   /// değerler satır kırılmadan sığacak kadar küçültülür.
-  Widget _value(AppLook s) {
+  Widget _value(ApprovedHubStyle s) {
     final ltr = !RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]').hasMatch(value);
     final text = Text(value,
         textAlign: TextAlign.end,
