@@ -112,6 +112,9 @@ class Client {
 
   /// Hamle reddedildi: masa sunucudaki geçmişten yeniden kurulur (OnlineTable._resync).
   Future<void> resync() async {
+    // OnlineTable ile aynı: art arda yeniden kurma sınırlı (bitmiş maça yazma
+    // denemesi sonsuz döngü yapmasın).
+    if (resyncs >= 3) return;
     final fresh = await b.rejoin(m.id, ended: true);
     if (fresh == null) return;
     resyncs++;

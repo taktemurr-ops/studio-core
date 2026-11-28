@@ -25,6 +25,21 @@ const avatars = ['🦊', '🐼', '🦁', '🐯', '🐻', '🐨', '🐸', '🐵',
 
 String avatarOf(int i) => avatars[i.clamp(0, avatars.length - 1)];
 
+/// Liste satırındaki avatar: büyük yazı ölçeğinde de satır yüksekliğine sığar
+/// (eskiden 1,3 yazı ölçeğinde emoji ListTile'ın 56 px'lik yerine sığmıyordu).
+class AvatarBox extends StatelessWidget {
+  final int avatar;
+  final double size;
+  const AvatarBox(this.avatar, {super.key, this.size = 40});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: size,
+        height: size,
+        child: FittedBox(child: Text(avatarOf(avatar), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 40))),
+      );
+}
+
 /// Çevrimiçi kapalıyken ya da açılamazsa kullanıcıya kısa bilgi verir.
 Future<bool> _ensureOnline(BuildContext context, AppState app) async {
   final ok = await Online.instance.start();
@@ -288,7 +303,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
           child: ListView(padding: const EdgeInsets.all(16), children: [
             Card(
               child: ListTile(
-                leading: Text(avatarOf(p.avatar), style: const TextStyle(fontSize: 34)),
+                leading: AvatarBox(p.avatar, size: 42),
                 title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text('${app.t(leagueKeys[leagueTier(rating)])} · ${app.t('rating')}: $rating'),
               ),
@@ -349,7 +364,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
               for (final f in _atTable)
                 Card(
                   child: ListTile(
-                    leading: Text(avatarOf(f.avatar), style: const TextStyle(fontSize: 28)),
+                    leading: AvatarBox(f.avatar, size: 36),
                     title: Text(f.name),
                     subtitle: Text(app.t('friend_at_table')),
                     trailing: FilledButton(
@@ -375,7 +390,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
               for (final t in _tables!)
                 Card(
                   child: ListTile(
-                    leading: Text(avatarOf(t.hostAvatar), style: const TextStyle(fontSize: 28)),
+                    leading: AvatarBox(t.hostAvatar, size: 36),
                     title: Text(t.hostName, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Row(children: [
                       _seatDots(t.taken, t.size),
@@ -502,7 +517,7 @@ class _WaitingRoomState extends State<WaitingRoom> {
               : ListView(shrinkWrap: true, children: [
                   for (final f in friends)
                     ListTile(
-                      leading: Text(avatarOf(f.avatar), style: const TextStyle(fontSize: 26)),
+                      leading: AvatarBox(f.avatar, size: 34),
                       title: Text(f.name),
                       trailing: sent.contains(f.uid)
                           ? const Icon(Icons.check_circle)
@@ -599,6 +614,8 @@ class _OnlineTableState extends State<OnlineTable> {
   late OnlineMatchLink _link = OnlineMatchLink(m);
   int _gen = 0;
   bool _resyncing = false;
+  int _resyncBurst = 0;
+  DateTime? _lastResync;
   Set<int> _shownDropped = const {};
   final ValueNotifier<String> _rematchNote = ValueNotifier('');
   bool _leftMatch = false;
@@ -661,6 +678,13 @@ class _OnlineTableState extends State<OnlineTable> {
   /// hamleleri yeniden oynar. Böylece hiçbir cihaz masadan ayrışmış kalmaz.
   Future<void> _resync() async {
     if (_resyncing || !mounted) return;
+    // Art arda yeniden kurma sınırlı: maç bitmişse ya da kurallar sürekli
+    // reddediyorsa sonsuz döngüye girilmez (10 sn'de en çok 3 kez).
+    final now = DateTime.now();
+    if (_lastResync != null && now.difference(_lastResync!).inSeconds > 10) _resyncBurst = 0;
+    if (_resyncBurst >= 3) return;
+    _resyncBurst++;
+    _lastResync = now;
     _resyncing = true;
     showToast(context, netResyncing(lang));
     final fresh = await Online.instance.backend?.rejoin(m.id, ended: true).catchError((Object _) => null);
@@ -953,7 +977,7 @@ class _OnlineTableState extends State<OnlineTable> {
         for (var i = 0; i < m.seats.length; i++)
           if (i != m.mySeat && !m.seats[i].bot)
             ListTile(
-              leading: Text(avatarOf(m.seats[i].avatar), style: const TextStyle(fontSize: 26)),
+              leading: AvatarBox(m.seats[i].avatar, size: 34),
               title: Text(m.seats[i].name),
               trailing: Wrap(children: [
                 IconButton(
@@ -1086,7 +1110,7 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
           if (_friends.isEmpty) Text(app.t('no_friends')),
           for (final f in _friends)
             ListTile(
-              leading: Text(avatarOf(f.avatar), style: const TextStyle(fontSize: 26)),
+              leading: AvatarBox(f.avatar, size: 34),
               title: Text(f.name),
               subtitle: Text('${app.t(leagueKeys[leagueTier(f.ratingFor(app.config.gameId))])} · ${f.ratingFor(app.config.gameId)}'),
             ),
