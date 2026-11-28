@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_core/app/services/ads.dart';
+import 'package:studio_core/app/services/lazy_ads.dart';
 import 'package:studio_core/app/services/purchases.dart';
 import 'package:studio_core/app/services/store_backend.dart';
 import 'package:studio_core/core/monetization.dart';
@@ -25,12 +26,16 @@ void main() {
     expect(StoreBackends.current, isNot(isA<HuaweiStoreBackend>()));
     StoreFlavor.debugOverride = StoreKind.huawei;
     expect(StoreBackends.current, isA<HuaweiStoreBackend>());
-    expect(AdsService.create(), isA<HmsAdsService>());
+    // Petal Ads da geç başlatılır (çocuk modunda ilk ödüllü isteğe kadar SDK'ya dokunulmaz).
+    final ads = AdsService.create();
+    expect(ads, isA<LazyAdsService>());
+    expect((ads as LazyAdsService).inner, isA<HmsAdsService>());
     expect(PurchaseService.create(), isA<HmsPurchaseService>());
   });
 
   test('Android dışında (test ortamı) sessizce kapalı', () async {
     final ads = HmsAdsService();
+    expect(ads.rewardedReady, isFalse);
     expect(await ads.init(underAge: false, personalized: true), isFalse);
     expect(ads.available, isFalse);
     expect(await ads.showInterstitial(), isFalse);
