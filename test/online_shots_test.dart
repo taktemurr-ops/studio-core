@@ -22,6 +22,7 @@ import 'package:studio_core/app/services/audio.dart';
 import 'package:studio_core/app/services/prefs_backend.dart';
 import 'package:studio_core/app/services/purchases.dart';
 import 'package:studio_core/app/studio_look.dart';
+import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/level_plan.dart';
 import 'package:studio_core/core/telemetry.dart';
 import 'package:studio_core/online/online.dart' as net;
