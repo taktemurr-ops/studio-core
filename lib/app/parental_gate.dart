@@ -44,12 +44,46 @@ const Map<String, List<String>> kParentalGateTx = {
 /// Adult check shown before purchases, settings and links in kids titles
 /// (Google Play Families / Apple Kids category). The product is TYPED on a
 /// keypad (a random tap passes ~1/90 instead of 1/4); three wrong answers
-/// close the gate. Other titles pass straight through.
+/// close the gate and lock it for a minute ([ParentalGateLock]). Other titles pass straight through.
 Future<bool> parentalGate(BuildContext context, AppState app) async {
   if (!app.config.kidsMode) return true;
+  return parentalGateFor(context, app.strings.lang);
+}
+
+/// Three wrong answers lock the gate for [lockFor]: a child tapping at random
+/// cannot simply reopen it and keep guessing. [now] is injectable for tests.
+class ParentalGateLock {
+  static const Duration lockFor = Duration(seconds: 60);
+  static DateTime Function() now = DateTime.now;
+  static DateTime? _until;
+
+  static bool get locked {
+    final u = _until;
+    return u != null && now().isBefore(u);
+  }
+
+  static void lock() => _until = now().add(lockFor);
+  static void reset() => _until = null;
+}
+
+/// The gate itself (kids titles). While locked it only shows "Ask a grown-up"
+/// and returns false.
+Future<bool> parentalGateFor(BuildContext context, String lang) async {
+  final tx = kParentalGateTx[lang] ?? kParentalGateTx['en']!;
+  if (ParentalGateLock.locked) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const ValueKey('parental-gate-locked'),
+        icon: const Icon(Icons.lock_clock_rounded, size: 40),
+        title: Text(tx[0], textAlign: TextAlign.center),
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(tx[2]))],
+      ),
+    );
+    return false;
+  }
   final r = math.Random();
   final a = 6 + r.nextInt(4), b = 6 + r.nextInt(4);
-  final tx = kParentalGateTx[app.strings.lang] ?? kParentalGateTx['en']!;
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => _GateDialog(a: a, b: b, tx: tx),
@@ -91,6 +125,7 @@ class _GateDialogState extends State<_GateDialog> {
     }
     fails++;
     if (fails >= 3) {
+      ParentalGateLock.lock();
       Navigator.of(context).pop(false);
       return;
     }
