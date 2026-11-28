@@ -1,0 +1,24 @@
+name: QA2 çevrimiçi ekran görüntüleri (geçici)
+on:
+  push:
+    branches: [qa-online2]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          cache: true
+      - run: sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji >/dev/null 2>&1 || true
+      - run: flutter pub get
+      - run: SHOTS_DIR=$PWD/shots flutter test --reporter expanded test/online_shots_test.dart
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: shots
+          path: shots
