@@ -44,8 +44,8 @@ class ArcadeDuelStage extends StatefulWidget {
     this.sound,
   });
 
-  /// Testler: bu cihazın oyuncusunu da yapay zekâ oynar (çok istemcili
-  /// maç testlerinde her istemci kendi tarafını ağ üzerinden oynar).
+  /// Testler: üst koltuktaki (misafir) cihazın oyuncusunu yapay zekâ oynar;
+  /// girdisi ağ üzerinden ev sahibine gider (çok istemcili maç testleri).
   @visibleForTesting
   static bool autopilot = false;
 
@@ -144,7 +144,10 @@ class _ArcadeDuelStageState extends State<ArcadeDuelStage> with SingleTickerProv
   // ---- girdi ----
 
   ArcadeInput _localInput() {
-    if (ArcadeDuelStage.autopilot && link != null) {
+    if (ArcadeDuelStage.autopilot && link != null && side == 1) {
+      // Yalnızca üst koltuk (misafir) oynar: girdisi ağ üzerinden ev sahibine
+      // gider; alt koltuk boş durur, sayılar biter, maç sonuçlanır (iki
+      // kusursuz bot birbirine karşı ralliyi hiç bitirmeyebilir).
       // Gösterim kopyasında bu cihazın oyuncusu her zaman alttadır.
       final b = widget.bot(view);
       _down = b.down;
