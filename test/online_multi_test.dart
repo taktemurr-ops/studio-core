@@ -317,6 +317,10 @@ void main() {
     test('aynı sıra numarasına iki hamle: biri kazanır, diğeri reddedilir (hiçbir hamle sessizce kaybolmaz)', () async {
       final t = Table();
       await t.open(2, 2);
+      // Ekranlar kapalı: yalnızca iki ham yazma yarışır.
+      for (final c in t.clients) {
+        await c.close();
+      }
       final a = t.clients[0].m, b = t.clients[1].m;
       final ra = <MoveRejected>[], rb = <MoveRejected>[];
       a.rejections.listen(ra.add);
