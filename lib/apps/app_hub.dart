@@ -648,7 +648,15 @@ class _AppToolPageState extends State<AppToolPage> {
   );
 
   @override
+  void dispose() {
+    NumberLocale.lang = 'en';
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Sayılar bu dilin ondalık ayırıcısıyla gösterilir (tr: 2,5).
+    NumberLocale.lang = widget.lang;
     final tool = widget.tool;
     final fav = widget.services.isFavorite(tool.id);
     final s = AppLook.of(context);
