@@ -29,6 +29,7 @@ import '../core/monetization.dart';
 import '../core/strings.dart';
 import 'app_config.dart';
 import 'app_services.dart';
+import 'app_shortcuts.dart';
 import 'app_tx.dart';
 import 'app_widgets.dart';
 
@@ -195,7 +196,20 @@ class _AppHubShellState extends State<AppHubShell> {
     _sub = services.notices.stream.listen((n) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(core(n.key))));
-    });
+    });    WidgetsBinding.instance.addPostFrameCallback((_) => _shortcuts());
+  }
+
+  /// Ana ekran simgesinin kısayollarını (favoriler, son kullanılanlar) günceller.
+  void _shortcuts() {
+    final ids = pickShortcutTools(config, services.favorites, services.recents);
+    unawaited(AppShortcuts.install([
+      for (final id in ids) (id, config.localized(config.tools.firstWhere((t) => t.id == id).title, lang)),
+    ], (id) {
+      if (!mounted) return;
+      for (final t in config.tools) {
+        if (t.id == id) unawaited(_open(t));
+      }
+    }));
   }
 
   @override
@@ -212,6 +226,7 @@ class _AppHubShellState extends State<AppHubShell> {
     ));
     // Araçtan çıkış doğal bir aradır; kurallar uygunsa geçiş reklamı.
     await services.naturalBreak();
+    if (mounted) _shortcuts();
   }
 
   @override

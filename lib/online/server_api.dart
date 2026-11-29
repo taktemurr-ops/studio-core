@@ -20,6 +20,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../app/services/store_backend.dart';
+import '../core/privacy_mode.dart';
 import 'online_service.dart';
 
 /// Sunucu isteği reddetti (geçersiz girdi, hız sınırı, yetki…).
@@ -62,7 +63,7 @@ class ServerApi {
 
   /// Geri bildirim (Firestore feedback + feedbackMail işlevi): kapalıysa
   /// mesajlar cihazda bekler.
-  static bool get feedbackEnabled => _on(appCheck: false);
+  static bool get feedbackEnabled => !PrivacyMode.deviceOnly && _on(appCheck: false);
 
   static bool get _appCheckPossible => kIsWeb ? _webKey.isNotEmpty : StoreFlavor.spec.gms;
 
@@ -70,6 +71,9 @@ class ServerApi {
     final t = _testEnabled;
     if (t != null) return t;
     if (!_flag || !OnlineConfig.configured) return false;
+    // "Yalnız bu cihazda" modunda skor/geri bildirim sunucuya gitmez
+    // (geri bildirim cihazda bekler); makbuz doğrulaması açık kalır.
+    if (appCheck && PrivacyMode.deviceOnly) return false;
     return !appCheck || _appCheckPossible;
   }
 
