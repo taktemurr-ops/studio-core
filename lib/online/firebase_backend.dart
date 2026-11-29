@@ -711,7 +711,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
 
   /// Ev sahibi: kopmamış ilk insan koltuğu (asıl ev sahibi düşerse sıradaki devralır).
   @override
-  bool get isHost => isAsync ? mySeat >= 0 : hostSeatIs(seats, dropped, mySeat);
+  bool get isHost => mySeat >= 0 && hostSeatIs(seats, _stale, mySeat);
 
   @override
   MatchStatus get status => switch (_d['status']) {
@@ -729,8 +729,9 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
   /// Kalp atışı masadaki en tazesinden 45 saniye geri kalan insan koltukları
   /// (sunucu saatine göre; bkz. [droppedSeats]).
   @override
-  Set<int> get dropped {
-    if (isAsync) return const {};
+  Set<int> get dropped => isAsync ? const {} : _stale;
+
+  Set<int> get _stale {
     final beats = (_d['beats'] as Map?) ?? const {};
     return droppedSeats(seats, {
       for (final e in beats.entries) '${e.key}': e.value is Timestamp ? (e.value as Timestamp).millisecondsSinceEpoch : null,

@@ -1102,7 +1102,9 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
   @override
   String get hostUid => d.hostUid;
   @override
-  bool get isHost => d.async ? mySeat >= 0 : hostSeatIs(d.seats, dropped, mySeat);
+  /// Sıra bekletmeli maçta botları masada (uygulaması açık) olan ilk insan
+  /// oynatır: ev sahibi yoksa diğeri, ikisi de açıksa yalnız ev sahibi.
+  bool get isHost => mySeat >= 0 && hostSeatIs(d.seats, _stale, mySeat);
   @override
   List<Seat> get seats => List.unmodifiable(d.seats);
   @override
@@ -1119,8 +1121,10 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
   /// Kopmuş koltuklar: bu istemcinin gördüğü kalp atışlarıyla. Çevrimdışıyken
   /// sunucudaki taze kalp atışlarını göremez (son gördüğü an donar).
   @override
-  Set<int> get dropped {
-    if (d.async) return const {};
+  Set<int> get dropped => d.async ? const {} : _stale;
+
+  /// Kalp atışı eskimiş koltuklar (sıra bekletmeli maçta yalnız ev sahipliği için).
+  Set<int> get _stale {
     final beats = server.beatsOf(d);
     final off = server.offline[b.uid];
     if (off != null) {

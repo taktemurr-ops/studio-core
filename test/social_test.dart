@@ -148,10 +148,13 @@ void main() {
       final mb = (await b.joinByCode(inv.code, version: onlineKey(1)))!;
       expect(mb.status, MatchStatus.playing);
       expect(mb.dropped, isEmpty);
-      expect(mb.isHost, isTrue);
-      // B, uzun süredir yok olan A'nın yerine hamle yazamaz.
+      // İkisi de açıkken botları ev sahibi oynatır.
+      expect(mb.isHost, isFalse);
+      // B, uzun süredir yok olan A'nın yerine hamle yazamaz (yalnız botları o oynatır).
       server.goOffline('a');
       server.clock = () => DateTime.now().millisecondsSinceEpoch + 3600 * 1000;
+      expect(mb.isHost, isTrue);
+      expect(mb.dropped, isEmpty);
       await mb.send('x', asSeat: 0);
       expect(server.rejected.any((r) => r.contains(':seat')), isTrue);
       await mb.send('y');
