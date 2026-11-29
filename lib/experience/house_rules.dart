@@ -43,6 +43,12 @@ class HouseRules {
       RuleOption.toggle('jokerSwap', 'hr_joker_swap', true, hint: 'hr_joker_swap_sub'),
       RuleOption.toggle('konkenDouble', 'hr_konken_double', true, hint: 'hr_konken_double_sub'),
     ],
+  };
+
+  /// Kataloğu hazır, motoru henüz okumayan oyunlar: motor
+  /// [fromMechanics] ile kuralı uyguladığında [presets]'e taşınır. Ayar
+  /// ekranında yalnız [presets] görünür (çalışmayan ayar gösterilmez).
+  static const Map<String, List<RuleOption>> planned = {
     'oyun-101-okey': [
       RuleOption.toggle('risingOpen', 'hr_rising_open', false, hint: 'hr_rising_open_sub'),
       RuleOption.toggle('partners', 'hr_partners', false),

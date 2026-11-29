@@ -46,7 +46,7 @@ void main() {
 
     test('kodda kullanılan bütün anahtarlar tabloda', () {
       final keys = <String>{
-        for (final l in HouseRules.presets.values)
+        for (final l in [...HouseRules.presets.values, ...HouseRules.planned.values])
           for (final o in l) ...[o.label, if (o.hint != null) o.hint!, for (final c in o.choices) if (c is String) 'hr_v_$c'],
         for (final s in GameSpeed.values) s.textKey,
         for (final c in ColorVision.values) c.textKey,
@@ -73,7 +73,8 @@ void main() {
   group('ev kuralları (8)', () {
     test('katalog, ön ek eşleşmesi, kayıt ve geçersiz değer', () {
       expect(HouseRules.forGame('oyun-konken').map((o) => o.id), ['openMin', 'jokers', 'handSize', 'jokerSwap', 'konkenDouble']);
-      expect(HouseRules.forGame('oyun-batak-cesit-esli').first.id, 'variant');
+      expect(HouseRules.planned['oyun-batak']!.first.id, 'variant');
+      expect(HouseRules.forGame('oyun-batak-cesit-esli'), isEmpty);
       expect(HouseRules.forGame('oyun-sudoku'), isEmpty);
       final s = SaveData();
       final o = HouseRules.forGame('oyun-konken');
@@ -88,7 +89,7 @@ void main() {
     });
 
     test('bölüm tanımına yazılır ve motor geri okur', () {
-      final o = HouseRules.forGame('oyun-tavla');
+      final o = HouseRules.planned['oyun-tavla']!;
       final m = HouseRules.toMechanics({'matchLength': 7, 'crawford': false, 'doublesBonus': true, 'mars': true}, o);
       expect(m, ['hr:matchLength=7', 'hr:crawford=false']);
       expect(HouseRules.fromMechanics(['shape', ...m]), {'matchLength': 7, 'crawford': false});
