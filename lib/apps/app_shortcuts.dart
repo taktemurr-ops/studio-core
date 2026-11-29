@@ -53,3 +53,22 @@ class AppShortcuts {
     }
   }
 }
+
+/// Asistan / Siri / bağlantıyla gelen araç kimliği. Biçimler:
+/// "/tool/<id>" (Flutter derin bağlantı yolu, ör. studioapps://open/tool/uyg-hesap-makinesi)
+/// ya da "tool:<id>" (iOS App Shortcuts'un bıraktığı bekleyen istek).
+String? toolFromRoute(String? route) {
+  if (route == null || route.isEmpty) return null;
+  final t = toolFromShortcut(route);
+  if (t != null) return t;
+  final u = Uri.tryParse(route);
+  if (u == null) return null;
+  final seg = u.pathSegments;
+  final i = seg.indexOf('tool');
+  if (i >= 0 && i + 1 < seg.length && RegExp(r'^[a-z0-9-]{3,64}$').hasMatch(seg[i + 1])) return seg[i + 1];
+  final f = u.queryParameters['feature'];
+  return f != null && RegExp(r'^[a-z0-9-]{3,64}$').hasMatch(f) ? f : null;
+}
+
+/// iOS App Shortcuts (Siri) isteği SharedPreferences'a 'pending_tool' olarak bırakır.
+const kPendingToolKey = 'pending_tool';

@@ -160,4 +160,14 @@ void main() {
     expect(toolFromShortcut('başka'), isNull);
     expect(toolFromShortcut(null), isNull);
   });
+
+  test('Asistan/Siri bağlantısından araç kimliği', () {
+    expect(toolFromRoute('/tool/uyg-hesap-makinesi'), 'uyg-hesap-makinesi');
+    expect(toolFromRoute('studioapps://open/tool/uyg-sayac'), 'uyg-sayac');
+    expect(toolFromRoute('/open?feature=uyg-pusula'), 'uyg-pusula');
+    expect(toolFromRoute('tool:uyg-not-defteri'), 'uyg-not-defteri');
+    expect(toolFromRoute('/tool/../../x'), isNull);
+    expect(toolFromRoute('/'), isNull);
+    expect(toolFromRoute(null), isNull);
+  });
 }
