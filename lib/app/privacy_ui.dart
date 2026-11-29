@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../core/privacy_mode.dart';
 import '../online/online_service.dart';
 import 'services/cloud_telemetry.dart';
+import 'services/lazy_ads.dart';
 
 class DeviceOnlySwitch extends StatefulWidget {
   final String lang;
@@ -45,6 +46,7 @@ class _DeviceOnlySwitchState extends State<DeviceOnlySwitch> {
             unawaited(CloudTelemetry.setMeasurement(false));
           }
           Online.instance.privacyChanged();
+          unawaited(LazyAdsService.privacyChanged());
         },
       );
 }
