@@ -1,0 +1,25 @@
+{
+  "name": "studio-core-functions",
+  "private": true,
+  "description": "Sunucu taraflı doğrulama: skor, lig puanı, maç sonucu, hediye, günlük sıralama, satın alma (Cloud Functions 2. nesil).",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-reporter=spec test/*.test.mjs"
+  },
+  "dependencies": {
+    "@apple/app-store-server-library": "3.1.0",
+    "firebase-admin": "14.5.1",
+    "firebase-functions": "7.4.0",
+    "google-auth-library": "10.9.1",
+    "nodemailer": "10.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/nodemailer": "8.0.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -29,6 +29,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'live_ring.dart';
 import 'online.dart';
 import 'social.dart';
+import 'server_api.dart';
 
 class FirebaseBackend implements OnlineBackend, SocialBackend {
   final FirebaseFirestore db;
@@ -71,7 +72,23 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
   @override
   Future<void> saveProfile(Profile p) async {
     _me = p;
-    await db.collection('users').doc(p.uid).set(p.toJson(), SetOptions(merge: true));
+    final j = p.toJson();
+    // Lig puanı ve hediye sayaçlarını yalnızca sunucu yazar (kurallar reddeder).
+    if (ServerApi.enabled) {
+      j.remove('rating');
+      j.remove('gifts');
+    }
+    await db.collection('users').doc(p.uid).set(j, SetOptions(merge: true));
+  }
+
+  /// Sunucu işlevini çağırır: true = sunucu işledi (kabul ya da ret), false =
+  /// işlev yok/kapalı (eski doğrudan yazma yolu denenir).
+  Future<bool> _server(String name, Map<String, Object?> data) async {
+    try {
+      return await ServerApi.call(name, data) != null;
+    } on ServerRejected {
+      return true;
+    }
   }
 
   @override
@@ -103,6 +120,9 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   @override
   Future<void> submitScore(String board, int score) async {
+    // Lig tablosunu (r_) maç sonucundan sunucu yazar.
+    if (board.startsWith('r_') && ServerApi.enabled) return;
+    if (await _server('scoreSubmit', {'board': board, 'score': score})) return;
     final ref = db.collection('boards').doc(board).collection('scores').doc(uid);
     await db.runTransaction((t) async {
       final old = await t.get(ref);
@@ -124,6 +144,7 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   @override
   Future<void> submitDailyResult(String board, DailyScore s) async {
+    if (await _server('dailySubmit', {'board': board, 'ms': s.ms, 'moves': s.moves, 'score': s.score, 'm': s.mode})) return;
     final ref = db.collection('daily').doc(board).collection('results').doc(uid);
     // Kurallar güncellemeye izin vermez: yalnızca günün ilk sonucu yazılır.
     if ((await ref.get()).exists) return;
@@ -376,6 +397,19 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
     me.rating.addAll(old.rating);
     me.gifts.addAll(old.gifts);
     await saveProfile(me);
+    // Sunucu yolu: lig puanı ve hediyeler eski hesabın sunucudaki profilinden
+    // taşınır (anlık kopyadaki değerlere güvenilmez), sonra profil yenilenir.
+    if (await _server('transferClaim', {'code': c})) {
+      final fresh = await profileOf(uid);
+      if (fresh != null) {
+        me.rating
+          ..clear()
+          ..addAll(fresh.rating);
+        me.gifts
+          ..clear()
+          ..addAll(fresh.gifts);
+      }
+    }
     final out = <String, String>{};
     final q = await ref.collection('blobs').get();
     for (final d in q.docs) {

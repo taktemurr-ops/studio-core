@@ -3,6 +3,7 @@ import 'monetization.dart';
 import 'rng.dart';
 import 'save_data.dart';
 import 'stats.dart';
+import '../experience/profile.dart' show StreakGuard;
 
 class Reward {
   final int coins;
@@ -71,9 +72,13 @@ class DailySystems {
     final gap = s.lastLoginDay.isEmpty ? 0 : DateKeys.daysBetween(s.lastLoginDay, today);
     if (gap == 1) {
       s.loginStreak++;
+    } else if (StreakGuard.protect(s, gap, today)) {
+      // Seri koruma: kaçırılan gün(ler) için hak harcandı, seri sürer.
+      s.loginStreak++;
     } else {
       s.loginStreak = 1;
     }
+    StreakGuard.award(s);
     if (s.loginStreak > s.bestLoginStreak) s.bestLoginStreak = s.loginStreak;
     s.lastLoginDay = today;
     s.addStat(Stat.loginDays);

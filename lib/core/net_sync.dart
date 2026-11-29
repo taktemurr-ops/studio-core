@@ -8,7 +8,7 @@
 /// kanal sırasız ya da kayıplı olsa da her eylem bir kez ve sırayla işlenir.
 ///
 /// Kopma:
-///  * Bir misafirden 2,5 sn girdi gelmezse ev sahibi o koltuğu yapay zekâya
+///  * Bir misafirden 2,5 sn girdi gelmezse ev sahibi o koltuğu bilgisayarya
 ///    verir; girdi yeniden gelince kontrol oyuncuya döner.
 ///  * Ev sahibinden 3 sn anlık durum gelmezse, ayakta kalan en küçük
 ///    koltuktaki misafir son anlık durumdan oyunu devralır ("dönem" bir
@@ -42,7 +42,7 @@ class NetSnap {
   /// Koltuk → işlenen eylem sayısı.
   final Map<int, int> acks;
 
-  /// Şu an yapay zekânın oynadığı koltuklar (bit maskesi).
+  /// Şu an bilgisayarnın oynadığı koltuklar (bit maskesi).
   final int bots;
 
   /// Oyunun kendi durumu ('|' içermez).
@@ -79,7 +79,7 @@ class NetSync {
   /// Ev sahibinden bu kadar ses gelmezse devral.
   final int hostTimeoutMs;
 
-  /// Misafirden bu kadar ses gelmezse koltuğu yapay zekâya ver.
+  /// Misafirden bu kadar ses gelmezse koltuğu bilgisayarya ver.
   final int idleMs;
 
   /// Maç başında henüz hiç ses gelmemiş koltuklar için bekleme.
@@ -419,7 +419,7 @@ enum NetNote {
   /// Ev sahibi değişti, oyun sürüyor.
   hostChanged,
 
-  /// Bir oyuncunun bağlantısı koptu, yerine yapay zekâ oynuyor ([NetNotes.seat]).
+  /// Bir oyuncunun bağlantısı koptu, yerine bilgisayar oynuyor ([NetNotes.seat]).
   botPlaying,
 }
 

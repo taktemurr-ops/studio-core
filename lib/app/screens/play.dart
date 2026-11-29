@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/daily.dart';
+import '../../core/feedback_texts.dart';
 import '../../core/game_rules.dart';
 import '../../core/game_session.dart';
 import '../../core/level_plan.dart';
@@ -10,6 +11,7 @@ import '../../core/net_texts.dart';
 import '../../core/telemetry.dart';
 import '../adaptive.dart';
 import '../app_state.dart';
+import '../feedback.dart';
 import '../services/gen_runner_stub.dart' if (dart.library.io) '../services/gen_runner_io.dart';
 import '../game_api.dart';
 import '../parental_gate.dart';
@@ -20,6 +22,13 @@ import '../studio_ui.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'tutorial.dart';
+import '../../experience/a11y.dart' show A11yPalettes, A11yScope;
+import '../../experience/house_rules.dart';
+import '../../experience/moment.dart';
+import '../../experience/prefs.dart';
+import '../../experience/tuner.dart';
+import '../../experience/xp_screens.dart';
+import '../../experience/xp_texts.dart';
 
 /// Hosts one round of the game: generation, HUD frame, pause, boosters,
 /// continue offers, results and rewards.
@@ -64,6 +73,15 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   bool _finished = false;
   late LevelSpec _spec = widget.spec;
 
+  /// Son anlar (paylaşım GIF'i) ve hamle günlüğü (tekrar ve koç).
+  final MomentRecorder _moment = MomentRecorder();
+  MatchRecorder _recorder = MatchRecorder();
+
+  void _newRecording() {
+    _moment.clear();
+    _recorder = MatchRecorder();
+  }
+
   /// Bölüm hazır olduğundan beri geçen süre (günlük sıralama için).
   final Stopwatch _clock = Stopwatch();
 
@@ -78,6 +96,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   void dispose() {
     Portal.gameplayStop();
     _prefetch.dispose();
+    _moment.dispose();
     super.dispose();
   }
 
@@ -91,6 +110,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
     try {
       final rules = app.config.rules;
       GeneratedLevel? g;
+      _spec = _withRules(app, _spec);
       final ready = _prefetch.take(rules, _spec);
       _prefetch.cancelAll();
       if (ready != null) {
@@ -120,7 +140,18 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   void _prefetchNext(AppState app) {
     if (widget.match != null || widget.external) return;
     final next = app.session.predictNextAfterWin(_spec);
-    if (next != null) _prefetch.prefetch(app.config.rules, next);
+    if (next != null) _prefetch.prefetch(app.config.rules, _withRules(app, next));
+  }
+
+  /// Ev kuralları bölüm tanımına yazılır; motor eli dağıtırken okur
+  /// (HouseRules.fromMechanics). Çevrimiçi maçta herkes standart kuralla.
+  LevelSpec _withRules(AppState app, LevelSpec s) {
+    final opts = app.config.ruleOptions;
+    final base = HouseRules.stripMechanics(s.mechanics);
+    if (widget.match != null || opts.isEmpty) return base.length == s.mechanics.length ? s : s.copyWith(mechanics: base);
+    final add = HouseRules.toMechanics(HouseRules.read(app.save, app.config.gameId, opts), opts);
+    if (add.isEmpty && base.length == s.mechanics.length) return s;
+    return s.copyWith(mechanics: [...base, ...add]);
   }
 
   String get _title {
@@ -215,13 +246,23 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       return const Center(child: CircularProgressIndicator(color: Colors.white));
     }
     final resumeState = widget.resume && _roundKey == 0 ? app.save.resume['state'] : null;
+    final prefs = PlayPrefs.of(app.save);
+    final cvColors = A11yPalettes.pieces(prefs.colorVision);
     final ctx = PlayContext(
+      extrasOrNull: PlayExtras(
+        // Çevrimiçi maçta masadaki herkes standart kuralla oynar.
+        rules: widget.match == null ? HouseRules.read(app.save, app.config.gameId, app.config.ruleOptions) : const {},
+        prefs: prefs,
+        botStrength: DifficultyTuner(prefs, app.save.recentResults).botStrength,
+        recorder: _recorder,
+        lang: app.strings.lang,
+      ),
       spec: level.spec,
       generated: level,
       resume: resumeState is Map ? Map<String, Object?>.from(resumeState) : const {},
-      pieceColors: Palettes.skin(Palettes.themeIndex(app.save.activeSkin)),
+      pieceColors: cvColors ?? Palettes.skin(Palettes.themeIndex(app.save.activeSkin)),
       background: Palettes.theme(level.spec.theme),
-      colorBlind: app.save.colorBlindMode,
+      colorBlind: app.save.colorBlindMode || cvColors != null,
       reducedMotion: app.save.reducedMotion,
       leftHanded: app.save.leftHanded,
       lang: app.strings.lang,
@@ -253,7 +294,13 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       key: ValueKey(_roundKey),
       child: Theme(
         data: board,
-        child: ColorFiltered(colorFilter: kCalmColors, child: app.config.buildPlay(ctx)),
+        child: A11yScope(
+          prefs: prefs,
+          child: MomentCapture(
+            recorder: _moment,
+            child: ColorFiltered(colorFilter: kCalmColors, child: app.config.buildPlay(ctx)),
+          ),
+        ),
       ),
     );
   }
@@ -469,13 +516,16 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
           spec: _spec,
           online: widget.match != null,
           rematch: widget.onRematch != null,
-          rematchNote: widget.rematchNote),
+          rematchNote: widget.rematchNote,
+          moment: _moment,
+          recorder: _recorder),
     );
     if (!mounted) return;
     await app.maybeInterstitial(out);
     if (!mounted) return;
     switch (action) {
       case 'next':
+        _newRecording();
         setState(() {
           _spec = app.session.nextCampaignSpec;
           _level = null;
@@ -492,6 +542,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
           Navigator.pop(context);
           break;
         }
+        _newRecording();
         setState(() {
           _finished = false;
           _roundKey++;
@@ -510,6 +561,8 @@ class _ResultSheet extends StatefulWidget {
   final LevelSpec spec;
   final bool online, rematch;
   final ValueListenable<String>? rematchNote;
+  final MomentRecorder? moment;
+  final MatchRecorder? recorder;
   const _ResultSheet(
       {required this.app,
       required this.result,
@@ -517,7 +570,9 @@ class _ResultSheet extends StatefulWidget {
       required this.spec,
       this.online = false,
       this.rematch = false,
-      this.rematchNote});
+      this.rematchNote,
+      this.moment,
+      this.recorder});
 
   @override
   State<_ResultSheet> createState() => _ResultSheetState();
@@ -655,6 +710,27 @@ class _ResultSheetState extends State<_ResultSheet> {
                               style: const TextStyle(color: Color(0xFFFFD166), fontWeight: FontWeight.w800)),
                         ),
                 ),
+              // Anı paylaş · Tekrar ve analiz (EK6 madde 11–12).
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
+                  if (widget.moment != null)
+                    StudioPill(
+                      key: const ValueKey('share_moment'),
+                      icon: Icons.ios_share_rounded,
+                      label: xpTx('x_share_moment', app.strings.lang),
+                      onTap: () => showShareMoment(context, app, r, widget.moment!),
+                    ),
+                  if (widget.recorder != null && widget.recorder!.hasContent)
+                    StudioPill(
+                      key: const ValueKey('replay'),
+                      icon: Icons.insights_rounded,
+                      label: xpTx(widget.recorder!.hasAnalysis ? 'x_analysis' : 'x_replay', app.strings.lang),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => ReplayScreen(app: app, recorder: widget.recorder!))),
+                    ),
+                ]),
+              ),
               Row(children: [
                 Expanded(
                   child: StudioButton(
@@ -684,6 +760,25 @@ class _ResultSheetState extends State<_ResultSheet> {
                   ),
                 ],
               ]),
+              // Oyun sonu: küçük "sorunu bildir" bağlantısı (çocukta ebeveyn kapısı).
+              Align(
+                child: TextButton.icon(
+                  key: const ValueKey('result-feedback'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white60,
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    textStyle: const TextStyle(fontSize: 12),
+                  ),
+                  icon: const Icon(Icons.flag_outlined, size: 16),
+                  label: Text(fbTx(app.strings.lang, 'Report a problem')),
+                  onPressed: () async {
+                    if (!await parentalGate(context, app) || !context.mounted) return;
+                    await openFeedback(context,
+                        lang: app.strings.lang, appName: app.title, backend: app.errors.backend, kids: app.config.kidsMode);
+                  },
+                ),
+              ),
             ]),
           ),
         ),

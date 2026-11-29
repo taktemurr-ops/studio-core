@@ -5,6 +5,7 @@ import 'dart:io' show ContentType, HttpClient, Platform;
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import '../../core/monetization.dart';
+import '../../online/server_api.dart';
 import 'purchases.dart';
 
 PurchaseService createPurchaseService() =>
@@ -67,6 +68,24 @@ class StorePurchaseService implements PurchaseService {
   Future<bool> _verify(PurchaseDetails p) async {
     final data = p.verificationData.serverVerificationData;
     if (data.isEmpty || !Products.all.contains(p.productID)) return false;
+    // Sunucu işlevi (purchaseVerify) dağıtılmışsa ona sorulur; yoksa eski yol.
+    if (ServerApi.purchasesEnabled) {
+      final android = Platform.isAndroid;
+      var pkg = '';
+      if (android) {
+        try {
+          final j = jsonDecode(p.verificationData.localVerificationData);
+          if (j is Map) pkg = '${j['packageName'] ?? ''}';
+        } catch (_) {}
+      }
+      final ok = await ServerApi.verifyPurchase(
+        platform: android ? 'google' : 'apple',
+        pkg: pkg,
+        productId: p.productID,
+        token: android ? data : (p.purchaseID ?? ''),
+      );
+      if (ok != null) return ok;
+    }
     if (_verifyUrl.isEmpty || !_verifyUrl.startsWith('https://')) return true;
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {

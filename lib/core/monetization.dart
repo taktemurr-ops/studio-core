@@ -60,6 +60,11 @@ class PurchaseLedger {
       case PurchaseState.canceled:
         return 'purchase_canceled';
       case PurchaseState.refunded:
+        // Sunucunun iade listesi her açılışta gelir: aynı iade bir kez uygulanır.
+        if (purchaseId.isNotEmpty) {
+          if (s.processedPurchaseIds.contains('refund:$purchaseId')) return 'purchase_refunded';
+          s.processedPurchaseIds.add('refund:$purchaseId');
+        }
         if (Products.nonConsumable.contains(productId)) {
           s.ownedProducts.remove(productId);
           if (productId == Products.removeAds && !s.ownedProducts.contains(Products.premium)) {

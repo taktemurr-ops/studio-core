@@ -12,10 +12,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../app/game_api.dart';
+import '../app/services/purchases.dart';
 import '../core/global_daily.dart';
 import 'firebase_backend.dart';
 import 'online.dart';
 import 'social.dart';
+import 'server_api.dart';
 
 class OnlineConfig {
   static const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
@@ -106,6 +108,11 @@ class Online extends ChangeNotifier {
       profile = await _backend!.signIn();
       lastError = null;
       _listenInvites();
+      unawaited(revokedPurchases().then((l) {
+        for (final r in l) {
+          PurchaseRevocations.add(r.product, r.id);
+        }
+      }));
       notifyListeners();
       return true;
     } catch (e) {
@@ -201,6 +208,20 @@ class Online extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Masadaki bir oyuncuya hediye. true: sunucu iletti (masa olayı ve sayaç
+  /// sunucuda yazıldı). false: sunucu yolu yok, çağıran eski yolu kullanır.
+  Future<bool> sendGift(String matchId, int toSeat, String gift) async {
+    if (!ServerApi.enabled) return false;
+    try {
+      return await ServerApi.call('giftSend', {'matchId': matchId, 'toSeat': toSeat, 'gift': gift}) != null;
+    } on ServerRejected {
+      return true;
+    }
+  }
+
+  /// İade edilen satın almalar (sunucu entitlements/{uid}); sunucu yolu yoksa boş.
+  Future<List<({String id, String product})>> revokedPurchases() => ServerApi.revoked();
+
   Future<void> saveProfile() async {
     final p = profile;
     if (p == null) return;
@@ -238,10 +259,28 @@ class Online extends ChangeNotifier {
     return store.sync(submitDailyResult);
   }
 
-  /// Lig puanını maç sonucuna göre güncelle.
-  Future<void> applyResult(String gameId, List<int> opponentRatings, double score) async {
+  /// Lig puanını maç sonucuna göre güncelle. Sunucu yolu açıksa puanı
+  /// sunucu hamle günlüğünden hesaplar ([matchId] gerekir); işlev yoksa eski
+  /// yol (istemci Elo'su).
+  Future<void> applyResult(String gameId, List<int> opponentRatings, double score, {String matchId = ''}) async {
     final p = profile;
-    if (p == null || opponentRatings.isEmpty) return;
+    if (p == null) return;
+    if (matchId.isNotEmpty && ServerApi.enabled) {
+      try {
+        final r = await ServerApi.call('matchResult', {'matchId': matchId, 'outcome': score});
+        if (r != null) {
+          final v = r['rating'];
+          if (v is num) {
+            p.rating[gameId] = v.toInt();
+            notifyListeners();
+          }
+          return;
+        }
+      } on ServerRejected {
+        return;
+      }
+    }
+    if (opponentRatings.isEmpty) return;
     final avg = opponentRatings.reduce((a, b) => a + b) ~/ opponentRatings.length;
     p.rating[gameId] = eloUpdate(p.ratingFor(gameId), avg, score);
     await saveProfile();
@@ -311,7 +350,7 @@ class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLin
     await m.leave(forfeit: true);
     unawaited(Online.instance.setActive(''));
     final ratings = await _opponentRatings();
-    await Online.instance.applyResult(m.gameId, ratings, 0);
+    await Online.instance.applyResult(m.gameId, ratings, 0, matchId: m.id);
   }
 
   Future<List<int>> _opponentRatings() async {
@@ -344,6 +383,6 @@ class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLin
     if (Online.instance.backend == null) return;
     final ratings = await _opponentRatings();
     final score = winner < 0 ? 0.5 : ((iWon ?? winner == m.mySeat) ? 1.0 : 0.0);
-    await Online.instance.applyResult(m.gameId, ratings, score);
+    await Online.instance.applyResult(m.gameId, ratings, score, matchId: m.id);
   }
 }

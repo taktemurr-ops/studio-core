@@ -21,7 +21,7 @@ import 'studio_look.dart';
 /// * Misafir yalnızca parmak girdisini gönderir (en çok 10 Hz, yalnızca
 ///   değişince; konum [_grid] birimlik ızgaraya yuvarlanır); ekranı gelen
 ///   anlık durumlardan ara kareyle (160 ms geriden) çizer.
-/// * Rakibin bağlantısı koparsa yerine yapay zekâ oynar; ev sahibi koparsa
+/// * Rakibin bağlantısı koparsa yerine bilgisayar oynar; ev sahibi koparsa
 ///   misafir son durumdan maçı devralır.
 /// * Koltuk 1'deki oyuncu masayı ters çevrilmiş görür (kendisi hep altta).
 ///
@@ -44,7 +44,7 @@ class ArcadeDuelStage extends StatefulWidget {
     this.sound,
   });
 
-  /// Testler: üst koltuktaki (misafir) cihazın oyuncusunu yapay zekâ oynar;
+  /// Testler: üst koltuktaki (misafir) cihazın oyuncusunu bilgisayar oynar;
   /// girdisi ağ üzerinden ev sahibine gider (çok istemcili maç testleri).
   @visibleForTesting
   static bool autopilot = false;
@@ -172,7 +172,7 @@ class _ArcadeDuelStageState extends State<ArcadeDuelStage> with SingleTickerProv
     return ArcadeInput(down: a[0] > 0.5, x: a[1], y: a[2], tap: tap, swipe: up ? 0 : -1);
   }
 
-  /// Koltuğun bu tikteki girdisi; null: o tarafa yapay zekâ oynar.
+  /// Koltuğun bu tikteki girdisi; null: o tarafa bilgisayar oynar.
   ArcadeInput? _inputFor(int seat, ArcadeInput local, int now) {
     if (seat == me) return local;
     if (sync.live(seat, now)) {

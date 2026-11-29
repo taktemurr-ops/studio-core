@@ -140,6 +140,7 @@ class SamsungIap implements MethodChannel.MethodCallHandler {
         m.put("id", id == null ? "" : id);
         m.put("status", status);
         m.put("verified", verified);
+        m.put("pkg", context.getPackageName());
         main.post(() -> channel.invokeMethod("purchase", m));
     }
 }

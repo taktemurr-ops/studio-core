@@ -24,6 +24,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  writeBatch,
   where,
 } from 'firebase/firestore';
 
@@ -141,12 +142,18 @@ describe('profil (users)', () => {
     await assertFails(getDocs(collection(db(B), 'users')));
   });
 
-  it('başkası profili değiştiremez, yalnızca katalogdaki hediyeyi 1 artırır', async () => {
-    await seed((s) => setDoc(doc(s, 'users', A), profile(A, { gifts: { rose: 2 } })));
+  it('başkası profili değiştiremez; hediye sayacını ve lig puanını yalnızca sunucu yazar', async () => {
+    await seed((s) => setDoc(doc(s, 'users', A), profile(A, { gifts: { rose: 2 }, rating: { 'oyun-okey': 1200 } })));
     await assertFails(updateDoc(doc(db(B), 'users', A), { name: 'Hacked' }));
     await assertFails(updateDoc(doc(db(B), 'users', A), { vip: true }));
-    await assertSucceeds(updateDoc(doc(db(B), 'users', A), { 'gifts.rose': increment(1) }));
-    await assertSucceeds(updateDoc(doc(db(B), 'users', A), { 'gifts.tea': increment(1) }));
+    await assertFails(updateDoc(doc(db(B), 'users', A), { 'gifts.rose': increment(1) }));
+    await assertFails(updateDoc(doc(db(A), 'users', A), { 'gifts.rose': increment(1) }));
+    await assertFails(updateDoc(doc(db(A), 'users', A), { 'rating.oyun-okey': 1900 }));
+    await assertFails(updateDoc(doc(db(A), 'users', A), { rating: {} }));
+    await assertSucceeds(updateDoc(doc(db(A), 'users', A), { name: 'Yeni' }));
+    await assertSucceeds(setDoc(doc(db(A), 'users', A), profile(A, { name: 'Yeni2', gifts: { rose: 2 }, rating: { 'oyun-okey': 1200 } }), { merge: true }));
+    await assertFails(setDoc(doc(db(C), 'users', C), profile(C, { rating: { 'oyun-okey': 2000 } })));
+    await assertFails(setDoc(doc(db(C), 'users', C), profile(C, { gifts: { crown: 9 } })));
     await assertFails(updateDoc(doc(db(B), 'users', A), { 'gifts.rose': increment(5) }));
     await assertFails(updateDoc(doc(db(B), 'users', A), { 'gifts.rose': 0 }));
     await assertFails(updateDoc(doc(db(B), 'users', A), { 'gifts.diamond': increment(1) }));
@@ -209,16 +216,58 @@ describe('bulut kayıt (saves)', () => {
 });
 
 describe('skor tabloları (boards)', () => {
-  it('herkes okur; yalnızca kendi skorunu yukarı doğru yazar', async () => {
+  it('herkes okur; istemci skor yazamaz (yalnızca sunucu), kendi satırını siler', async () => {
     const s = { score: 100, name: 'Alice', avatar: 2, ts: serverTimestamp() };
-    await assertSucceeds(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), s));
+    await assertFails(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), s));
+    await seed((x) => setDoc(doc(x, 'boards', 'okey', 'scores', A), { score: 100, name: 'Alice', avatar: 2 }));
     await assertSucceeds(getDocs(collection(db(B), 'boards', 'okey', 'scores')));
-    await assertFails(setDoc(doc(db(B), 'boards', 'okey', 'scores', A), s));
-    await assertSucceeds(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), { ...s, score: 150 }));
-    await assertFails(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), { ...s, score: 10 }));
-    await assertFails(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), { ...s, score: 100000000 }));
-    await assertFails(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), { ...s, score: 200, cheat: true }));
-    await assertFails(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), { ...s, score: 'çok' }));
+    await assertFails(setDoc(doc(db(A), 'boards', 'okey', 'scores', A), { ...s, score: 150 }));
+    await assertFails(setDoc(doc(db(A), 'boards', 'r_oyun-okey', 'scores', A), { ...s, score: 1500 }));
+    await assertFails(deleteDoc(doc(db(B), 'boards', 'okey', 'scores', A)));
+    await assertSucceeds(deleteDoc(doc(db(A), 'boards', 'okey', 'scores', A)));
+  });
+  it('günlük özet herkese, iade listesi yalnız sahibine açık; sunucu koleksiyonları kapalı', async () => {
+    await seed(async (x) => {
+      await setDoc(doc(x, 'leaderboards', 'oyun-sudoku_2026-11-29'), { rows: [] });
+      await setDoc(doc(x, 'entitlements', A), { revoked: [] });
+    });
+    await assertSucceeds(getDoc(doc(db(B), 'leaderboards', 'oyun-sudoku_2026-11-29')));
+    await assertFails(setDoc(doc(db(B), 'leaderboards', 'oyun-sudoku_2026-11-29'), { rows: [] }));
+    await assertSucceeds(getDoc(doc(db(A), 'entitlements', A)));
+    await assertFails(getDoc(doc(db(B), 'entitlements', A)));
+    await assertFails(setDoc(doc(db(A), 'entitlements', A), { revoked: [] }));
+    for (const c of ['limits', 'flags', 'mod', 'results', 'purchases', 'mail']) {
+      await assertFails(getDoc(doc(db(A), c, A)));
+      await assertFails(setDoc(doc(db(A), c, A), { x: 1 }));
+    }
+  });
+});
+
+describe('geri bildirim (feedback)', () => {
+  const fb = (o = {}) => ({ uid: A, kind: 'bug', title: 'Kart takıldı', body: 'Üçüncü elde kart oynanmadı.', app: 'Kart Oyunları', lang: 'tr', ts: serverTimestamp(), ...o });
+  const send = (uid, data) => {
+    const d = db(uid);
+    const b = writeBatch(d);
+    b.set(doc(d, 'fbRate', uid), { ts: serverTimestamp() });
+    b.set(doc(collection(d, 'feedback')), data);
+    return b.commit();
+  };
+  it('geçerli geri bildirim, dakikada bir; okunamaz', async () => {
+    await assertSucceeds(send(A, fb({ email: 'oyuncu@example.com', device: { version: '1.2.0', os: 'android 15' } })));
+    await assertFails(send(A, fb()));
+    await assertFails(getDocs(collection(db(A), 'feedback')));
+  });
+  it('rate belgesi olmadan, başkası adına ya da sınır dışı yazılamaz', async () => {
+    await assertFails(addDoc(collection(db(A), 'feedback'), fb()));
+    await assertFails(send(B, fb()));
+    await assertFails(send(A, fb({ kind: 'spam' })));
+    await assertFails(send(A, fb({ title: '' })));
+    await assertFails(send(A, fb({ body: 'x'.repeat(4001) })));
+    await assertFails(send(A, fb({ shot: 'x'.repeat(700001) })));
+    await assertFails(send(A, fb({ email: 'adres-degil' })));
+    await assertFails(send(A, fb({ kids: true, email: 'ebeveyn@example.com' })));
+    await assertFails(send(A, fb({ extra: 1 })));
+    await assertSucceeds(send(A, fb({ kids: true, shot: 'abc' })));
   });
 });
 
@@ -347,7 +396,8 @@ describe('maçlar (matches)', () => {
     await assertFails(addDoc(events(A), ev(A, 't', 'x'.repeat(121))));
     await assertFails(addDoc(events(B), ev(B, 't', 'merhaba')));
     await assertSucceeds(addDoc(events(B), ev(B, 'p', 'msg_gg')));
-    await assertSucceeds(addDoc(events(B), { ...ev(B, 'g', 'rose'), to: 0 }));
+    // Hediye olayını yalnızca sunucu (giftSend) yazar.
+    await assertFails(addDoc(events(B), { ...ev(B, 'g', 'rose'), to: 0 }));
     await assertFails(addDoc(events(B), ev(B, 'x', 'hack')));
     await assertFails(addDoc(events(B), ev(A, 'p', 'msg_gg')));
     // Başkasının koltuğu adına sohbet yazılamaz.

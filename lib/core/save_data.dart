@@ -101,6 +101,11 @@ class SaveData {
   /// Free-form state the active game can use to resume an interrupted round.
   Map<String, Object?> resume = {};
 
+  /// Oyuncu deneyimi verileri (ev kuralları, oyun hızı, erişilebilirlik,
+  /// sezon yolu, seri koruma …): `lib/experience/` modülleri okur/yazar.
+  /// Yalnızca JSON değerleri; bulut kayıt bu alanı olduğu gibi taşır.
+  Map<String, Object?> ext = {};
+
   SaveData();
 
   // ---- Stars helpers ---------------------------------------------------------
@@ -207,6 +212,7 @@ class SaveData {
         'maxSeenWallMs': maxSeenWallMs,
         'clockTamperCount': clockTamperCount,
         'resume': resume,
+        'ext': ext,
       };
 
   String encode() => jsonEncode(toJson());
@@ -298,6 +304,8 @@ class SaveData {
     d.clockTamperCount = _i(j['clockTamperCount'], 0);
     final res = j['resume'];
     d.resume = res is Map ? Map<String, Object?>.from(res) : <String, Object?>{};
+    final ext = j['ext'];
+    d.ext = ext is Map ? jsonDecode(jsonEncode(ext)) as Map<String, Object?> : <String, Object?>{};
     return d;
   }
 

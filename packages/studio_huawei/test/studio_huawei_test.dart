@@ -30,7 +30,7 @@ void main() {
     final ads = AdsService.create();
     expect(ads, isA<LazyAdsService>());
     expect((ads as LazyAdsService).inner, isA<HmsAdsService>());
-    expect(PurchaseService.create(), isA<HmsPurchaseService>());
+    expect(PurchaseService.create(), isA<RevocationAwarePurchases>().having((p) => p.inner, 'inner', isA<HmsPurchaseService>()));
   });
 
   test('Android dışında (test ortamı) sessizce kapalı', () async {

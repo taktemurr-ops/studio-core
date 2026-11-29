@@ -17,6 +17,8 @@ import '../core/stats.dart';
 import '../core/strings.dart';
 import '../core/telemetry.dart';
 import '../online/online_service.dart';
+import '../experience/profile.dart';
+import '../experience/season.dart';
 import 'covers.dart';
 import 'game_api.dart';
 import 'services/ads.dart';
@@ -249,6 +251,7 @@ class AppState extends ChangeNotifier {
   LevelOutcome finishRound(LevelSpec spec, RoundResult r, {int elapsedMs = 0}) {
     _maybeDaily(spec, r, elapsedMs);
     final out = session.completeRound(spec, r);
+    _recordExperience(spec, r, out);
     if (r.won && (spec.mode == GameModeId.daily || spec.mode == GameModeId.weekly)) {
       unawaited(Online.instance.submitDaily(config.gameId, dayKey(), save.weeklyKey, r.score));
     }
@@ -256,6 +259,20 @@ class AppState extends ChangeNotifier {
     changed(saveNow: true);
     return out;
   }
+
+  /// Sezon yolu XP'si ve merkez geneli ortak profil (EK6 madde 13–14).
+  void _recordExperience(LevelSpec spec, RoundResult r, LevelOutcome out) {
+    final now = DateTime.now();
+    StudioPass.addXp(save, out.xpGained, now);
+    final hub = studioHubId.isEmpty ? config.gameId : studioHubId;
+    unawaited(StudioProfile.record(session.store.backend, hubId: hub, gameId: config.gameId, xp: out.xpGained, won: r.won)
+        .then((p) => profile = p, onError: (_) => profile));
+  }
+
+  /// Son bilinen ortak profil (ilk turdan önce [loadProfile] ile dolar).
+  StudioProfile? profile;
+
+  Future<StudioProfile> loadProfile() async => profile = await StudioProfile.load(session.store.backend);
 
   void saveResume(LevelSpec spec, Map<String, Object?> state) {
     save.resume = {'spec': spec.toJson(), 'state': state};
@@ -338,6 +355,7 @@ class AppState extends ChangeNotifier {
       'purchased' => PurchaseState.purchased,
       'restored' => PurchaseState.restored,
       'canceled' => PurchaseState.canceled,
+      'refunded' => PurchaseState.refunded,
       _ => PurchaseState.failed,
     };
     final key = PurchaseLedger.apply(save,
