@@ -1,0 +1,21 @@
+name: Sosyal ekran görüntüleri (geçici)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          cache: true
+      - run: sudo apt-get install -y fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji >/dev/null
+      - run: flutter pub get
+      - run: SHOTS_DIR=$PWD/shots flutter test test/social_ui_test.dart --plain-name "görüntüleri"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sosyal-shots
+          path: shots

@@ -141,6 +141,13 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadRealFonts();
+    // Japonca (CJK) görüntüler için.
+    for (final f in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc']) {
+      final file = File(f);
+      if (!file.existsSync()) continue;
+      final l = FontLoader('Noto Sans CJK')..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+      await l.load();
+    }
     for (final ch in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(MethodChannel(ch), (call) async => null);
     }
