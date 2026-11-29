@@ -2,6 +2,12 @@ import '../core/strings.dart';
 import 'package:flutter/material.dart';
 
 import '../core/game_rules.dart';
+import '../experience/extras.dart';
+export '../experience/extras.dart';
+export '../experience/house_rules.dart' show RuleOption;
+export '../experience/prefs.dart' show GameSpeed;
+export '../experience/replay.dart' show MoveRecord, MatchRecorder;
+import '../experience/house_rules.dart';
 import '../core/level_plan.dart';
 import 'edition.dart';
 import 'services/audio.dart';
@@ -119,7 +125,13 @@ class PlayContext {
     this.sound = _noSound,
     this.seats = const [],
     this.match,
+    this.extrasOrNull,
   });
+
+  /// Ev kuralları, oyun hızı, rakip gücü, hamle kaydı, erişilebilirlik
+  /// (EK6). Kabuk doldurur; testlerde boşsa varsayılanlar.
+  final PlayExtras? extrasOrNull;
+  PlayExtras get extras => extrasOrNull ?? PlayExtras.fallback;
 
   /// Koltuk rolleri; boşsa koltuk 0 bu cihaz, diğerleri yapay zekâ.
   final List<SeatRole> seats;
@@ -217,7 +229,13 @@ class GameConfig {
     this.privacyUrl = '',
     this.kidsMode = false,
     this.extraModes = const [],
+    this.options,
   });
+
+  /// Oyun içi ayar ekranındaki ev kuralları; null ise hazır katalog
+  /// ([HouseRules.forGame]), boş liste ise ev kuralı yok.
+  final List<RuleOption>? options;
+  List<RuleOption> get ruleOptions => options ?? HouseRules.forGame(gameId);
 
   /// The privacy page to open: the game's own address, else the hub's.
   /// Portal paketinde boş: portallar oyundan dış bağlantıya izin vermez.

@@ -349,6 +349,13 @@ service cloud.firestore {
       }
     }
 
+    // Uzak yapılandırma (canlı etkinlik takvimi): herkes okur, yalnız
+    // Firebase konsolu / yönetici araçları yazar.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Şikâyetler: yalnızca yazılır; Firebase konsolundan okunur.
     match /reports/{r} {
       allow create: if signedIn()

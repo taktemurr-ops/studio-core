@@ -49,6 +49,7 @@ import 'studio_apps.dart';
 import 'studio_look.dart';
 import 'tournament_ui.dart';
 import 'tv.dart';
+import '../experience/profile.dart' show studioHubId;
 
 const Map<String, List<String>> _kTx = {
   'nav_home': ['Ana Sayfa', 'Home', 'Start', 'Inicio', 'Accueil', 'الرئيسية', 'خانه', 'בית', 'ہوم', 'Главная', 'Головна', 'Start', 'Domů', 'Acasă', 'Kezdőlap', 'Αρχική', 'Home', 'Início', 'Home', 'Hem', 'Hjem', 'Hjem', 'Koti', 'ホーム', '홈', '首页', 'होम', 'হোম', 'Beranda', 'Utama', 'หน้าแรก', 'Trang chủ', 'Home'],
@@ -238,6 +239,7 @@ String _day(DateTime d) =>
 
 /// Onaylı tasarımlı merkezin `main()` girişi.
 void bootstrapApprovedHub(HubConfig hub, ApprovedHubStyle style, {String privacyUrl = ''}) {
+  studioHubId = hub.hubId;
   hubPrivacyUrl = privacyUrl.isNotEmpty
       ? privacyUrl
       : 'https://github.com/taktemurr-ops/${hub.hubId}/blob/main/PRIVACY.md';

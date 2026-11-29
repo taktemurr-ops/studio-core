@@ -11,6 +11,8 @@ import 'save_data.dart';
 import 'save_store.dart';
 import 'stats.dart';
 import 'telemetry.dart';
+import '../experience/prefs.dart';
+import '../experience/tuner.dart';
 
 class LevelOutcome {
   final Reward reward;
@@ -117,7 +119,10 @@ class GameSession {
 
   // ---- Levels ---------------------------------------------------------------
   LevelSpec campaignSpec(int level) =>
-      planner.spec(level, difficultyOffset: adaptive.offset);
+      planner.spec(level, difficultyOffset: _offset(adaptive.recent));
+
+  /// Uyarlanır zorluk ve rahat mod (oyuncu ayarı; bkz. experience/tuner.dart).
+  int _offset(List<bool> recent) => DifficultyTuner(PlayPrefs.of(save), recent).levelOffset;
 
   LevelSpec get nextCampaignSpec => campaignSpec(save.currentLevel);
 
@@ -127,7 +132,7 @@ class GameSession {
     if (playing.mode != GameModeId.campaign) return null;
     final level = playing.levelId == save.currentLevel ? save.currentLevel + 1 : save.currentLevel;
     if (level < 1) return null;
-    return planner.spec(level, difficultyOffset: adaptive.offsetAfter(true));
+    return planner.spec(level, difficultyOffset: _offset((AdaptiveDifficulty(adaptive.recent)..record(true)).recent));
   }
 
   void _emit(String key, [int n = 1]) {
