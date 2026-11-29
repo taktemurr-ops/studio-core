@@ -44,7 +44,7 @@ class _DeviceOnlySwitchState extends State<DeviceOnlySwitch> {
             unawaited(CloudTelemetry.setCrashReports(false));
             unawaited(CloudTelemetry.setMeasurement(false));
           }
-          Online.instance.notifyListeners();
+          Online.instance.privacyChanged();
         },
       );
 }

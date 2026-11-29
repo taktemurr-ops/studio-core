@@ -60,6 +60,9 @@ class Online extends ChangeNotifier {
   bool _starting = false;
   Object? lastError;
 
+  /// Gizlilik modu değişince çevrimiçi düğmelerini yeniden çizdirir.
+  void privacyChanged() => notifyListeners();
+
   /// Testler ve yerel deneme için arka uç verilebilir.
   @visibleForTesting
   void useBackend(OnlineBackend b) => _backend = b;
