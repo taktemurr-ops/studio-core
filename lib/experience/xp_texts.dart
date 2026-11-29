@@ -6,6 +6,7 @@ library;
 import '../core/strings.dart';
 import 'xp_texts_b.dart';
 import 'xp_texts_c.dart';
+import 'xp_texts_d.dart';
 
 const _a = r'''
 x_game_settings|Oyun ayarları|Game settings|Spieleinstellungen|Ajustes de juego|Réglages du jeu|إعدادات اللعبة|تنظیمات بازی|הגדרות משחק|گیم کی ترتیبات|Настройки игры|Налаштування гри|Ustawienia gry|Nastavení hry|Setări joc|Játékbeállítások|Ρυθμίσεις παιχνιδιού|Impostazioni di gioco|Configurações do jogo|Spelinstellingen|Spelinställningar|Spilindstillinger|Spillinnstillinger|Peliasetukset|ゲーム設定|게임 설정|游戏设置|गेम सेटिंग|গেম সেটিংস|Pengaturan game|Tetapan permainan|ตั้งค่าเกม|Cài đặt trò chơi|Mga setting ng laro
@@ -65,7 +66,7 @@ Map<String, List<String>> get kXpTx {
   final c = _cache;
   if (c != null) return c;
   final m = <String, List<String>>{};
-  for (final raw in [_a, kXpTxB, kXpTxC]) {
+  for (final raw in [_a, kXpTxB, kXpTxC, kXpTxD]) {
     for (final line in raw.split('\n')) {
       final t = line.trim();
       if (t.isEmpty) continue;

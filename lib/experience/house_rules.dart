@@ -43,34 +43,36 @@ class HouseRules {
       RuleOption.toggle('jokerSwap', 'hr_joker_swap', true, hint: 'hr_joker_swap_sub'),
       RuleOption.toggle('konkenDouble', 'hr_konken_double', true, hint: 'hr_konken_double_sub'),
     ],
-  };
-
-  /// Kataloğu hazır, motoru henüz okumayan oyunlar: motor
-  /// [fromMechanics] ile kuralı uyguladığında [presets]'e taşınır. Ayar
-  /// ekranında yalnız [presets] görünür (çalışmayan ayar gösterilmez).
-  static const Map<String, List<RuleOption>> planned = {
     'oyun-101-okey': [
       RuleOption.toggle('risingOpen', 'hr_rising_open', false, hint: 'hr_rising_open_sub'),
       RuleOption.toggle('partners', 'hr_partners', false),
-      RuleOption.toggle('colorOkey', 'hr_color_okey', true, hint: 'hr_color_okey_sub'),
-    ],
-    'oyun-batak': [
-      RuleOption('variant', 'hr_variant', ['ihaleli', 'esli', 'koz_maca', 'gommeli'], 'ihaleli'),
-      RuleOption('target', 'hr_target', [11, 21, 31, 51], 31),
+      RuleOption.toggle('colorOkey', 'hr_color_okey', false, hint: 'hr_color_okey_sub'),
     ],
     'oyun-okey': [
-      RuleOption.toggle('colorOkey', 'hr_color_okey', true, hint: 'hr_color_okey_sub'),
+      RuleOption.toggle('colorOkey', 'hr_color_okey', false, hint: 'hr_color_okey_sub'),
       RuleOption.toggle('doubleFinish', 'hr_double_finish', true),
-      RuleOption('target', 'hr_target', [11, 21, 31], 21),
+    ],
+    'oyun-batak': [
+      RuleOption('variant', 'hr_variant', ['ihaleli', 'esli', 'koz_maca'], 'ihaleli'),
+      RuleOption('penalty', 'hr_bat_penalty', ['bid', 'double'], 'bid'),
     ],
     'oyun-king': [
       RuleOption.toggle('rifkiForced', 'hr_rifki_forced', true, hint: 'hr_rifki_forced_sub'),
-      RuleOption.toggle('partners', 'hr_partners', false),
     ],
     'oyun-pisti': [
       RuleOption.toggle('jackPisti', 'hr_jack_pisti', true, hint: 'hr_jack_pisti_sub'),
       RuleOption('target', 'hr_target', [101, 151, 251], 151),
     ],
+  };
+
+  /// Bu kataloglar yalnız aynı kimlikli oyuna uygulanır: aynı ön ekli
+  /// çeşitler (ör. `oyun-batak-cesit-esli`) kendi kuralıyla gelir.
+  static const Set<String> exactOnly = {'oyun-batak', 'oyun-tavla'};
+
+  /// Kataloğu hazır, motoru henüz okumayan oyunlar: motor
+  /// [fromMechanics] ile kuralı uyguladığında [presets]'e taşınır. Ayar
+  /// ekranında yalnız [presets] görünür (çalışmayan ayar gösterilmez).
+  static const Map<String, List<RuleOption>> planned = {
     'oyun-tavla': [
       RuleOption('matchLength', 'hr_match_len', [1, 3, 5, 7], 5),
       RuleOption.toggle('crawford', 'hr_crawford', true, hint: 'hr_crawford_sub'),
@@ -85,6 +87,7 @@ class HouseRules {
     if (exact != null) return exact;
     String? best;
     for (final k in presets.keys) {
+      if (exactOnly.contains(k)) continue;
       if (gameId.startsWith('$k-') && (best == null || k.length > best.length)) best = k;
     }
     return best == null ? const [] : presets[best]!;

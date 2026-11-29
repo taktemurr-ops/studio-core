@@ -73,8 +73,14 @@ void main() {
   group('ev kuralları (8)', () {
     test('katalog, ön ek eşleşmesi, kayıt ve geçersiz değer', () {
       expect(HouseRules.forGame('oyun-konken').map((o) => o.id), ['openMin', 'jokers', 'handSize', 'jokerSwap', 'konkenDouble']);
-      expect(HouseRules.planned['oyun-batak']!.first.id, 'variant');
+      expect(HouseRules.forGame('oyun-batak').first.id, 'variant');
+      // Batak çeşitleri kendi kuralıyla gelir; Okey çeşitleri Okey kataloğunu alır.
       expect(HouseRules.forGame('oyun-batak-cesit-esli'), isEmpty);
+      expect(HouseRules.forGame('oyun-okey-cesit-esli').map((o) => o.id), ['colorOkey', 'doubleFinish']);
+      for (final id in ['oyun-101-okey', 'oyun-okey', 'oyun-batak', 'oyun-king', 'oyun-pisti']) {
+        expect(HouseRules.forGame(id), isNotEmpty, reason: id);
+        expect(HouseRules.planned.containsKey(id), isFalse, reason: id);
+      }
       expect(HouseRules.forGame('oyun-sudoku'), isEmpty);
       final s = SaveData();
       final o = HouseRules.forGame('oyun-konken');
