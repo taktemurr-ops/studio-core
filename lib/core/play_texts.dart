@@ -2,7 +2,7 @@
 ///
 /// 33 dil, [Strings.languages] sırasıyla (tr, en, de, es, fr, ar, fa, he, ur,
 /// ru, uk, pl, cs, ro, hu, el, it, pt, nl, sv, da, nb, fi, ja, ko, zh, hi, bn,
-/// id, ms, th, vi, fil). Üretici: /home/claude/proto/ek3/gen_tx.py.
+/// id, ms, th, vi, fil). Üretici: proto/ek3/gen_tx.py.
 library;
 
 import 'strings.dart';
