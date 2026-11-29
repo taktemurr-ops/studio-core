@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 
 import '../app/adaptive.dart';
 import '../app/app_state.dart';
+import '../app/privacy_ui.dart';
 import '../app/screens/play.dart';
 import '../app/widgets.dart';
 import '../core/clock.dart';
@@ -1149,7 +1150,9 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
             icon: const Icon(Icons.phone_android),
             label: Text(app.t('transfer_create')),
             onPressed: () async {
-              final code = await Online.instance.createTransfer();
+              final pass = await askBackupPassword(context, app.strings.lang, create: true);
+              if (pass == null || !mounted) return;
+              final code = await Online.instance.createTransfer(password: pass);
               if (!mounted || code == null) return;
               await showDialog<void>(
                 context: context,
@@ -1177,7 +1180,18 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
             const SizedBox(width: 8),
             FilledButton(
               onPressed: () async {
-                final ok = await Online.instance.claimTransfer(_transfer.text);
+                var ok = false;
+                String? pass;
+                for (var tries = 0; tries < 5; tries++) {
+                  try {
+                    ok = await Online.instance.claimTransfer(_transfer.text, password: pass);
+                    break;
+                  } on TransferNeedsPassword catch (e) {
+                    if (!mounted) return;
+                    pass = await askBackupPassword(context, app.strings.lang, create: false, wrong: e.wrong);
+                    if (pass == null) break;
+                  }
+                }
                 if (!mounted) return;
                 showToast(context, app.t(ok ? 'transfer_done' : 'code_not_found'));
               },

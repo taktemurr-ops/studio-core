@@ -6,6 +6,7 @@ import '../../core/strings.dart';
 import '../adaptive.dart';
 import '../app_state.dart';
 import '../parental_gate.dart';
+import '../privacy_ui.dart';
 import '../services/reminders.dart';
 import '../studio_ui.dart';
 import 'onboarding.dart';
@@ -101,6 +102,7 @@ class SettingsScreen extends ConsumerWidget {
               value: s.analyticsConsent,
               onChanged: s.underAge ? null : (v) => app.setAnalyticsConsent(v),
             ),
+            DeviceOnlySwitch(lang: app.strings.lang, secondary: badge(Icons.phonelink_lock_rounded, const Color(0xFF2E9E78))),
             ListTile(
               leading: badge(Icons.ads_click_rounded, const Color(0xFFD9822B)),
               title: Text(app.t('ad_settings')),
