@@ -72,16 +72,16 @@ void main() {
 
   group('ev kuralları (8)', () {
     test('katalog, ön ek eşleşmesi, kayıt ve geçersiz değer', () {
-      expect(HouseRules.forGame('oyun-konken').map((o) => o.id), ['openMin', 'jokers', 'handSize']);
+      expect(HouseRules.forGame('oyun-konken').map((o) => o.id), ['openMin', 'jokers', 'handSize', 'jokerSwap', 'konkenDouble']);
       expect(HouseRules.forGame('oyun-batak-cesit-esli').first.id, 'variant');
       expect(HouseRules.forGame('oyun-sudoku'), isEmpty);
       final s = SaveData();
       final o = HouseRules.forGame('oyun-konken');
-      expect(HouseRules.read(s, 'oyun-konken', o), {'openMin': 51, 'jokers': 2, 'handSize': 13});
+      expect(HouseRules.read(s, 'oyun-konken', o), {'openMin': 40, 'jokers': 2, 'handSize': 10, 'jokerSwap': true, 'konkenDouble': true});
       HouseRules.write(s, 'oyun-konken', 'jokers', 4);
       HouseRules.write(s, 'oyun-konken', 'handSize', 99); // katalogda yok
       final back = SaveData.decode(s.encode());
-      expect(HouseRules.read(back, 'oyun-konken', o), {'openMin': 51, 'jokers': 4, 'handSize': 13});
+      expect(HouseRules.read(back, 'oyun-konken', o), {'openMin': 40, 'jokers': 4, 'handSize': 10, 'jokerSwap': true, 'konkenDouble': true});
       expect(HouseRules.customized(back, 'oyun-konken', o), isTrue);
       HouseRules.reset(back, 'oyun-konken');
       expect(HouseRules.customized(back, 'oyun-konken', o), isFalse);
