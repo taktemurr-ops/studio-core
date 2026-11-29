@@ -79,6 +79,17 @@ abstract class SpectatorLink {
   bool get spectating;
 }
 
+/// Çevrimiçi maçta sunucu saati: satranç saati gibi süreler hamlelerin
+/// sunucu zamanından ölçülür; böylece iki cihaz aynı kalan süreyi hesaplar.
+abstract class ServerClockLink {
+  /// [index]. hamlenin (maçın hamle günlüğündeki sırası, 0'dan) sunucuya
+  /// yazıldığı an (ms); henüz bilinmiyorsa null.
+  int? moveServerMs(int index);
+
+  /// Bu cihazın sunucu saati tahmini (ms).
+  int get serverNowMs;
+}
+
 abstract class RealtimeLink {
   Stream<(int seat, String data)> get pulses;
   Future<void> pulse(String data, {int? asSeat});

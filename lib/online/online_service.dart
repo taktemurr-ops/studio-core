@@ -331,9 +331,21 @@ class Online extends ChangeNotifier {
 }
 
 /// Çevrimiçi maçı oyun motorunun beklediği [MatchLink]'e çevirir.
-class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLink {
+class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLink, ServerClockLink {
   final OnlineMatch m;
   OnlineMatchLink(this.m);
+
+  @override
+  int? moveServerMs(int index) {
+    final Object x = m;
+    return x is ServerTimedMatch ? x.moveServerMs(index) : null;
+  }
+
+  @override
+  int get serverNowMs {
+    final Object x = m;
+    return x is ServerTimedMatch ? x.serverNowMs : DateTime.now().millisecondsSinceEpoch;
+  }
 
   @override
   bool get spectating => m.spectating;
