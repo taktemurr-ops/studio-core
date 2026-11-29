@@ -196,3 +196,33 @@ describe('geri bildirim e-postası', () => {
     assert.match(m.subject, /\[Şikâyet\]/);
   });
 });
+
+describe('sıra bekletmeli maç bildirimi', () => {
+  const P = require('../lib/push.js');
+  const seats = [{ uid: 'a', name: 'Ali' }, { uid: 'b', name: 'Bora' }, { uid: '', name: '' }];
+  const m = (turn, extra = {}) => ({ async: true, status: 'playing', turn, seats, gameId: 'oyun-tavla', ...extra });
+  it('sıra insana geçince o oyuncuya; bota, aynı sıraya, async olmayana gitmez', () => {
+    assert.deepEqual(P.turnChange('m1', m(0), m(1)), { uid: 'b', matchId: 'm1', gameId: 'oyun-tavla', rival: 'Ali' });
+    assert.equal(P.turnChange('m1', m(1), m(2)), null);
+    assert.equal(P.turnChange('m1', m(1), m(1)), null);
+    assert.equal(P.turnChange('m1', m(0), m(1, { async: false })), null);
+    assert.equal(P.turnChange('m1', m(0), m(1, { status: 'done' })), null);
+    assert.equal(P.turnChange('m1', m(0, { status: 'waiting' }), m(0)).uid, 'a');
+  });
+  it('metin: Türkçe ve diğer diller', () => {
+    assert.equal(P.turnText('tr', 'Ali').title, 'Sıra sende');
+    assert.equal(P.turnText('de', '').body, 'Your opponent has played.');
+  });
+});
+
+describe('HUAWEI ID jetonu', () => {
+  const H = require('../lib/huawei_auth.js');
+  it('yalnız bu uygulamanın, süresi geçmemiş jetonu kabul edilir', () => {
+    const now = 1_800_000_000;
+    assert.equal(H.claimsOk({ sub: 'abc_1', aud: '111', exp: now + 60 }, ['111'], now), true);
+    assert.equal(H.claimsOk({ sub: 'abc_1', aud: '222', exp: now + 60 }, ['111'], now), false);
+    assert.equal(H.claimsOk({ sub: 'abc_1', aud: '111', exp: now - 1 }, ['111'], now), false);
+    assert.equal(H.claimsOk({ sub: '../x', aud: '111', exp: now + 60 }, ['111'], now), false);
+    assert.equal(H.claimsOk(null, ['111'], now), false);
+  });
+});

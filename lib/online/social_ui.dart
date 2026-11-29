@@ -19,6 +19,7 @@ import '../app/adaptive.dart';
 import '../app/app_state.dart';
 import '../app/screens/play.dart';
 import '../app/services/prefs_backend.dart';
+import '../app/services/store_backend.dart';
 import '../app/turn_clock.dart';
 import '../app/widgets.dart';
 import '../core/level_plan.dart';
@@ -28,6 +29,8 @@ import 'nearby.dart';
 import 'online.dart';
 import 'online_service.dart';
 import 'online_ui.dart';
+import 'push.dart';
+import 'server_api.dart';
 import 'social.dart';
 import 'social_texts.dart';
 
@@ -515,6 +518,8 @@ Future<void> startAsyncWith(BuildContext context, AppState app, Profile friend) 
     final m = await soc.createAsync(app.config.gameId, seats, 2, version: onlineVersionOf(app));
     await Online.instance.sendInvite(friend.uid, app.config.gameId, m.code, async: true);
     await m.leave();
+    // Uygulama kapalıyken "sıra sende" bildirimi (izin burada istenir).
+    unawaited(PushTurns.register(app.strings.lang, kids: app.config.kidsMode));
     if (context.mounted) showToast(context, Strings(app.strings.lang).t('invite_sent'));
   } catch (_) {
     if (context.mounted) showToast(context, sx(app.strings.lang, 'Something went wrong. Please try again.'));
@@ -771,7 +776,7 @@ Future<bool?> askCloudConflict(BuildContext context, String lang, CloudMeta loca
   );
 }
 
-String _kindName(LinkKind k) => switch (k) { LinkKind.google => 'Google', LinkKind.apple => 'Apple', LinkKind.email => 'E-mail' };
+String _kindName(LinkKind k) => switch (k) { LinkKind.google => 'Google', LinkKind.apple => 'Apple', LinkKind.email => 'E-mail', LinkKind.huawei => 'HUAWEI ID' };
 
 String _resultText(String lang, LinkResult r) => switch (r) {
       LinkResult.badCredentials => sx(lang, 'Wrong e-mail or password.'),
@@ -783,7 +788,7 @@ String _resultText(String lang, LinkResult r) => switch (r) {
 /// Hangi giriş düğmeleri gösterilir: derleme ayarı + platform. iOS'ta Google
 /// varsa Apple da zorunludur (App Store 4.8); Huawei/Amazon sürümlerinde
 /// Google yok (yalnız e-posta).
-Set<LinkKind> visibleLinkKinds({TargetPlatform? platform, String store = const String.fromEnvironment('STORE')}) {
+Set<LinkKind> visibleLinkKinds({TargetPlatform? platform, String store = const String.fromEnvironment('STORE'), bool? storeSignIn}) {
   final p = platform ?? defaultTargetPlatform;
   final k = enabledLinkKinds();
   final out = <LinkKind>{};
@@ -793,6 +798,9 @@ Set<LinkKind> visibleLinkKinds({TargetPlatform? platform, String store = const S
   if (out.contains(LinkKind.google) && (p == TargetPlatform.iOS || p == TargetPlatform.macOS) && !out.contains(LinkKind.apple)) {
     out.remove(LinkKind.google);
   }
+  // AppGallery: HUAWEI ID (studio_huawei paketi kayıtlı ve sunucu işlevi açıksa).
+  final hw = storeSignIn ?? (StoreBackends.current.storeSignIn && ServerApi.purchasesEnabled);
+  if (store == 'huawei' && hw && p == TargetPlatform.android) out.add(LinkKind.huawei);
   if (k.contains(LinkKind.email)) out.add(LinkKind.email);
   return out;
 }
@@ -881,8 +889,8 @@ class SignInButtons extends StatelessWidget {
             child: FilledButton.tonalIcon(
               key: ValueKey('signin-${k.name}'),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              icon: Icon(switch (k) { LinkKind.google => Icons.g_mobiledata_rounded, LinkKind.apple => Icons.apple, LinkKind.email => Icons.mail_rounded }),
-              label: Text(sx(lang, switch (k) { LinkKind.google => 'Continue with Google', LinkKind.apple => 'Continue with Apple', LinkKind.email => 'Continue with e-mail' })),
+              icon: Icon(switch (k) { LinkKind.google => Icons.g_mobiledata_rounded, LinkKind.apple => Icons.apple, LinkKind.email => Icons.mail_rounded, LinkKind.huawei => Icons.account_circle_rounded }),
+              label: Text(sx(lang, switch (k) { LinkKind.google => 'Continue with Google', LinkKind.apple => 'Continue with Apple', LinkKind.email => 'Continue with e-mail', LinkKind.huawei => 'Continue with HUAWEI ID' })),
               onPressed: () async {
                 final r = await linkAccount(context, lang, k);
                 if (r == LinkResult.linked || r == LinkResult.switched) onDone?.call();
@@ -1042,6 +1050,7 @@ class _AccountScreenState extends State<AccountScreen> {
             onTap: () async {
               if (!await _confirm(s.t('delete_account_q'))) return;
               await soc?.deleteCloud().catchError((Object _) {});
+              await PushTurns.forget().catchError((Object _) {});
               await Online.instance.deleteAccount().catchError((Object _) {});
               await SocialPrefs.write('cloud.rev', '0');
               if (mounted) Navigator.pop(context);

@@ -30,6 +30,7 @@ import '../online/online_service.dart';
 import '../online/deep_links.dart';
 import '../online/legal.dart';
 import '../online/online_ui.dart';
+import '../online/social.dart' show StoreIds;
 import '../online/social_ui.dart';
 import 'adaptive.dart';
 import 'app_state.dart';
@@ -328,6 +329,7 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     SocialPrefs.backend = widget.services.backend;
+    StoreIds.deriveFrom(widget.hub.hubId);
     LegalConsent.needed().then((v) {
       if (mounted) setState(() => _legal = v);
     });

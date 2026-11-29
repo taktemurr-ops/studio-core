@@ -92,6 +92,24 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
+    // Bağlı mağaza girişleri (HUAWEI ID): yalnız sunucu yazar, sahibi okur.
+    // huaweiLinks/{openId} hiç okunamaz/yazılamaz (varsayılan kapalı).
+    match /links/{uid} {
+      allow read: if me(uid);
+    }
+
+    // Bildirim belirteçleri (sıra bekletmeli maç, FCM): yalnızca sahibi; en çok
+    // 10 cihaz. Sunucu işlevi (asyncTurnPush) yönetici yetkisiyle okur.
+    match /pushTokens/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+                            && request.resource.data.keys().hasOnly(['tokens', 'off', 'ts'])
+                            && request.resource.data.tokens is list
+                            && request.resource.data.tokens.size() <= 10
+                            && optBool(request.resource.data, 'off')
+                            && nowStamp(request.resource.data.ts);
+    }
+
     // Bulut anlık görüntüsü (hesap bağlama + cihazlar arası devam): yalnızca
     // sahibi okur/yazar. Meta: rev (her yazmada tam 1 artar), an, cihaz, özet.
     match /cloud/{uid} {

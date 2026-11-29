@@ -154,7 +154,8 @@ class ServerApi {
   /// İşlevi çağırır. Sunucu yolu kapalıysa, işlev dağıtılmamışsa ya da ağ
   /// yoksa null (çağıran eski yola döner); sunucu reddettiyse [ServerRejected].
   static Future<Map<String, Object?>?> call(String name, Map<String, Object?> data) async {
-    if (!(name == 'purchaseVerify' ? purchasesEnabled : enabled)) return null;
+    // Satın alma ve HUAWEI ID bağlama App Check istemez (makbuzu/jetonu mağaza doğrular).
+    if (!(name == 'purchaseVerify' || name == 'huaweiLink' ? purchasesEnabled : enabled)) return null;
     try {
       final Object? r;
       final t = _test;

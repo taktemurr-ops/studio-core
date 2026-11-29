@@ -29,10 +29,18 @@ class InviteLink {
   static const _seg = {LinkTarget.table: 'm', LinkTarget.async: 'a', LinkTarget.friend: 'f'};
 
   /// Bağlantı metni; [base] boşsa (alan adı yapılandırılmamış) boş döner.
-  String url(String base) {
+  /// Uygulama yüklü değilse davet sayfası doğru mağazaya yönlendirsin diye
+  /// paket adı (`p`) ve App Store kimliği (`i`) eklenir ([StoreIds]).
+  String url(String base, {String? pkg, String? ios}) {
     if (base.isEmpty) return '';
     final b = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
-    return target == LinkTarget.friend ? '$b/f/$code' : '$b/${_seg[target]}/$gameId/$code';
+    final p = pkg ?? StoreIds.androidPackage, i = ios ?? StoreIds.iosAppId;
+    final q = [
+      if (RegExp(r'^[A-Za-z][A-Za-z0-9_.]{1,150}$').hasMatch(p)) 'p=$p',
+      if (RegExp(r'^[0-9]{5,15}$').hasMatch(i)) 'i=$i',
+    ].join('&');
+    final path = target == LinkTarget.friend ? '$b/f/$code' : '$b/${_seg[target]}/$gameId/$code';
+    return q.isEmpty ? path : '$path?$q';
   }
 
   /// Yol kısmı (`/m/oyun-tavla/ABC123`): uygulama içi yönlendirme bununla gelir.
@@ -68,6 +76,22 @@ String linkBase({String override = const String.fromEnvironment('SOCIAL_LINK_BAS
   if (override.isNotEmpty) return override;
   if (projectId.isNotEmpty) return 'https://$projectId.web.app';
   return '';
+}
+
+/// Mağaza kimlikleri (davet sayfasının "Uygulamayı indir" düğmesi için).
+/// Android paket adı merkezin kimliğinden türetilir (`flutter create --org
+/// com.gamestudio100`); `--dart-define=APP_PACKAGE` ile değiştirilebilir.
+/// App Store kimliği `--dart-define=IOS_APP_STORE_ID` ile verilir.
+class StoreIds {
+  StoreIds._();
+  static String androidPackage = const String.fromEnvironment('APP_PACKAGE');
+  static String iosAppId = const String.fromEnvironment('IOS_APP_STORE_ID');
+
+  /// Merkez/uygulama kimliğinden (ör. merkez-kart-oyunlari) varsayılan paket adı.
+  static void deriveFrom(String appId) {
+    if (androidPackage.isNotEmpty || appId.isEmpty) return;
+    androidPackage = 'com.gamestudio100.${appId.replaceAll('-', '_')}';
+  }
 }
 
 /// WhatsApp paylaşım adresi (uygulama yoksa WhatsApp'ın web sayfası açılır).
@@ -227,7 +251,7 @@ String buildDataExport({
 
 // ---- Hesap bağlama --------------------------------------------------------------------
 
-enum LinkKind { google, apple, email }
+enum LinkKind { google, apple, email, huawei }
 
 enum LinkResult {
   /// Bu (anonim) hesaba bağlandı; ilerleme aynı hesapta kalır.

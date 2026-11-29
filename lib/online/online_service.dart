@@ -208,6 +208,11 @@ class Online extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Hediye gönderilebilir mi: Firebase'de yalnız sunucu işleviyle (giftSend;
+  /// kurallar istemcinin hediye olayı yazmasına izin vermez). Bellek içi arka
+  /// uçta (testler, yerel deneme) doğrudan yazılır.
+  bool get giftsEnabled => ServerApi.enabled || (_backend != null && _backend is! FirebaseBackend);
+
   /// Masadaki bir oyuncuya hediye. true: sunucu iletti (masa olayı ve sayaç
   /// sunucuda yazıldı). false: sunucu yolu yok, çağıran eski yolu kullanır.
   Future<bool> sendGift(String matchId, int toSeat, String gift) async {

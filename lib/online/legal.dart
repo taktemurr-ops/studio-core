@@ -32,6 +32,10 @@ const kTermsParagraphs = [
 class LegalConsent {
   LegalConsent._();
 
+  /// Tek oyunluk uygulama (merkez değil): onay ve giriş önerisi oyunun kendi
+  /// kabuğunda gösterilir (bootstrap açar).
+  static bool standalone = false;
+
   /// Kabul edilen sürüm ve an (ms); hiç kabul edilmediyse (0, 0).
   static Future<(int, int)> read() async {
     final v = await SocialPrefs.read('legal');
