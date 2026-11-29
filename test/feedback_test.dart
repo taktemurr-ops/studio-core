@@ -126,9 +126,14 @@ void main() {
         await t.enterText(find.byKey(const ValueKey('feedback-body')), 'Koyu tema olsun.');
         await t.ensureVisible(find.byKey(const ValueKey('feedback-email')));
         await t.enterText(find.byKey(const ValueKey('feedback-email')), 'oyuncu@example.com');
-        await t.ensureVisible(find.byKey(const ValueKey('feedback-shot')));
-        await t.tap(find.byKey(const ValueKey('feedback-shot')));
+        FocusManager.instance.primaryFocus?.unfocus();
+        await t.pumpAndSettle();
+        final shotBox = find.descendant(of: find.byKey(const ValueKey('feedback-shot')), matching: find.byType(Checkbox));
+        await t.ensureVisible(shotBox);
+        await t.pumpAndSettle();
+        await t.tap(shotBox);
         await t.pump();
+        expect(t.widget<Checkbox>(shotBox).value, isTrue);
         await t.ensureVisible(find.byKey(const ValueKey('feedback-send')));
         await t.tap(find.byKey(const ValueKey('feedback-send')));
         await t.pumpAndSettle();

@@ -77,7 +77,7 @@ void main() {
     test('maç sonucu: puanı sunucu verir, istemci Elo hesaplamaz', () async {
       final calls = <String>[];
       ServerApi.debugUse((name, data) async {
-        calls.add('$name ${data['matchId']} ${data['outcome']}');
+        calls.add('$name ${data['matchId']} ${(data['outcome'] as num).toInt()}');
         return {'status': 'rated', 'rating': 1037};
       });
       await Online.instance.applyResult('oyun-xox', [1000], 1, matchId: 'm1');
