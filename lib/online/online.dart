@@ -269,6 +269,15 @@ class Invite {
   bool fresh(DateTime now) => now.millisecondsSinceEpoch - atMs < (isAsync ? 7 * 24 * 60 : 10) * 60 * 1000;
 }
 
+/// Hamleleri sunucu zamanıyla tutan maç (satranç saati gibi süreler için).
+abstract class ServerTimedMatch {
+  /// [n]. hamlenin sunucu zamanı (ms); henüz bilinmiyorsa null.
+  int? moveServerMs(int n);
+
+  /// Sunucu saati tahmini (ms).
+  int get serverNowMs;
+}
+
 abstract class OnlineMatch {
   String get id;
   String get gameId;
@@ -614,6 +623,9 @@ class _MemMatchData {
 
   /// Hamleler: sıra numarası → (koltuk, hamle, gönderen).
   final moves = <int, (int, String, String)>{};
+
+  /// Hamlelerin sunucu zamanı (ms): sıra numarası → zaman.
+  final times = <int, int>{};
 
   /// Hamlelerin sunucuya ulaşma sırası (dinleyiciler bu sırayla alır).
   final order = <int>[];
@@ -986,7 +998,13 @@ class MemoryBackend implements OnlineBackend, SocialBackend {
   }
 }
 
-class _MemMatch implements OnlineMatch, RealtimeMatch {
+class _MemMatch implements OnlineMatch, RealtimeMatch, ServerTimedMatch {
+  @override
+  int? moveServerMs(int n) => d.times[n];
+
+  @override
+  int get serverNowMs => b.server.clock();
+
   final MemoryBackend b;
   final _MemMatchData d;
   int _eventsSeen = 0, _pulsesSeen = 0;
@@ -1167,6 +1185,7 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
         return;
       }
       d.moves[n] = (seat, move, b.uid);
+      d.times[n] = server.clock();
       d.order.add(n);
       if (d.async) d.at = server.clock();
       if (n > _maxSeen) _maxSeen = n;
