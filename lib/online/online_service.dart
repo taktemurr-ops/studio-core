@@ -15,6 +15,7 @@ import '../app/game_api.dart';
 import '../core/global_daily.dart';
 import 'firebase_backend.dart';
 import 'online.dart';
+import 'social.dart';
 
 class OnlineConfig {
   static const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
@@ -60,6 +61,21 @@ class Online extends ChangeNotifier {
   bool get available => _backend != null || OnlineConfig.configured;
   bool get ready => profile != null;
   OnlineBackend? get backend => _backend;
+
+  /// Hesap bağlama, bulut, sıra bekletmeli maç, izleme (arka uç destekliyorsa).
+  SocialBackend? get social {
+    final b = _backend;
+    return b is SocialBackend ? b as SocialBackend : null;
+  }
+
+  /// Hesap değişti (bağlı hesaba geçildi): profil yeniden okunur.
+  Future<void> reloadProfile() async {
+    final b = _backend;
+    if (b == null) return;
+    profile = await b.signIn();
+    _listenInvites();
+    notifyListeners();
+  }
 
   /// Daha önce çevrimiçi oynamış kullanıcıyı açılışta sessizce bağlar
   /// (davetler gelsin, yarım kalan maç sorulsun). Hiç girmemişse dokunmaz.
@@ -122,11 +138,11 @@ class Online extends ChangeNotifier {
     }, onError: (_) {});
   }
 
-  Future<void> sendInvite(String toUid, String gameId, String code) async {
+  Future<void> sendInvite(String toUid, String gameId, String code, {bool async = false}) async {
     final p = profile;
     final b = _backend;
     if (p == null || b == null) return;
-    await b.sendInvite(toUid, Invite('', p.uid, p.name, p.avatar, gameId, code, DateTime.now().millisecondsSinceEpoch));
+    await b.sendInvite(toUid, Invite('', p.uid, p.name, p.avatar, gameId, code, DateTime.now().millisecondsSinceEpoch, async ? 'a' : ''));
   }
 
   Future<void> dismissInvite(Invite i) async => _backend?.deleteInvite(i.id).catchError((_) {});
@@ -234,9 +250,22 @@ class Online extends ChangeNotifier {
 }
 
 /// Çevrimiçi maçı oyun motorunun beklediği [MatchLink]'e çevirir.
-class OnlineMatchLink implements MatchLink, RealtimeLink {
+class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLink {
   final OnlineMatch m;
   OnlineMatchLink(this.m);
+
+  @override
+  bool get spectating => m.spectating;
+
+  /// Motorun son bildirdiği sıra (sıra bekletmeli maç); -1 bildirmedi.
+  int _reported = -1;
+
+  @override
+  void reportTurn(int seat) {
+    if (!m.isAsync || seat == _reported) return;
+    _reported = seat;
+    unawaited(Online.instance.social?.setTurn(m.id, seat).catchError((Object _) {}));
+  }
 
   RealtimeMatch? get _rt {
     final Object x = m;
@@ -266,11 +295,18 @@ class OnlineMatchLink implements MatchLink, RealtimeLink {
   @override
   List<(int, String)> get history => m.history;
   @override
-  Future<void> send(String move, {int? asSeat}) => m.send(move, asSeat: asSeat);
+  Future<void> send(String move, {int? asSeat}) async {
+    if (m.spectating) return;
+    await m.send(move, asSeat: asSeat);
+    // Motor sırayı bildirmiyorsa: hamleyi yapandan sonraki insan koltuğu.
+    if (m.isAsync && _reported < 0) {
+      unawaited(Online.instance.social?.setTurn(m.id, nextHumanSeat(m.seats, asSeat ?? m.mySeat)).catchError((Object _) {}));
+    }
+  }
   /// Maç sürerken masadan bilerek kalkıldı: yenik sayılır (lig puanı düşer),
   /// koltuk hemen bota geçer, yarım kalan maç bir daha sorulmaz.
   Future<void> forfeit() async {
-    if (finished) return m.leave();
+    if (finished || m.isAsync || m.spectating) return m.leave();
     finished = true;
     await m.leave(forfeit: true);
     unawaited(Online.instance.setActive(''));
@@ -300,7 +336,7 @@ class OnlineMatchLink implements MatchLink, RealtimeLink {
 
   @override
   Future<void> finish(int winner, {bool? iWon}) async {
-    if (finished) return;
+    if (finished || m.spectating) return;
     finished = true;
     await m.finish(winner);
     unawaited(Online.instance.setActive(''));

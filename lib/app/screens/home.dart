@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../online/online_service.dart';
+import '../../online/nearby.dart';
 import '../../online/online_ui.dart';
+import '../../online/social_texts.dart';
+import '../../online/social_ui.dart';
 
 import '../../core/level_plan.dart';
 import '../../core/save_store.dart';
@@ -308,6 +311,17 @@ class _HomeTab extends StatelessWidget {
             label: app.t('online_table'),
             onPressed: () => _online(context),
           ),
+          if (app.config.rules.nearbyPlay && NearbyLan.supported && !app.config.kidsMode)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: StudioButton(
+                key: const ValueKey('nearby-play'),
+                tone: StudioButtonTone.gold,
+                icon: Icons.wifi_tethering_rounded,
+                label: sx(app.strings.lang, 'Play nearby'),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NearbyLobby(app: app))),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(app.t('online_table_d'),

@@ -73,7 +73,8 @@ service cloud.firestore {
         allow read, delete: if me(uid);
         allow create: if signedIn() && request.resource.data.from == request.auth.uid
                       && exists(/databases/$(db)/documents/users/$(uid)/friends/$(request.auth.uid))
-                      && request.resource.data.keys().hasOnly(['from', 'name', 'avatar', 'gameId', 'code', 'at', 'ts'])
+                      && request.resource.data.keys().hasOnly(['from', 'name', 'avatar', 'gameId', 'code', 'at', 'ts', 'kind'])
+                      && (!('kind' in request.resource.data) || request.resource.data.kind in ['', 'a'])
                       && str(request.resource.data.code, 8)
                       && optStr(request.resource.data, 'name', 16)
                       && optStr(request.resource.data, 'gameId', 64)
@@ -91,6 +92,27 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly(['uid'])
                     && request.resource.data.uid == request.auth.uid;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Bulut anlık görüntüsü (hesap bağlama + cihazlar arası devam): yalnızca
+    // sahibi okur/yazar. Meta: rev (her yazmada tam 1 artar), an, cihaz, özet.
+    match /cloud/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+                            && request.resource.data.keys().hasOnly(['rev', 'at', 'device', 'games', 'levels', 'xp', 'coins', 'hash', 'ts'])
+                            && request.resource.data.rev is int
+                            && request.resource.data.rev == (resource == null ? 0 : resource.data.rev) + 1
+                            && str(request.resource.data.device, 40)
+                            && optStr(request.resource.data, 'hash', 32)
+                            && optInt(request.resource.data, 'games', 0, 10000)
+                            && nowStamp(request.resource.data.ts);
+      match /blobs/{key} {
+        allow read, delete: if me(uid);
+        allow create, update: if me(uid) && key.size() <= 128
+                              && request.resource.data.keys().hasOnly(['v', 'ts'])
+                              && request.resource.data.v is string
+                              && request.resource.data.v.size() < 900000;
+      }
     }
 
     // Bulut kayıt: yalnızca sahibi okur/yazar.
@@ -138,16 +160,30 @@ service cloud.firestore {
     function okExpire(d) {
       return !('expireAt' in d) || (d.expireAt is timestamp && d.expireAt <= request.time + duration.value(2, 'd'));
     }
+    // Sıra bekletmeli maç (async: true) belgeleri 31 güne kadar yaşar.
+    function okExpireFor(d, m) {
+      return okExpire(d) || (m.get('async', false) == true && d.expireAt is timestamp
+                             && d.expireAt <= request.time + duration.value(31, 'd'));
+    }
+    // Sıra bekletmeli maç alanları: humans (davetli insan sayısı), turn (sıradaki
+    // koltuk), at (son hamle, sunucu saati).
+    function validAsync(d) {
+      return !('async' in d) || (d.async == true
+          && d.humans is int && d.humans >= 2 && d.humans <= d.size
+          && d.turn is int && d.turn >= -1 && d.turn < 16
+          && d.at == request.time);
+    }
     function validNewMatch() {
       let d = request.resource.data;
       return d.keys().hasOnly(['gameId', 'size', 'seed', 'code', 'private', 'host', 'status', 'seats',
-                               'uids', 'rating', 'created', 'beats', 'v', 'expireAt'])
+                               'uids', 'rating', 'created', 'beats', 'v', 'expireAt', 'async', 'humans', 'turn', 'at'])
+          && validAsync(d)
+          && (okExpire(d) || ('async' in d && d.expireAt <= request.time + duration.value(31, 'd')))
           && d.host == request.auth.uid
           && d.uids == [request.auth.uid]
           && d.seats is list && d.seats.size() == 1 && d.seats[0].uid == request.auth.uid
           && validSeat(d.seats[0])
           && optStr(d, 'v', 32)
-          && okExpire(d)
           && d.status == 'waiting'
           && d.size is int && d.size >= 1 && d.size <= 16
           && str(d.gameId, 64) && str(d.code, 12)
@@ -171,7 +207,11 @@ service cloud.firestore {
     function memberUpdate() {
       let o = resource.data;
       let n = request.resource.data;
-      return n.diff(o).affectedKeys().hasOnly(['seats', 'status', 'winner', 'beats', 'next'])
+      return n.diff(o).affectedKeys().hasOnly(['seats', 'status', 'winner', 'beats', 'next', 'turn', 'at', 'expireAt'])
+          && (o.get('async', false) == true || !n.diff(o).affectedKeys().hasAny(['turn', 'at', 'expireAt']))
+          && (!('turn' in n.diff(o).affectedKeys()) || (n.turn is int && n.turn >= -1 && n.turn < o.size))
+          && (!('at' in n.diff(o).affectedKeys()) || n.at == request.time)
+          && (!('expireAt' in n.diff(o).affectedKeys()) || okExpireFor(n, o))
           && beatsOnlyMine()
           && myBeatOk()
           && n.status in ['waiting', 'playing', 'done']
@@ -238,7 +278,11 @@ service cloud.firestore {
           && seat is int && seat >= 0 && seat < m.seats.size()
           && (m.seats[seat].uid == request.auth.uid
               || m.seats[seat].uid == ''
-              || !(m.seats[seat].uid in m.beats)
+              // Sıra bekletmeli maçta kimse başkasının yerine oynamaz.
+              || (m.get('async', false) != true && seatTaken(m, seat)));
+    }
+    function seatTaken(m, seat) {
+      return (!(m.seats[seat].uid in m.beats)
               || m.beats[m.seats[seat].uid] == timestamp.value(0)
               || request.time > m.beats[m.seats[seat].uid] + duration.value(40, 's'));
     }
@@ -266,7 +310,7 @@ service cloud.firestore {
                       && seatOk(matchDoc(id), request.resource.data.seat)
                       && str(request.resource.data.move, 4000)
                       && nowStamp(request.resource.data.ts)
-                      && okExpire(request.resource.data);
+                      && okExpireFor(request.resource.data, matchDoc(id));
       }
       // Gerçek zamanlı oyunlar (lib/online/live_ring.dart): koltuk başına
       // {koltuk}_{yuva} adlı en çok 10 belgelik halka; yuvaların üzerine yazılır.
@@ -296,12 +340,12 @@ service cloud.firestore {
         allow create: if member(id)
                       && request.resource.data.keys().hasOnly(['seat', 'kind', 'value', 'to', 'by', 'ts', 'expireAt'])
                       && request.resource.data.by == request.auth.uid
-                      && request.resource.data.kind in ['p', 't', 'g']
+                      && request.resource.data.kind in ['p', 't', 'g', 'e']
                       && request.resource.data.seat is int
                       && request.resource.data.seat >= 0
                       && request.resource.data.seat < matchDoc(id).seats.size()
                       && matchDoc(id).seats[request.resource.data.seat].uid == request.auth.uid
-                      && okExpire(request.resource.data)
+                      && okExpireFor(request.resource.data, matchDoc(id))
                       && optInt(request.resource.data, 'to', -1, 16)
                       && str(request.resource.data.value, request.resource.data.kind == 't' ? 120 : 64)
                       && (request.resource.data.kind != 't'
@@ -321,7 +365,9 @@ service cloud.firestore {
                     && matchDoc(request.resource.data.match).host == request.auth.uid
                     && matchDoc(request.resource.data.match).code == code
                     && request.resource.data.expireAt is timestamp
-                    && request.resource.data.expireAt <= request.time + duration.value(2, 'd');
+                    && (request.resource.data.expireAt <= request.time + duration.value(2, 'd')
+                        || (matchDoc(request.resource.data.match).get('async', false) == true
+                            && request.resource.data.expireAt <= request.time + duration.value(31, 'd')));
       allow delete: if signedIn() && resource.data.by == request.auth.uid;
     }
 

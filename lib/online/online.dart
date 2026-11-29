@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'live_ring.dart';
+import 'social.dart';
 
 // ---- Modeller -------------------------------------------------------------------
 
@@ -243,9 +244,15 @@ class TableEvent {
 class Invite {
   final String id, from, name, gameId, code;
   final int avatar, atMs;
-  const Invite(this.id, this.from, this.name, this.avatar, this.gameId, this.code, this.atMs);
 
-  Map<String, Object?> toJson() => {'from': from, 'name': name, 'avatar': avatar, 'gameId': gameId, 'code': code, 'at': atMs};
+  /// '' masa daveti (10 dakika), 'a' sıra bekletmeli maç daveti (7 gün).
+  final String kind;
+  const Invite(this.id, this.from, this.name, this.avatar, this.gameId, this.code, this.atMs, [this.kind = '']);
+
+  bool get isAsync => kind == 'a';
+
+  Map<String, Object?> toJson() =>
+      {'from': from, 'name': name, 'avatar': avatar, 'gameId': gameId, 'code': code, 'at': atMs, if (kind.isNotEmpty) 'kind': kind};
 
   static Invite fromJson(String id, Map<String, dynamic> j) => Invite(
         id,
@@ -255,10 +262,11 @@ class Invite {
         j['gameId'] as String? ?? '',
         j['code'] as String? ?? '',
         (j['at'] as num?)?.toInt() ?? 0,
+        j['kind'] as String? ?? '',
       );
 
-  /// Davetler 10 dakika geçerlidir.
-  bool fresh(DateTime now) => now.millisecondsSinceEpoch - atMs < 10 * 60 * 1000;
+  /// Masa davetleri 10 dakika, sıra bekletmeli maç davetleri 7 gün geçerlidir.
+  bool fresh(DateTime now) => now.millisecondsSinceEpoch - atMs < (isAsync ? 7 * 24 * 60 : 10) * 60 * 1000;
 }
 
 abstract class OnlineMatch {
@@ -317,6 +325,13 @@ abstract class OnlineMatch {
 
   /// Masa dolmadıysa boş koltuklara bot oturt ve başlat (ev sahibi).
   Future<void> fillWithBotsAndStart();
+
+  /// Sıra bekletmeli maç: kopma yoktur (kimsenin yerine bot oynamaz), masadan
+  /// kalkmak yenilgi değildir, maç günlerce sürebilir.
+  bool get isAsync;
+
+  /// Bu cihaz izleyici: koltuğu yok ([mySeat] -1), hamle gönderemez.
+  bool get spectating;
 }
 
 /// Gerçek zamanlı oyunlar için hızlı kanal (anlık durum ve girdi). Hamle
@@ -508,6 +523,11 @@ class MemoryServer {
   final blobs = <String, String>{};
   final matches = <String, _MemMatchData>{};
   final reports = <Map<String, String>>[];
+  final cloud = <String, (CloudMeta, Map<String, String>)>{};
+
+  /// Bağlı girişler: "tür:kimlik" → uid (ör. "email:a@b.c").
+  final links = <String, String>{};
+  final passwords = <String, String>{};
   final transfers = <String, (Map<String, Object?>, Map<String, String>)>{};
   final invites = <String, List<Invite>>{};
   final inviteCtl = StreamController<String>.broadcast();
@@ -571,6 +591,7 @@ class MemoryServer {
     if (seat < 0 || seat >= d.seats.length) return false;
     final s = d.seats[seat];
     if (s.uid == uid || s.bot) return true;
+    if (d.async) return false;
     final b = beatOf(d, s.uid);
     return b <= 0 || clock() - b > 40000;
   }
@@ -582,6 +603,8 @@ class _MemMatchData {
   final bool private;
   final List<Seat> seats = [];
   MatchStatus status = MatchStatus.waiting;
+  bool async = false;
+  int humans = 0, turn = -1, at = 0;
   int winner = -2;
   String next = '';
   final left = <String>{};
@@ -606,9 +629,9 @@ class _MemMatchData {
       this.version, this.created);
 }
 
-class MemoryBackend implements OnlineBackend {
+class MemoryBackend implements OnlineBackend, SocialBackend {
   final MemoryServer server;
-  final String uid;
+  String uid;
   Profile? _me;
   MemoryBackend(this.server, this.uid);
 
@@ -691,6 +714,13 @@ class MemoryBackend implements OnlineBackend {
   OnlineMatch? _sit(_MemMatchData d, String version) {
     if (d.status != MatchStatus.waiting || d.seats.length >= d.size || d.seats.any((x) => x.uid == uid)) return null;
     d.seats.add(_mySeat);
+    // Sıra bekletmeli maç: davetli herkes oturunca kalan koltuklara bot oturur.
+    if (d.async && d.seats.length >= d.humans) {
+      while (d.seats.length < d.size) {
+        d.seats.add(const Seat('', ''));
+      }
+      d.at = server.clock();
+    }
     if (d.seats.length == d.size) d.status = MatchStatus.playing;
     d.ctl.add(null);
     return _MemMatch(this, d);
@@ -763,7 +793,7 @@ class MemoryBackend implements OnlineBackend {
   Future<void> sendInvite(String toUid, Invite invite) async {
     if (!(server.friends[uid]?.contains(toUid) ?? false)) return;
     final l = server.invites.putIfAbsent(toUid, () => []);
-    l.add(Invite('i${l.length + 1}', uid, invite.name, invite.avatar, invite.gameId, invite.code, invite.atMs));
+    l.add(Invite('i${l.length + 1}', uid, invite.name, invite.avatar, invite.gameId, invite.code, invite.atMs, invite.kind));
     server.inviteCtl.add(toUid);
   }
 
@@ -847,6 +877,110 @@ class MemoryBackend implements OnlineBackend {
     if (p == null) return;
     p.gifts[gift] = (p.gifts[gift] ?? 0) + 1;
   }
+
+  // ---- SocialBackend ----
+
+  @override
+  Set<LinkKind> get linked => {
+        for (final e in server.links.entries)
+          if (e.value == uid) LinkKind.values.firstWhere((k) => e.key.startsWith('${k.name}:')),
+      };
+
+  String _linkKey(LinkKind kind, String email) => '${kind.name}:${kind == LinkKind.email ? email.trim().toLowerCase() : 'acct-$email'}';
+
+  @override
+  Future<LinkResult> link(LinkKind kind, {String email = '', String password = ''}) async {
+    if (kind == LinkKind.email && (!email.contains('@') || password.length < 6)) return LinkResult.badCredentials;
+    final k = _linkKey(kind, email);
+    final owner = server.links[k];
+    if (owner != null && owner != uid) return LinkResult.inUse;
+    server.links[k] = uid;
+    if (kind == LinkKind.email) server.passwords[k] = password;
+    return LinkResult.linked;
+  }
+
+  @override
+  Future<LinkResult> signInWith(LinkKind kind, {String email = '', String password = ''}) async {
+    final k = _linkKey(kind, email);
+    final owner = server.links[k];
+    if (owner == null) return link(kind, email: email, password: password);
+    if (kind == LinkKind.email && server.passwords[k] != password) return LinkResult.badCredentials;
+    uid = owner;
+    await signIn();
+    return LinkResult.switched;
+  }
+
+  @override
+  Future<bool> resetPassword(String email) async => email.contains('@');
+
+  @override
+  Future<CloudMeta?> cloudMeta() async => server.cloud[uid]?.$1;
+
+  @override
+  Future<Map<String, String>> loadCloud() async => Map.of(server.cloud[uid]?.$2 ?? const {});
+
+  @override
+  Future<bool> saveCloud(CloudMeta meta, Map<String, String> blobs, {required int expectRev}) async {
+    final cur = server.cloud[uid]?.$1.rev ?? 0;
+    if (cur != expectRev) return false;
+    server.cloud[uid] = (meta.withRev(cur + 1, meta.at), Map.of(blobs));
+    return true;
+  }
+
+  @override
+  Future<void> deleteCloud() async => server.cloud.remove(uid);
+
+  @override
+  Future<Map<String, Object?>> exportMyData() async => {
+        'profile': _me?.toJson() ?? {},
+        'friends': [for (final f in await friends()) {'uid': f.uid, 'name': f.name}],
+        'cloud': Map.of(server.cloud[uid]?.$2 ?? const {}),
+        'asyncGames': [for (final a in await myAsyncGames()) {'id': a.id, 'gameId': a.gameId, 'rivals': a.rivals}],
+        'linked': [for (final k in linked) k.name],
+      };
+
+  @override
+  Future<void> removeFriend(String f) async {
+    server.friends[uid]?.remove(f);
+    server.friends[f]?.remove(uid);
+  }
+
+  @override
+  Future<void> unblock(String target) async => _me?.blocked.remove(target);
+
+  @override
+  Future<OnlineMatch> createAsync(String gameId, int seats, int humans, {String version = ''}) async {
+    final m = await createMatch(gameId, seats, version: version) as _MemMatch;
+    m.d
+      ..async = true
+      ..humans = humans.clamp(2, seats)
+      ..at = server.clock();
+    return m;
+  }
+
+  @override
+  Future<List<AsyncInfo>> myAsyncGames() async => [
+        for (final d in server.matches.values)
+          if (d.async && d.seats.any((s) => s.uid == uid) && d.status != MatchStatus.done)
+            AsyncInfo(d.id, d.gameId, d.code, List.of(d.seats), d.seats.indexWhere((s) => s.uid == uid), d.turn, d.at, d.status, d.winner),
+      ];
+
+  @override
+  Future<void> setTurn(String matchId, int seat) async {
+    final d = server.matches[matchId];
+    if (d == null || !d.seats.any((s) => s.uid == uid)) return;
+    d
+      ..turn = seat
+      ..at = server.clock();
+    d.ctl.add(null);
+  }
+
+  @override
+  Future<OnlineMatch?> watch(String matchId) async {
+    final d = server.matches[matchId];
+    if (d == null || d.status != MatchStatus.playing) return null;
+    return _MemMatch(this, d, replay: true, spectator: true);
+  }
 }
 
 class _MemMatch implements OnlineMatch, RealtimeMatch {
@@ -876,7 +1010,12 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
   MemoryServer get server => b.server;
   bool get _offline => server.offline.containsKey(b.uid);
 
-  _MemMatch(this.b, this.d, {bool replay = false}) {
+  @override
+  final bool spectating;
+  @override
+  bool get isAsync => d.async;
+
+  _MemMatch(this.b, this.d, {bool replay = false, bool spectator = false}) : spectating = spectator {
     if (replay) {
       final ns = d.moves.keys.toList()..sort();
       for (final n in ns) {
@@ -963,7 +1102,7 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
   @override
   String get hostUid => d.hostUid;
   @override
-  bool get isHost => hostSeatIs(d.seats, dropped, mySeat);
+  bool get isHost => d.async ? mySeat >= 0 : hostSeatIs(d.seats, dropped, mySeat);
   @override
   List<Seat> get seats => List.unmodifiable(d.seats);
   @override
@@ -981,6 +1120,7 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
   /// sunucudaki taze kalp atışlarını göremez (son gördüğü an donar).
   @override
   Set<int> get dropped {
+    if (d.async) return const {};
     final beats = server.beatsOf(d);
     final off = server.offline[b.uid];
     if (off != null) {
@@ -1016,6 +1156,7 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
       }
       d.moves[n] = (seat, move, b.uid);
       d.order.add(n);
+      if (d.async) d.at = server.clock();
       if (n > _maxSeen) _maxSeen = n;
       d.ctl.add(null);
     });
@@ -1068,7 +1209,7 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
         d.left.add(b.uid);
         d.ctl.add(null);
       });
-    } else if (d.status == MatchStatus.waiting && isHost && d.seats.length == 1) {
+    } else if (!d.async && d.status == MatchStatus.waiting && isHost && d.seats.length == 1) {
       d.status = MatchStatus.done;
     }
   }

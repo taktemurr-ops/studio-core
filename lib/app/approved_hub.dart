@@ -26,7 +26,10 @@ import '../core/play_texts.dart';
 import '../core/strings.dart';
 import '../core/telemetry.dart';
 import '../online/online_service.dart';
+import '../online/deep_links.dart';
+import '../online/legal.dart';
 import '../online/online_ui.dart';
+import '../online/social_ui.dart';
 import 'adaptive.dart';
 import 'app_state.dart';
 import 'desktop_input.dart';
@@ -312,10 +315,17 @@ class ApprovedHubApp extends StatefulWidget {
 class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObserver {
   final _navKey = GlobalKey<NavigatorState>();
 
+  /// Gizlilik ve koşullar onayı gerekiyor mu (null: henüz okunmadı).
+  bool? _legal;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SocialPrefs.backend = widget.services.backend;
+    LegalConsent.needed().then((v) {
+      if (mounted) setState(() => _legal = v);
+    });
   }
 
   @override
@@ -353,7 +363,22 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: widget.services.consent == null
+        // Bağlantılar (/m/oyun/KOD ...) uygulama içinde yakalanır; açılış yolu
+        // DeepLinks okur (Navigator kökü hep ana sayfa).
+        initialRoute: '/',
+        onGenerateRoute: DeepLinks.onGenerateRoute,
+        home: _legal == null
+            ? _Backdrop(style: widget.style, child: const SizedBox.expand())
+            : _legal!
+            ? LegalScreen(
+                lang: lang,
+                kids: _kidsHub(widget.hub),
+                background: widget.style.background,
+                onAccept: () async {
+                  if (mounted) setState(() => _legal = false);
+                },
+              )
+            : widget.services.consent == null
             ? _ConsentPage(
                 hub: widget.hub,
                 style: widget.style,
@@ -489,7 +514,10 @@ class _ApprovedHubShellState extends State<ApprovedHubShell> {
     unawaited(_load());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_firstRunGuide());
+      unawaited(_firstRunGuide().then((_) {
+        // Onaydan ve tanıtımdan sonra bir kez: isteğe bağlı giriş önerisi.
+        if (mounted) return maybeOfferSignIn(context, lang, kids: _kidsHub(hub));
+      }));
       // Çocuk merkezinde çevrimiçi katman (davet, sohbet, skor tablosu) yoktur.
       if (_kidsHub(hub)) return;
       unawaited(OnlineHost.attach(context, Strings(lang), (id) {

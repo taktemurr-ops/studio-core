@@ -59,6 +59,20 @@ abstract class MatchLink {
 /// Dinlemeye başlayınca son birkaç mesaj (bu cihazınkiler dahil) bir kez
 /// gelir; sonra yalnızca diğer koltukların mesajları. Eşitleme protokolü:
 /// `core/net_sync.dart`.
+/// Motor sıradaki koltuğu bildirebilir: sıra bekletmeli maçta "sıra sende"
+/// bildirimi için. Bildirmeyen motorda sıra, hamleyi yapandan sonraki insan
+/// koltuğu sayılır (iki kişilik oyunlarda kesin).
+abstract class TurnLink {
+  void reportTurn(int seat);
+}
+
+/// İzleyici bağlantısı: [MatchLink.mySeat] -1 olur, hamle gönderilmez. Motor
+/// masayı [PlayContext.viewSeat] koltuğunun yerinden, o koltuğun elini/ıstakasını
+/// KAPALI çizer ve dokunmayı kapatır.
+abstract class SpectatorLink {
+  bool get spectating;
+}
+
 abstract class RealtimeLink {
   Stream<(int seat, String data)> get pulses;
   Future<void> pulse(String data, {int? asSeat});
@@ -131,6 +145,26 @@ class PlayContext {
     if (seat < seats.length) return seats[seat];
     if (seats.isEmpty && seat == 0) return SeatRole.local;
     return SeatRole.ai;
+  }
+
+  /// Bu cihaz arkadaşının masasını izliyor: eller kapalı, dokunma yok.
+  bool get spectating {
+    final m = match;
+    return m is SpectatorLink && (m as SpectatorLink).spectating;
+  }
+
+  /// Masanın çizildiği koltuk: oyuncunun kendi koltuğu; izleyicide 0.
+  int get viewSeat {
+    final m = match;
+    if (m == null) return 0;
+    return m.mySeat < 0 ? 0 : m.mySeat;
+  }
+
+  /// Sıradaki koltuğu bildir (sıra bekletmeli maç bildirimleri; bağlantı
+  /// desteklemiyorsa bir şey yapmaz).
+  void reportTurn(int seat) {
+    final m = match;
+    if (m is TurnLink) (m as TurnLink).reportTurn(seat);
   }
 
   /// Aynı cihazda birden çok kişi oynuyor mu.

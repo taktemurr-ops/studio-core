@@ -15,6 +15,9 @@
 ///   matchCodes/{code}           masa kodu → maç kimliği (kodla katılım; özel maçlar listelenemez, TTL: expireAt)
 ///   transfers/{code}            telefon değişimi (12 karakter kod, TTL: expireAt)
 ///   reports/{auto}              şikâyetler (yalnızca yazılır; panelden okunur)
+///   cloud/{uid}                 bulut kayıt anlık görüntüsü meta (rev, an, cihaz, özet)
+///   cloud/{uid}/blobs/{oyun}    anlık görüntünün kayıtları
+///   matches/{id}.async          sıra bekletmeli maç (humans, turn, at; TTL 30 gün)
 library;
 
 import 'dart:async';
@@ -25,8 +28,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'live_ring.dart';
 import 'online.dart';
+import 'social.dart';
 
-class FirebaseBackend implements OnlineBackend {
+class FirebaseBackend implements OnlineBackend, SocialBackend {
   final FirebaseFirestore db;
   final FirebaseAuth auth;
   /// Arkadaş, masa ve telefon değişimi kodları tahmin edilemesin diye
@@ -166,7 +170,7 @@ class FirebaseBackend implements OnlineBackend {
   static const matchTtl = Duration(days: 1);
 
   @override
-  Future<OnlineMatch> createMatch(String gameId, int seats, {bool private = true, String version = ''}) async {
+  Future<OnlineMatch> createMatch(String gameId, int seats, {bool private = true, String version = '', int asyncHumans = 0}) async {
     final ref = db.collection('matches').doc();
     // Masa kodu benzersiz olsun: kodla katılım matchCodes/{kod} üzerinden.
     String code;
@@ -187,12 +191,13 @@ class FirebaseBackend implements OnlineBackend {
       'created': FieldValue.serverTimestamp(),
       'beats': {uid: FieldValue.serverTimestamp()},
       if (version.isNotEmpty) 'v': version,
-      'expireAt': Timestamp.fromDate(DateTime.now().add(matchTtl)),
+      if (asyncHumans > 0) ...{'async': true, 'humans': asyncHumans, 'turn': 0, 'at': FieldValue.serverTimestamp()},
+      'expireAt': Timestamp.fromDate(DateTime.now().add(asyncHumans > 0 ? asyncTtl : matchTtl)),
     });
     await db.collection('matchCodes').doc(code).set({
       'match': ref.id,
       'by': uid,
-      'expireAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 1))),
+      'expireAt': Timestamp.fromDate(DateTime.now().add(asyncHumans > 0 ? asyncTtl : const Duration(days: 1))),
     });
     return _FsMatch.open(this, ref);
   }
@@ -215,7 +220,13 @@ class FirebaseBackend implements OnlineBackend {
       });
       return true;
     });
-    return ok ? _FsMatch.open(this, ref) : null;
+    if (!ok) return null;
+    final m = await _FsMatch.open(this, ref);
+    // Sıra bekletmeli maç: davetli herkes oturduysa kalan koltuklara bot (katılan yazar).
+    if (m.isAsync && m.status == MatchStatus.waiting && m.seats.length >= m.humans) {
+      await m.fillWithBotsAndStart().catchError((Object _) {});
+    }
+    return m;
   }
 
   @override
@@ -401,6 +412,187 @@ class FirebaseBackend implements OnlineBackend {
   @override
   Future<void> recordGift(String toUid, String gift) =>
       db.collection('users').doc(toUid).update({'gifts.$gift': FieldValue.increment(1)});
+
+  // ---- SocialBackend ----
+
+  static const _providerIds = {LinkKind.google: 'google.com', LinkKind.apple: 'apple.com', LinkKind.email: 'password'};
+
+  @override
+  Set<LinkKind> get linked => {
+        for (final p in auth.currentUser?.providerData ?? const <UserInfo>[])
+          for (final e in _providerIds.entries)
+            if (e.value == p.providerId) e.key,
+      };
+
+  LinkResult _why(FirebaseAuthException e) => switch (e.code) {
+        'credential-already-in-use' || 'email-already-in-use' || 'account-exists-with-different-credential' => LinkResult.inUse,
+        'wrong-password' || 'invalid-credential' || 'invalid-email' || 'weak-password' || 'user-not-found' => LinkResult.badCredentials,
+        'operation-not-allowed' || 'unimplemented' || 'invalid-api-key' || 'app-not-authorized' => LinkResult.unavailable,
+        'web-context-canceled' || 'canceled' || 'user-cancelled' || 'popup-closed-by-user' => LinkResult.cancelled,
+        'provider-already-linked' => LinkResult.linked,
+        _ => LinkResult.failed,
+      };
+
+  AuthProvider _provider(LinkKind k) => k == LinkKind.google ? GoogleAuthProvider() : AppleAuthProvider();
+
+  @override
+  Future<LinkResult> link(LinkKind kind, {String email = '', String password = ''}) async {
+    final u = auth.currentUser;
+    if (u == null) return LinkResult.failed;
+    try {
+      if (kind == LinkKind.email) {
+        await u.linkWithCredential(EmailAuthProvider.credential(email: email.trim(), password: password));
+      } else {
+        await u.linkWithProvider(_provider(kind));
+      }
+      return LinkResult.linked;
+    } on FirebaseAuthException catch (e) {
+      return _why(e);
+    } catch (_) {
+      return LinkResult.failed;
+    }
+  }
+
+  @override
+  Future<LinkResult> signInWith(LinkKind kind, {String email = '', String password = ''}) async {
+    try {
+      if (kind == LinkKind.email) {
+        await auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+      } else {
+        await auth.signInWithProvider(_provider(kind));
+      }
+      _me = null;
+      await signIn();
+      return LinkResult.switched;
+    } on FirebaseAuthException catch (e) {
+      return _why(e);
+    } catch (_) {
+      return LinkResult.failed;
+    }
+  }
+
+  @override
+  Future<bool> resetPassword(String email) async {
+    try {
+      await auth.sendPasswordResetEmail(email: email.trim());
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  DocumentReference<Map<String, dynamic>> get _cloud => db.collection('cloud').doc(uid);
+
+  @override
+  Future<CloudMeta?> cloudMeta() async {
+    final d = (await _cloud.get()).data();
+    return d == null ? null : CloudMeta.fromJson(d);
+  }
+
+  @override
+  Future<Map<String, String>> loadCloud() async {
+    final q = await _cloud.collection('blobs').get();
+    return {for (final d in q.docs) d.id: d.data()['v'] as String? ?? ''};
+  }
+
+  @override
+  Future<bool> saveCloud(CloudMeta meta, Map<String, String> blobs, {required int expectRev}) async {
+    // Önce kayıtlar, sonra meta (işlemle: arada başka cihaz yazdıysa vazgeç).
+    final cur = (await _cloud.get()).data();
+    if (((cur?['rev'] as num?)?.toInt() ?? 0) != expectRev) return false;
+    for (final e in blobs.entries) {
+      await _cloud.collection('blobs').doc(e.key).set({'v': e.value, 'ts': FieldValue.serverTimestamp()});
+    }
+    return db.runTransaction<bool>((t) async {
+      final s = await t.get(_cloud);
+      final rev = (s.data()?['rev'] as num?)?.toInt() ?? 0;
+      if (rev != expectRev) return false;
+      t.set(_cloud, {...meta.withRev(rev + 1, meta.at).toJson(), 'ts': FieldValue.serverTimestamp()});
+      return true;
+    });
+  }
+
+  @override
+  Future<void> deleteCloud() async {
+    final q = await _cloud.collection('blobs').get();
+    for (final d in q.docs) {
+      await d.reference.delete();
+    }
+    await _cloud.delete();
+  }
+
+  @override
+  Future<Map<String, Object?>> exportMyData() async {
+    final fr = await friends().catchError((Object _) => <Profile>[]);
+    final asyncs = await myAsyncGames().catchError((Object _) => <AsyncInfo>[]);
+    return {
+      'profile': _me?.toJson() ?? {},
+      'friends': [for (final f in fr) {'uid': f.uid, 'name': f.name}],
+      'cloud': await loadCloud().catchError((Object _) => <String, String>{}),
+      'asyncGames': [for (final a in asyncs) {'id': a.id, 'gameId': a.gameId, 'rivals': a.rivals}],
+      'linked': [for (final k in linked) k.name],
+    };
+  }
+
+  @override
+  Future<void> removeFriend(String f) async {
+    await db.collection('users').doc(uid).collection('friends').doc(f).delete();
+    await db.collection('users').doc(f).collection('friends').doc(uid).delete().catchError((_) {});
+  }
+
+  @override
+  Future<void> unblock(String target) async {
+    _me?.blocked.remove(target);
+    await db.collection('users').doc(uid).update({'blocked': FieldValue.arrayRemove([target])});
+  }
+
+  @override
+  Future<OnlineMatch> createAsync(String gameId, int seats, int humans, {String version = ''}) =>
+      createMatch(gameId, seats, private: true, version: version, asyncHumans: humans.clamp(2, seats));
+
+  @override
+  Future<List<AsyncInfo>> myAsyncGames() async {
+    final q = await db
+        .collection('matches')
+        .where('uids', arrayContains: uid)
+        .where('async', isEqualTo: true)
+        .where('status', whereIn: ['waiting', 'playing'])
+        .limit(50)
+        .get();
+    final out = <AsyncInfo>[];
+    for (final d in q.docs) {
+      final j = d.data();
+      final seats = [for (final x in (j['seats'] as List? ?? const [])) Seat.fromJson(Map<String, dynamic>.from(x as Map))];
+      final at = j['at'];
+      out.add(AsyncInfo(
+        d.id,
+        j['gameId'] as String? ?? '',
+        j['code'] as String? ?? '',
+        seats,
+        seats.indexWhere((s) => s.uid == uid),
+        (j['turn'] as num?)?.toInt() ?? -1,
+        at is Timestamp ? at.millisecondsSinceEpoch : 0,
+        j['status'] == 'playing' ? MatchStatus.playing : MatchStatus.waiting,
+      ));
+    }
+    out.sort((a, b) => b.atMs.compareTo(a.atMs));
+    return out;
+  }
+
+  @override
+  Future<void> setTurn(String matchId, int seat) => db.collection('matches').doc(matchId).update({
+        'turn': seat,
+        'at': FieldValue.serverTimestamp(),
+        'expireAt': Timestamp.fromDate(DateTime.now().add(asyncTtl)),
+      });
+
+  @override
+  Future<OnlineMatch?> watch(String matchId) async {
+    final ref = db.collection('matches').doc(matchId);
+    final d = (await ref.get()).data();
+    if (d == null || d['status'] != 'playing') return null;
+    return _FsMatch.open(this, ref, replay: true, spectator: true);
+  }
 }
 
 class _FsMatch implements OnlineMatch, RealtimeMatch {
@@ -428,8 +620,15 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
 
   _FsMatch(this.b, this.ref);
 
-  static Future<OnlineMatch> open(FirebaseBackend b, DocumentReference<Map<String, dynamic>> ref, {bool replay = false}) async {
-    final m = _FsMatch(b, ref);
+  @override
+  bool get isAsync => _d['async'] == true;
+  int get humans => (_d['humans'] as num?)?.toInt() ?? size;
+  @override
+  bool spectating = false;
+
+  static Future<_FsMatch> open(FirebaseBackend b, DocumentReference<Map<String, dynamic>> ref,
+      {bool replay = false, bool spectator = false}) async {
+    final m = _FsMatch(b, ref)..spectating = spectator;
     m._d = (await ref.get()).data() ?? {};
     if (replay) {
       final q = await ref.collection('moves').orderBy('n').get();
@@ -441,7 +640,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
       m._ply = m.history.length;
       m._maxSeen = m.history.length - 1;
       // Geri döndüğümüzü hemen bildir: ev sahibi koltuğumuzu bota bırakmasın.
-      unawaited(ref.update({'beats.${b.uid}': FieldValue.serverTimestamp()}).catchError((_) {}));
+      if (!spectator) unawaited(ref.update({'beats.${b.uid}': FieldValue.serverTimestamp()}).catchError((_) {}));
     }
     m._subs.add(ref.snapshots().listen((s) {
       m._d = s.data() ?? m._d;
@@ -466,13 +665,14 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
         m._events.add(TableEvent((x['seat'] as num).toInt(), x['kind'] as String, x['value'] as String, (x['to'] as num?)?.toInt() ?? -1));
       }
     }));
+    if (spectator) return m;
     m._beat = Timer.periodic(const Duration(seconds: 15),
         (_) => ref.update({'beats.${b.uid}': FieldValue.serverTimestamp()}).catchError((Object _) {}));
     return m;
   }
 
   /// Hamle/olay belgelerinin TTL'i (masa belgesiyle aynı ömür).
-  Timestamp get _expire => Timestamp.fromDate(DateTime.now().add(FirebaseBackend.matchTtl));
+  Timestamp get _expire => Timestamp.fromDate(DateTime.now().add(isAsync ? asyncTtl : FirebaseBackend.matchTtl));
 
   @override
   String get id => ref.id;
@@ -511,7 +711,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
 
   /// Ev sahibi: kopmamış ilk insan koltuğu (asıl ev sahibi düşerse sıradaki devralır).
   @override
-  bool get isHost => hostSeatIs(seats, dropped, mySeat);
+  bool get isHost => isAsync ? mySeat >= 0 : hostSeatIs(seats, dropped, mySeat);
 
   @override
   MatchStatus get status => switch (_d['status']) {
@@ -530,6 +730,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
   /// (sunucu saatine göre; bkz. [droppedSeats]).
   @override
   Set<int> get dropped {
+    if (isAsync) return const {};
     final beats = (_d['beats'] as Map?) ?? const {};
     return droppedSeats(seats, {
       for (final e in beats.entries) '${e.key}': e.value is Timestamp ? (e.value as Timestamp).millisecondsSinceEpoch : null,
@@ -551,6 +752,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
         'ts': FieldValue.serverTimestamp(),
         'expireAt': _expire,
       });
+      if (isAsync) unawaited(ref.update({'at': FieldValue.serverTimestamp()}).catchError((Object _) {}));
     } on FirebaseException catch (e) {
       // Boşluk bırakma: sıradaki yazma sunucuda görülen en büyük numaradan sürer.
       _ply = _maxSeen + 1;
@@ -630,7 +832,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
       // Kalp atışı 0: koltuk hemen bota geçer, kurallar da bu koltuk adına
       // diğerlerinin (ev sahibinin) hamle yazmasına izin verir.
       await ref.update({'beats.${b.uid}': Timestamp.fromMillisecondsSinceEpoch(0)}).catchError((Object _) {});
-    } else if (status == MatchStatus.waiting && isHost && seats.length == 1) {
+    } else if (!isAsync && status == MatchStatus.waiting && isHost && seats.length == 1) {
       await ref.update({'status': 'done'}).catchError((Object _) {});
     }
   }

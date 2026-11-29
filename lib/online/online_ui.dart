@@ -20,6 +20,10 @@ import '../core/net_texts.dart';
 import '../core/strings.dart';
 import 'online.dart';
 import 'online_service.dart';
+import 'social.dart';
+import 'social_texts.dart';
+import 'deep_links.dart';
+import 'social_ui.dart';
 
 const avatars = ['🦊', '🐼', '🦁', '🐯', '🐻', '🐨', '🐸', '🐵', '🦉', '🦅', '🐬', '🐢', '🦄', '🐝', '🐙', '🦋', '🌟', '🍀', '⚽', '🎲', '♟️', '🃏', '🎯', '🎸'];
 
@@ -121,6 +125,7 @@ typedef OpenForGame = Future<bool> Function(String gameId, Future<void> Function
 class OnlineHost {
   OnlineHost._();
   static StreamSubscription<Invite>? _sub;
+  static StreamSubscription<AsyncInfo>? _turns;
   static bool _asked = false;
 
   static Future<void> attach(BuildContext context, Strings s, String Function(String gameId) gameName, OpenForGame open) async {
@@ -128,9 +133,29 @@ class OnlineHost {
     _sub ??= Online.instance.invites.listen((i) {
       if (context.mounted) unawaited(_invite(context, s, i, gameName(i.gameId), open));
     });
+    DeepLinks.attach(context, s, open);
+    _turns ??= AsyncTurnWatcher.instance.turns.listen((g) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        key: const ValueKey('async-turn'),
+        content: Text(sx(s.lang, 'Your turn: {0} against {1}', [gameName(g.gameId), g.rivals])),
+        action: SnackBarAction(
+          label: s.t('play'),
+          onPressed: () => unawaited(open(g.gameId, (c, app) async {
+            final m = await Online.instance.backend?.rejoin(g.id).catchError((Object _) => null);
+            if (m != null && c.mounted) await openTable(c, app, m);
+          })),
+        ),
+      ));
+    });
     if (_asked) return;
     _asked = true;
     if (!await Online.instance.resumeSession()) return;
+    AsyncTurnWatcher.instance.start();
+    // Başka cihazda oynandıysa ilerleme buluttan gelir (çakışmada sorulur).
+    if (Online.instance.social?.linked.isNotEmpty ?? false) {
+      unawaited(CloudSync.sync(ask: (l, c) async => context.mounted ? askCloudConflict(context, s.lang, l, c) : null).catchError((Object _) => null));
+    }
     final m = await Online.instance.resumeActive();
     if (m == null || !context.mounted) return;
     final ok = await showDialog<bool>(
@@ -156,7 +181,9 @@ class OnlineHost {
       builder: (c) => AlertDialog(
         key: const ValueKey('invite-dialog'),
         title: Text('${avatarOf(i.avatar)}  ${s.t('invite_title')}'),
-        content: Text(s.t('invite_body', {'name': i.name, 'game': game})),
+        content: Text(i.isAsync
+            ? sx(s.lang, '{0} invites you to a turn-based match of {1}.', [i.name, game])
+            : s.t('invite_body', {'name': i.name, 'game': game})),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.t('later'))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.t('invite_join'))),
@@ -289,6 +316,11 @@ class _OnlineLobbyState extends State<OnlineLobby> {
     return Scaffold(
       appBar: AppBar(title: Text(app.t('online_table')), actions: [
         IconButton(
+            key: const ValueKey('lobby-friends'),
+            icon: const Icon(Icons.people_alt_rounded),
+            tooltip: sx(app.strings.lang, 'Friends'),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FriendsScreen(lang: app.strings.lang, app: app)))),
+        IconButton(
             icon: const Icon(Icons.leaderboard),
             tooltip: app.t('leaderboards'),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LeaderboardScreen(app: app)))),
@@ -350,6 +382,17 @@ class _OnlineLobbyState extends State<OnlineLobby> {
                             },
                     ),
                 ]),
+              ),
+            if (app.config.rules.asyncPlay && Online.instance.social != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('lobby-async'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  icon: const Icon(Icons.hourglass_bottom_rounded),
+                  label: Text(sx(app.strings.lang, 'Turn-based matches')),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AsyncGamesScreen(app: app))),
+                ),
               ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -556,6 +599,11 @@ class _WaitingRoomState extends State<WaitingRoom> {
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(letterSpacing: 6, fontWeight: FontWeight.w800)),
             ),
           ),
+          const SizedBox(height: 8),
+          Builder(builder: (context) {
+            final (text, link) = tableInvite(app.strings.lang, app.title, m.gameId, m.code);
+            return ShareRow(lang: app.strings.lang, text: text, link: link, code: m.code);
+          }),
           const SizedBox(height: 16),
           _RoundTable(
             size: size,
@@ -606,6 +654,9 @@ class _OnlineTableState extends State<OnlineTable> {
   StreamSubscription<void>? _chg;
   StreamSubscription<MoveRejected>? _rej;
   final List<(TableEvent, DateTime)> _bubbles = [];
+
+  /// Son sohbet satırları: şikâyete bağlam olarak eklenir.
+  final List<String> _log = [];
   final Set<int> _muted = {};
   Timer? _tick;
 
@@ -643,12 +694,12 @@ class _OnlineTableState extends State<OnlineTable> {
 
   void _attach() {
     _sub = m.events.listen((e) {
-      if (_muted.contains(e.seat) && e.kind != 'g') return;
       // Serbest yazı yalnızca 16+ beyan eden oyuncuya gösterilir (16 yaş altı
       // ve çocuk oyunlarında yabancıların yazdığı metin görünmez).
-      if (e.kind == 't' && (!me.age16 || app.config.kidsMode)) return;
       final uid = e.seat >= 0 && e.seat < m.seats.length ? m.seats[e.seat].uid : '';
-      if (me.blocked.contains(uid)) return;
+      if (!showEvent(e, age16: me.age16, kids: app.config.kidsMode, blocked: me.blocked.contains(uid), muted: _muted.contains(e.seat))) return;
+      _log.add('${_name(e.seat)}: ${_text(e)}');
+      if (_log.length > 12) _log.removeAt(0);
       setState(() => _bubbles.add((e, DateTime.now())));
     });
     _chg = m.changes.listen((_) => _onChange());
@@ -758,7 +809,9 @@ class _OnlineTableState extends State<OnlineTable> {
   String _text(TableEvent e) {
     switch (e.kind) {
       case 'p':
-        return app.t(e.value);
+        return presetText(lang, e.value);
+      case 'e':
+        return e.value;
       case 'g':
         final g = giftCatalog.firstWhere((x) => x.id == e.value, orElse: () => giftCatalog.first);
         return '${g.icon} → ${_name(e.to)}';
@@ -851,17 +904,31 @@ class _OnlineTableState extends State<OnlineTable> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (c) => Padding(
+      builder: (c) => SingleChildScrollView(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom, left: 16, right: 16, top: 16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final p in presetMessages)
+            for (final p in [...presetMessages, ...extraPresets])
               ActionChip(
-                label: Text(app.t(p)),
+                label: Text(presetText(lang, p)),
                 onPressed: () {
                   m.say(TableEvent(m.mySeat, 'p', p));
                   Navigator.pop(c);
                 },
+              ),
+          ]),
+          const SizedBox(height: 10),
+          Align(alignment: AlignmentDirectional.centerStart, child: Text(sx(lang, 'Reactions'), style: Theme.of(c).textTheme.labelLarge)),
+          Wrap(spacing: 4, children: [
+            for (final r in emojiReactions)
+              IconButton(
+                key: ValueKey('react-$r'),
+                tooltip: r,
+                onPressed: () {
+                  m.say(TableEvent(m.mySeat, kEmojiEvent, r));
+                  Navigator.pop(c);
+                },
+                icon: Text(r, style: const TextStyle(fontSize: 26)),
               ),
           ]),
           if (me.age16 && !app.config.kidsMode) ...[
@@ -997,8 +1064,9 @@ class _OnlineTableState extends State<OnlineTable> {
                     icon: const Icon(Icons.flag),
                     onPressed: () async {
                       Navigator.pop(c);
-                      await Online.instance.backend!.report(m.seats[i].uid, 'user_report', matchId: m.id);
-                      if (mounted) showToast(context, app.t('reported'));
+                      final done = await showReportSheet(context, lang, m.seats[i].uid, m.seats[i].name,
+                          matchId: m.id, chatContext: _log.join('\n'));
+                      if (done && mounted) setState(() => _muted.add(i));
                     }),
                 IconButton(
                     tooltip: app.t('block'),
@@ -1125,6 +1193,20 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
               if ((p.gifts[g.id] ?? 0) > 0) Chip(label: Text('${g.icon} ${p.gifts[g.id]}')),
           ]),
           const SizedBox(height: 16),
+          FilledButton.tonalIcon(
+            key: const ValueKey('profile-friends'),
+            icon: const Icon(Icons.people_alt_rounded),
+            label: Text(sx(app.strings.lang, 'Friends')),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FriendsScreen(lang: app.strings.lang, app: app))),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(
+            key: const ValueKey('profile-account'),
+            icon: const Icon(Icons.manage_accounts_rounded),
+            label: Text(sx(app.strings.lang, 'Account and cloud save')),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountScreen(lang: app.strings.lang))),
+          ),
+          const SizedBox(height: 8),
           OutlinedButton.icon(
             icon: const Icon(Icons.cloud_upload),
             label: Text(app.t('cloud_backup')),

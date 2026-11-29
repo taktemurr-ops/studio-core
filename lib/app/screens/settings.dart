@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/strings.dart';
+import '../../online/legal.dart';
+import '../../online/online_service.dart';
+import '../../online/social_texts.dart';
+import '../../online/social_ui.dart';
 import '../adaptive.dart';
 import '../app_state.dart';
 import '../parental_gate.dart';
@@ -107,6 +111,22 @@ class SettingsScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
               onTap: () => app.ads.openPrivacyOptions(),
             ),
+            ListTile(
+              key: const ValueKey('settings-legal'),
+              leading: badge(Icons.gavel_rounded, const Color(0xFF5B6FA8)),
+              title: Text(sx(app.strings.lang, 'Privacy and Terms')),
+              onTap: () => LegalScreen.view(context, app.strings.lang, kids: app.config.kidsMode),
+            ),
+            if (Online.instance.available && !app.config.kidsMode)
+              ListTile(
+                key: const ValueKey('settings-account'),
+                leading: badge(Icons.manage_accounts_rounded, const Color(0xFF3F8F6E)),
+                title: Text(sx(app.strings.lang, 'Account and cloud save')),
+                onTap: () async {
+                  await Online.instance.start();
+                  if (context.mounted) await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AccountScreen(lang: app.strings.lang)));
+                },
+              ),
             ListTile(
               leading: badge(Icons.policy_rounded, const Color(0xFF3C6E8F)),
               title: Text(app.t('privacy_policy')),

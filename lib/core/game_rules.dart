@@ -45,6 +45,18 @@ abstract class GameRules<P> {
   /// istemciler aynı masaya oturmaz (eşitsizlik yerine "uygulamayı güncelle").
   int get onlineVersion => 1;
 
+  /// Arkadaşın masası izlenebilir mi: motor izleyici görünümünü (eller
+  /// kapalı, `PlayContext.spectating`) destekliyorsa true.
+  bool get spectate => false;
+
+  /// Sıra bekletmeli (günlerce süren) arkadaş maçı açılabilir mi: sıra
+  /// tabanlı ve zaman sınırı olmayan oyunlar.
+  bool get asyncPlay => false;
+
+  /// Yakında (yerel ağ, internetsiz) oynanabilir mi. Varsayılan: sıra tabanlı
+  /// çevrimiçi oyunlar ([localPlayers] >= 2).
+  bool get nearbyPlay => localPlayers >= 2;
+
   /// Günün Bulmacası'na (herkese aynı günlük bulmaca, UTC günü) katılır mı.
   bool get globalDaily => false;
 
