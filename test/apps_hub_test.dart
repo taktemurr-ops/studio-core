@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studio_core/app/services/ads.dart';
 import 'package:studio_core/app/services/purchases.dart';
+import 'package:studio_core/apps/app_shortcuts.dart';
 import 'package:studio_core/apps/apps.dart';
 import 'package:studio_core/core/save_store.dart';
 import 'package:studio_core/core/strings.dart';
@@ -149,5 +150,14 @@ void main() {
     await tester.tap(find.text(appTx('nav_apps', 'en')).last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tool-hesap')), findsOneWidget);
+  });
+
+  test('ana ekran kısayolları: favori, son, öne çıkan; en çok 4, bilinmeyen atlanır', () {
+    final c = _config();
+    expect(pickShortcutTools(c, ['nabiz', 'yok'], ['hesap', 'nabiz']), ['nabiz', 'hesap', 'cetvel']);
+    expect(pickShortcutTools(c, const [], const []), ['cetvel', 'hesap', 'nabiz']);
+    expect(toolFromShortcut('tool:hesap'), 'hesap');
+    expect(toolFromShortcut('başka'), isNull);
+    expect(toolFromShortcut(null), isNull);
   });
 }

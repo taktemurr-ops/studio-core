@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 import '../app/game_api.dart';
 import '../app/services/purchases.dart';
 import '../core/global_daily.dart';
+import '../core/privacy_mode.dart';
 import 'firebase_backend.dart';
 import 'online.dart';
 import 'social.dart';
@@ -47,6 +48,12 @@ class OnlineConfig {
 }
 
 /// Uygulama genelinde tek çevrimiçi hizmet.
+/// Şifreli taşıma için parola gerekiyor ([wrong]: girilen parola yanlış).
+class TransferNeedsPassword implements Exception {
+  final bool wrong;
+  const TransferNeedsPassword({this.wrong = false});
+}
+
 class Online extends ChangeNotifier {
   Online._();
   static final Online instance = Online._();
@@ -56,11 +63,15 @@ class Online extends ChangeNotifier {
   bool _starting = false;
   Object? lastError;
 
+  /// Gizlilik modu değişince çevrimiçi düğmelerini yeniden çizdirir.
+  void privacyChanged() => notifyListeners();
+
   /// Testler ve yerel deneme için arka uç verilebilir.
   @visibleForTesting
   void useBackend(OnlineBackend b) => _backend = b;
 
-  bool get available => _backend != null || OnlineConfig.configured;
+  /// "Yalnız bu cihazda" modunda çevrimiçi katman tamamen kapalıdır.
+  bool get available => !PrivacyMode.deviceOnly && (_backend != null || OnlineConfig.configured);
   bool get ready => profile != null;
   OnlineBackend? get backend => _backend;
 
@@ -83,6 +94,7 @@ class Online extends ChangeNotifier {
   /// (davetler gelsin, yarım kalan maç sorulsun). Hiç girmemişse dokunmaz.
   Future<bool> resumeSession() async {
     if (ready) return true;
+    if (await PrivacyMode.load()) return false;
     if (_backend == null) {
       if (!OnlineConfig.configured) return false;
       try {
@@ -183,19 +195,44 @@ class Online extends ChangeNotifier {
   /// Merkez uygulaması bütün oyunların kayıtlarını buradan okur/yazar
   /// (telefon değişiminde hepsi birlikte taşınır).
   Future<Map<String, String>> Function()? exportAll;
+  (String, Map<String, String>)? _pendingSealed;
   Future<void> Function(Map<String, String> blobs)? importAll;
 
-  Future<String?> createTransfer() async {
+  /// Telefon değişimi kodu. [password] verilirse kayıtlar bu cihazda
+  /// şifrelenir (uçtan uca); sunucuya yalnız şifreli tek blob gider.
+  Future<String?> createTransfer({String? password}) async {
     final b = _backend;
     if (b == null || exportAll == null) return null;
-    return b.createTransfer(await exportAll!());
+    var blobs = await exportAll!();
+    if (password != null && password.isNotEmpty) blobs = {'sealed': await sealBackup(blobs, password)};
+    return b.createTransfer(blobs);
   }
 
-  Future<bool> claimTransfer(String code) async {
-    final b = _backend;
-    if (b == null) return false;
-    final blobs = await b.claimTransfer(code.trim());
+  /// Şifreli taşıma kodu parolasız alınırsa [TransferNeedsPassword] fırlatılır
+  /// (kod sunucuda tek kullanımlık olduğundan blob saklanır, parola sorulur).
+  Future<bool> claimTransfer(String code, {String? password}) async {
+    final key = code.trim().toUpperCase();
+    var blobs = _pendingSealed?.$1 == key ? _pendingSealed!.$2 : null;
+    if (blobs == null) {
+      final b = _backend;
+      if (b == null) return false;
+      blobs = await b.claimTransfer(code.trim());
+    }
     if (blobs == null) return false;
+    final sealed = blobs['sealed'];
+    if (sealed != null && isSealed(sealed)) {
+      if (password == null || password.isEmpty) {
+        _pendingSealed = (key, blobs);
+        throw const TransferNeedsPassword();
+      }
+      final open = await openBackup(sealed, password);
+      if (open == null) {
+        _pendingSealed = (key, blobs);
+        throw const TransferNeedsPassword(wrong: true);
+      }
+      blobs = open;
+    }
+    _pendingSealed = null;
     await importAll?.call(blobs);
     notifyListeners();
     return true;

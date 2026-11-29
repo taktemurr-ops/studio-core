@@ -38,6 +38,7 @@ import 'edition.dart';
 import 'game_api.dart';
 import 'global_daily_ui.dart';
 import 'hub.dart';
+import 'kids_time.dart';
 import 'screens/daily.dart';
 import 'screens/play.dart';
 import 'screens/profile.dart';
@@ -294,6 +295,8 @@ void bootstrapApprovedHub(HubConfig hub, ApprovedHubStyle style, {String privacy
     services.registerTransfer(hub.allGames);
     // Televizyonda (Android TV / Fire TV) kumandayla oynanamayan oyunlar gizlenir.
     await TvMode.init();
+    // Çocuk merkezinde günlük süre sınırı ve ebeveyn paneli (veri yalnız cihazda).
+    if (_kidsHub(hub)) unawaited(KidsTime.instance.start(game: () => services.active?.config.gameId));
     runApp(ApprovedHubApp(hub: TvMode.filterHub(hub), style: style, services: services));
     // Çocuk merkezinde (bütün oyunlar kidsMode) çökme raporu da kapalıdır.
     unawaited(CloudTelemetry.init(crashReports: !_kidsHub(hub), measurement: false));
@@ -356,8 +359,11 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
         debugShowCheckedModeBanner: false,
         navigatorKey: _navKey,
         scrollBehavior: const StudioScrollBehavior(),
-        builder: (context, child) =>
-            TvScope(child: DesktopInput(navigatorKey: _navKey, child: child ?? const SizedBox.shrink())),
+        builder: (context, child) {
+          Widget c = TvScope(child: DesktopInput(navigatorKey: _navKey, child: child ?? const SizedBox.shrink()));
+          if (_kidsHub(widget.hub)) c = KidsTimeGate(lang: lang, gameTitle: _gameTitle(widget.hub, lang), child: c);
+          return c;
+        },
         theme: theme,
         darkTheme: theme,
         themeMode: ThemeMode.dark,
@@ -1832,6 +1838,20 @@ class _ApprovedHubShellState extends State<ApprovedHubShell> {
                 unawaited(_openTournament());
               },
             ),
+          if (_kidsHub(hub))
+            ListTile(
+              key: const ValueKey('drawer-parent-dashboard'),
+              leading: const Icon(Icons.family_restroom_rounded),
+              title: Text(ktTx('kt_title', lang)),
+              onTap: () async {
+                Navigator.pop(context);
+                if (!await parentalGateFor(context, lang) || !mounted) return;
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => ParentDashboard(lang: lang, gameTitle: _gameTitle(hub, lang))),
+                );
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.settings_rounded),
             title: Text(s.t('settings')),
@@ -2025,6 +2045,14 @@ class _CrownPainter extends CustomPainter {
 /// Bütün oyunları çocuk modunda olan merkez (ör. Eğitici ve Çocuk): reklam
 /// kişiselleştirilmez, ölçüm/çökme raporu, çevrimiçi katman ve dış mağaza
 /// bağlantıları kapalıdır.
+/// Oyun kimliğinden yerelleştirilmiş ad (ebeveyn paneli için).
+String Function(String) _gameTitle(HubConfig hub, String lang) => (id) {
+      for (final g in hub.allGames) {
+        if (g.gameId == id) return hub.localized(g.title, lang);
+      }
+      return id;
+    };
+
 bool _kidsHub(HubConfig hub) {
   final all = hub.allGames;
   return all.isNotEmpty && all.every((g) => g.kidsMode);

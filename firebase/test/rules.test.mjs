@@ -13,6 +13,7 @@ import {
 import {
   Timestamp,
   addDoc,
+  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
@@ -444,6 +445,50 @@ describe('şikâyetler (reports)', () => {
     await assertFails(addDoc(collection(db(A), 'reports'), { ...r, by: B }));
     await assertFails(addDoc(collection(db(A), 'reports'), { ...r, text: 'x'.repeat(501) }));
     await assertFails(getDocs(collection(db(A), 'reports')));
+  });
+});
+
+describe('aile panosu (family_boards)', () => {
+  const CODE = 'ABCDE23456';
+  const board = (uid) => ({ owner: uid, members: [uid], created: serverTimestamp(), name: 'Ev' });
+  const item = { id: 'i1', t: 'Süt', k: 'shop', d: false, by: 'Anne', who: '', ts: 1 };
+
+  it('oluşturma: kendi adına, geçerli kod, yalnız kendisi üye', async () => {
+    await assertFails(setDoc(doc(anon(), 'family_boards', CODE), board(A)));
+    await assertFails(setDoc(doc(db(A), 'family_boards', 'abc'), board(A)));
+    await assertFails(setDoc(doc(db(A), 'family_boards', 'ABCDE2345O'), board(A)));
+    await assertFails(setDoc(doc(db(A), 'family_boards', CODE), { ...board(A), members: [A, B] }));
+    await assertFails(setDoc(doc(db(A), 'family_boards', CODE), board(B)));
+    await assertSucceeds(setDoc(doc(db(A), 'family_boards', CODE), board(A)));
+  });
+
+  it('katılma: kodu bilen yalnız kendini ekler; üye olmayan okuyamaz', async () => {
+    await setDoc(doc(db(A), 'family_boards', CODE), board(A));
+    await assertFails(getDoc(doc(db(B), 'family_boards', CODE)));
+    await assertFails(getDocs(collection(db(B), 'family_boards', CODE, 'items')));
+    await assertFails(updateDoc(doc(db(B), 'family_boards', CODE), { members: arrayUnion(C) }));
+    await assertFails(updateDoc(doc(db(B), 'family_boards', CODE), { name: 'x' }));
+    await assertSucceeds(updateDoc(doc(db(B), 'family_boards', CODE), { members: arrayUnion(B) }));
+    await assertSucceeds(getDoc(doc(db(B), 'family_boards', CODE)));
+    await assertFails(updateDoc(doc(db(B), 'family_boards', 'ZZZZZ23456'), { members: arrayUnion(B) }));
+  });
+
+  it('maddeler: üyeler yazar, alan ve boyut sınırı; ayrılan erişemez; yalnız sahip siler', async () => {
+    await setDoc(doc(db(A), 'family_boards', CODE), board(A));
+    await updateDoc(doc(db(B), 'family_boards', CODE), { members: arrayUnion(B) });
+    const it1 = doc(db(B), 'family_boards', CODE, 'items', 'i1');
+    await assertSucceeds(setDoc(it1, item));
+    await assertFails(setDoc(it1, { ...item, t: 'x'.repeat(201) }));
+    await assertFails(setDoc(it1, { ...item, k: 'other' }));
+    await assertFails(setDoc(it1, { ...item, gps: '1,2' }));
+    await assertFails(setDoc(doc(db(C), 'family_boards', CODE, 'items', 'i2'), item));
+    await assertSucceeds(getDocs(collection(db(A), 'family_boards', CODE, 'items')));
+    await assertFails(updateDoc(doc(db(B), 'family_boards', CODE), { members: arrayRemove(A) }));
+    await assertSucceeds(updateDoc(doc(db(B), 'family_boards', CODE), { members: arrayRemove(B) }));
+    await assertFails(getDocs(collection(db(B), 'family_boards', CODE, 'items')));
+    await assertFails(deleteDoc(doc(db(B), 'family_boards', CODE)));
+    await assertSucceeds(deleteDoc(doc(db(A), 'family_boards', CODE, 'items', 'i1')));
+    await assertSucceeds(deleteDoc(doc(db(A), 'family_boards', CODE)));
   });
 });
 
