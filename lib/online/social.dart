@@ -130,6 +130,7 @@ CloudMeta summarize(Map<String, String> blobs, {required String device, int rev 
   var levels = 0, xp = 0, coins = 0;
   final keys = blobs.keys.toList()..sort();
   for (final k in keys) {
+    if (k.startsWith('_')) continue;
     try {
       final j = jsonDecode(blobs[k]!);
       if (j is! Map) continue;
@@ -138,7 +139,7 @@ CloudMeta summarize(Map<String, String> blobs, {required String device, int rev 
       coins += (j['coins'] as num?)?.toInt() ?? 0;
     } catch (_) {}
   }
-  return CloudMeta(rev: rev, at: at, device: device, games: blobs.length, levels: levels, xp: xp, coins: coins, hash: blobHash(blobs));
+  return CloudMeta(rev: rev, at: at, device: device, games: blobs.keys.where((k) => !k.startsWith('_')).length, levels: levels, xp: xp, coins: coins, hash: blobHash(blobs));
 }
 
 /// Kayıtların sıra bağımsız parmak izi (FNV-1a 64, onaltılık). Şifreleme

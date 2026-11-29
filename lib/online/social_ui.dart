@@ -691,7 +691,7 @@ class CloudSync {
     final soc = Online.instance.social;
     final exp = Online.instance.exportAll;
     if (soc == null || exp == null || !Online.instance.ready) return null;
-    final blobs = await exp();
+    final blobs = await _withLegal(await exp());
     final now = DateTime.now().millisecondsSinceEpoch;
     final local = summarize(blobs, device: device, at: now);
     final cloud = await soc.cloudMeta();
@@ -710,14 +710,24 @@ class CloudSync {
         await _remember((cloud?.rev ?? 0) + 1, local.hash, now);
       case CloudDecision.download:
         final got = await soc.loadCloud();
+        // Gizlilik/koşullar onayı da hesapla gelir (oyun kaydı değildir).
+        final legal = got.remove(_legalKey);
+        if (legal != null && legal.isNotEmpty) await SocialPrefs.write('legal', legal);
         await Online.instance.importAll?.call(got);
-        await _remember(cloud!.rev, blobHash(await exp()), now);
+        await _remember(cloud!.rev, blobHash(await _withLegal(await exp())), now);
       case CloudDecision.upToDate:
         await _remember(cloud?.rev ?? lastRev, local.hash, now);
       case CloudDecision.conflict:
         break;
     }
     return d;
+  }
+
+  static const _legalKey = '_legal';
+
+  static Future<Map<String, String>> _withLegal(Map<String, String> blobs) async {
+    final l = await SocialPrefs.read('legal');
+    return l == null || l.isEmpty ? blobs : {...blobs, _legalKey: l};
   }
 
   static Future<void> _remember(int rev, String hash, int at) async {
