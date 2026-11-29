@@ -629,7 +629,26 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
   }
 }
 
-class _FsMatch implements OnlineMatch, RealtimeMatch {
+class _FsMatch implements OnlineMatch, RealtimeMatch, ServerTimedMatch {
+  /// Hamlelerin sunucu zamanı (ms) ve sunucu saatinin yerel saate farkı
+  /// (kendi hamlemiz sunucuda yazılınca ölçülür).
+  final Map<int, int> _times = {};
+  int _offset = 0;
+
+  @override
+  int? moveServerMs(int n) => _times[n];
+
+  @override
+  int get serverNowMs => DateTime.now().millisecondsSinceEpoch + _offset;
+
+  void _noteTime(Map<String, dynamic> x, {bool mine = false}) {
+    final ts = x['ts'];
+    if (ts is! Timestamp) return;
+    final n = (x['n'] as num).toInt();
+    _times[n] = ts.millisecondsSinceEpoch;
+    if (mine) _offset = ts.millisecondsSinceEpoch - DateTime.now().millisecondsSinceEpoch;
+  }
+
   final FirebaseBackend b;
   final DocumentReference<Map<String, dynamic>> ref;
   Map<String, dynamic> _d = {};
@@ -674,6 +693,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
       for (final d in q.docs) {
         final x = d.data();
         m.history.add(((x['seat'] as num).toInt(), x['move'] as String));
+        m._noteTime(x);
       }
       m._replayed = m.history.length;
       m._ply = m.history.length;
@@ -687,6 +707,8 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
     }));
     m._subs.add(ref.collection('moves').orderBy('n').snapshots().listen((q) {
       for (final c in q.docChanges) {
+        // Sunucu zamanı: kendi hamlemizde yazma onaylanınca (değişiklik olarak) gelir.
+        if (!c.doc.metadata.hasPendingWrites) m._noteTime(c.doc.data()!, mine: c.doc.data()!['by'] == b.uid && c.type == DocumentChangeType.modified);
         if (c.type != DocumentChangeType.added) continue;
         final x = c.doc.data()!;
         final n = (x['n'] as num).toInt();
