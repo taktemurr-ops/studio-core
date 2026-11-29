@@ -332,6 +332,9 @@ abstract class OnlineMatch {
 
   /// Bu cihaz izleyici: koltuğu yok ([mySeat] -1), hamle gönderemez.
   bool get spectating;
+
+  /// Sıra bekletmeli maçta sıradaki koltuğu kaydet (bildirim için); diğer maçlarda bir şey yapmaz.
+  Future<void> setTurn(int seat);
 }
 
 /// Gerçek zamanlı oyunlar için hızlı kanal (anlık durum ve girdi). Hamle
@@ -1014,6 +1017,11 @@ class _MemMatch implements OnlineMatch, RealtimeMatch {
   final bool spectating;
   @override
   bool get isAsync => d.async;
+
+  @override
+  Future<void> setTurn(int seat) async {
+    if (d.async && !spectating) await b.setTurn(d.id, seat);
+  }
 
   _MemMatch(this.b, this.d, {bool replay = false, bool spectator = false}) : spectating = spectator {
     if (replay) {

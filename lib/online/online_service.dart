@@ -264,7 +264,7 @@ class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLin
   void reportTurn(int seat) {
     if (!m.isAsync || seat == _reported) return;
     _reported = seat;
-    unawaited(Online.instance.social?.setTurn(m.id, seat).catchError((Object _) {}));
+    unawaited(m.setTurn(seat).catchError((Object _) {}));
   }
 
   RealtimeMatch? get _rt {
@@ -300,7 +300,7 @@ class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLin
     await m.send(move, asSeat: asSeat);
     // Motor sırayı bildirmiyorsa: hamleyi yapandan sonraki insan koltuğu.
     if (m.isAsync && _reported < 0) {
-      unawaited(Online.instance.social?.setTurn(m.id, nextHumanSeat(m.seats, asSeat ?? m.mySeat)).catchError((Object _) {}));
+      unawaited(m.setTurn(nextHumanSeat(m.seats, asSeat ?? m.mySeat)).catchError((Object _) {}));
     }
   }
   /// Maç sürerken masadan bilerek kalkıldı: yenik sayılır (lig puanı düşer),

@@ -481,6 +481,9 @@ class LanMatch implements OnlineMatch, LanInfo {
   Set<int> get dropped => {for (final x in (_s['dropped'] as List? ?? const [])) (x as num).toInt()};
   @override
   bool get isAsync => false;
+
+  @override
+  Future<void> setTurn(int seat) async {}
   @override
   bool get spectating => false;
 

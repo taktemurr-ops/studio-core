@@ -622,6 +622,11 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
 
   @override
   bool get isAsync => _d['async'] == true;
+
+  @override
+  Future<void> setTurn(int seat) async {
+    if (isAsync && !spectating && mySeat >= 0) await b.setTurn(ref.id, seat);
+  }
   int get humans => (_d['humans'] as num?)?.toInt() ?? size;
   @override
   bool spectating = false;
