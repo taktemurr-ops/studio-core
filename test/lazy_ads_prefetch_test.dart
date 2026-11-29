@@ -8,6 +8,7 @@ import 'package:studio_core/app/services/level_prefetch.dart';
 import 'package:studio_core/core/game_rules.dart';
 import 'package:studio_core/core/game_session.dart';
 import 'package:studio_core/core/level_plan.dart';
+import 'package:studio_core/core/privacy_mode.dart';
 import 'package:studio_core/core/save_store.dart';
 import 'sample_rules.dart';
 
@@ -119,6 +120,26 @@ void main() {
       // İzin değişti: yeni ayarlarla hemen uygulanır.
       await ads.init(underAge: false, personalized: false);
       expect(fake.inits, hasLength(2));
+      expect(fake.inits.last['personalized'], isFalse);
+    });
+
+    test('yalnız bu cihazda: reklam kişiselleştirilmez, anahtar değişince hemen uygulanır', () async {
+      addTearDown(() => PrivacyMode.debugSet(false));
+      final fake = _FakeAds();
+      final ads = LazyAdsService(fake, idle: (_) async {});
+      PrivacyMode.debugSet(true);
+      await ads.init(underAge: false, personalized: true);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(fake.inits, hasLength(1));
+      expect(fake.inits.single['personalized'], isFalse);
+      // Mod kapandı: kullanıcının izni (kişiselleştirilmiş) geri gelir.
+      PrivacyMode.debugSet(false);
+      await LazyAdsService.privacyChanged();
+      expect(fake.inits, hasLength(2));
+      expect(fake.inits.last['personalized'], isTrue);
+      // Mod yeniden açıldı.
+      PrivacyMode.debugSet(true);
+      await LazyAdsService.privacyChanged();
       expect(fake.inits.last['personalized'], isFalse);
     });
 
