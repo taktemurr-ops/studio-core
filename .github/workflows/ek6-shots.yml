@@ -22,4 +22,4 @@ jobs:
           for f in shots/*.png; do convert "$f" -resize 720x720\> -quality 70 "out/$(basename "${f%.png}").jpg"; done
           cd out && git init -q && git checkout -q -b tmp-ek6-shots-out && git add . \
             && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots \
-            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-ek6-shots-out
+            && git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-ek6-shots-out
