@@ -1,5 +1,5 @@
 // Ortak yardımcılar: hata, girdi denetimi, hız sınırı, şüpheli kayıt, ayarlar.
-import { getFirestore, FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
+import { getFirestore, FieldPath, FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 
 export const db = (): Firestore => getFirestore();
@@ -78,7 +78,7 @@ export const SUSPEND_AFTER = 3;
  */
 export async function flag(uid: string, kind: string, detail: Record<string, unknown>): Promise<void> {
   const d = db();
-  await d.collection('flags').add({ uid, kind, ...detail, at: FieldValue.serverTimestamp() });
+  await d.collection('flags').add({ uid, kind, ...detail, at: FieldValue.serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 30 * 86400_000) });
   await d.collection('mod').doc(uid).set({ flags: FieldValue.increment(1), last: FieldValue.serverTimestamp() }, { merge: true });
 }
 
@@ -123,4 +123,21 @@ export async function seatInfo(uid: string): Promise<{ name: string; avatar: num
   const name = String(p.get('name') ?? '').slice(0, 16);
   const a = p.get('avatar');
   return { name, avatar: typeof a === 'number' && a >= 0 && a < 1000 ? a : 0 };
+}
+
+/**
+ * Hesap silinince sunucudaki kişiye bağlı kayıtlar: işaret sayacı, iade
+ * listesi, hız sınırı sayaçları silinir; satın alma defterindeki kimlik
+ * boşaltılır (makbuz mağaza iadesi için kalır, kişiye bağlanmaz).
+ */
+export async function forgetUser(uid: string): Promise<void> {
+  const d = db();
+  await d.collection('mod').doc(uid).delete();
+  await d.collection('entitlements').doc(uid).delete();
+  const lim = await d.collection('limits').where(FieldPath.documentId(), '>=', `${uid}_`).where(FieldPath.documentId(), '<', `${uid}_\uf8ff`).get();
+  for (const x of lim.docs) await x.ref.delete();
+  const p = await d.collection('purchases').where('uid', '==', uid).get();
+  for (const x of p.docs) await x.ref.update({ uid: null });
+  const f = await d.collection('flags').where('uid', '==', uid).get();
+  for (const x of f.docs) await x.ref.delete();
 }

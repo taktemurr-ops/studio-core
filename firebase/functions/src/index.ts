@@ -11,9 +11,10 @@ import { setGlobalOptions } from 'firebase-functions/v2/options';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret } from 'firebase-functions/params';
+import * as v1 from 'firebase-functions/v1';
 import { GoogleAuth } from 'google-auth-library';
 
-import { rateLimit, str } from './common';
+import { forgetUser, rateLimit, str } from './common';
 import { deliverFeedback, extensionSender, smtpSender } from './feedback';
 import { claimTransferStats, sendGift } from './gifts';
 import { reportMatchResult } from './match';
@@ -139,3 +140,7 @@ export const feedbackMail = onDocumentCreated({ document: 'feedback/{id}', secre
   };
   await deliverFeedback(ev.params.id, d, e, e.MAIL_MODE === 'extension' ? extensionSender : smtpSender(e));
 });
+
+// ------------------------------------------------------------- hesap silme
+// Uygulamada "Hesabı sil" Firebase Auth hesabını siler; sunucu kayıtları da gider.
+export const userDeleted = v1.region(process.env.FUNCTIONS_REGION || 'europe-west1').auth.user().onDelete((u) => forgetUser(u.uid));

@@ -34,9 +34,8 @@ import 'app_widgets.dart';
 
 /// Uygulama merkezinin `main()` girişi.
 void bootstrapAppHub(AppHubConfig hubConfig) {
-  FeedbackHost
-    ..appName = hubConfig.title.first
-    ..appId = hubConfig.hubId;
+  FeedbackHost.appName = hubConfig.title.first;
+  FeedbackHost.appId = hubConfig.hubId;
   final config = hubConfig.forPlatform(desktop: Edition.desktop);
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();

@@ -81,14 +81,15 @@ class ServerApi {
   static Future<void> _init() async {
     if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: OnlineConfig.options);
     if (!_appCheckPossible) return;
-    await FirebaseAppCheck.instance.activate(
-      // ignore: deprecated_member_use
-      androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
-      // ignore: deprecated_member_use
-      appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.appAttestWithDeviceCheckFallback,
-      // ignore: deprecated_member_use
-      webProvider: _webKey.isEmpty ? null : ReCaptchaV3Provider(_webKey),
-    );
+    final ac = FirebaseAppCheck.instance;
+    if (kIsWeb) {
+      await ac.activate(providerWeb: ReCaptchaV3Provider(_webKey));
+    } else {
+      await ac.activate(
+        providerAndroid: kDebugMode ? AndroidDebugProvider() : AndroidPlayIntegrityProvider(),
+        providerApple: kDebugMode ? AppleDebugProvider() : AppleAppAttestWithDeviceCheckFallbackProvider(),
+      );
+    }
   }
 
   /// Satın alma doğrulamasından önce: oturum yoksa anonim hesap açılır

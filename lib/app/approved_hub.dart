@@ -239,9 +239,8 @@ String _day(DateTime d) =>
 
 /// Onaylı tasarımlı merkezin `main()` girişi.
 void bootstrapApprovedHub(HubConfig hub, ApprovedHubStyle style, {String privacyUrl = ''}) {
-  FeedbackHost
-    ..appName = hub.title.first
-    ..appId = hub.hubId;
+  FeedbackHost.appName = hub.title.first;
+  FeedbackHost.appId = hub.hubId;
   hubPrivacyUrl = privacyUrl.isNotEmpty
       ? privacyUrl
       : 'https://github.com/taktemurr-ops/${hub.hubId}/blob/main/PRIVACY.md';

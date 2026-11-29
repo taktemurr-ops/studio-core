@@ -252,6 +252,25 @@ describe('purchaseVerify ve defter', () => {
   });
 });
 
+describe('hesap silme', () => {
+  it('sunucudaki kişiye bağlı kayıtlar silinir, makbuz kişiden ayrılır', async () => {
+    await db.doc(`mod/${A.uid}`).set({ flags: 2 });
+    await db.doc(`entitlements/${A.uid}`).set({ revoked: [] });
+    await db.doc(`limits/${A.uid}_score`).set({ n: 1 });
+    await db.doc(`limits/${B.uid}_score`).set({ n: 1 });
+    await db.doc('purchases/p1').set({ uid: A.uid, state: 'valid' });
+    await db.collection('flags').add({ uid: A.uid, kind: 'x' });
+    const { forgetUser } = require('./lib/common.js');
+    await forgetUser(A.uid);
+    assert.equal((await db.doc(`mod/${A.uid}`).get()).exists, false);
+    assert.equal((await db.doc(`entitlements/${A.uid}`).get()).exists, false);
+    assert.equal((await db.doc(`limits/${A.uid}_score`).get()).exists, false);
+    assert.equal((await db.doc(`limits/${B.uid}_score`).get()).exists, true);
+    assert.equal((await db.doc('purchases/p1').get()).get('uid'), null);
+    assert.equal((await db.collection('flags').where('uid', '==', A.uid).get()).size, 0);
+  });
+});
+
 describe('feedbackMail', () => {
   it('geri bildirim e-postası: konu, Reply-To; ekran görüntüsü sunucuda tutulmaz', async () => {
     await db.doc('feedback/f1').set({

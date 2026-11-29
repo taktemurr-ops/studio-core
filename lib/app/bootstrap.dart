@@ -29,9 +29,8 @@ import 'services/cloud_telemetry.dart';
 /// Shared entry point used by every game's `main()`.
 void bootstrap(GameConfig config) {
   if (FeedbackHost.appName.isEmpty) {
-    FeedbackHost
-      ..appName = config.title.first
-      ..appId = config.gameId;
+    FeedbackHost.appName = config.title.first;
+    FeedbackHost.appId = config.gameId;
   }
   final startWatch = Stopwatch()..start();
   runZonedGuarded(() async {
