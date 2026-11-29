@@ -3,7 +3,7 @@ on:
   push:
     branches: [tmp-ek6-shots]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -16,7 +16,10 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: SHOTS_DIR=$PWD/shots flutter test test/experience_screens_test.dart
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: shots
-          path: shots
+      - name: push small jpegs
+        run: |
+          mkdir out
+          for f in shots/*.png; do convert "$f" -resize 720x720\> -quality 70 "out/$(basename "${f%.png}").jpg"; done
+          cd out && git init -q && git checkout -q -b tmp-ek6-shots-out && git add . \
+            && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm shots \
+            && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-ek6-shots-out
