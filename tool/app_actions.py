@@ -29,7 +29,7 @@ def shortcuts_xml(package, tools):
         sid = re.sub(r"[^a-z0-9_]", "_", tid)
         rows.append(f"""    <shortcut android:shortcutId="{sid}" android:enabled="false" android:shortcutShortLabel="@string/aa_{sid}">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="{package}"
-            android:targetClass="{package}.MainActivity" android:data="{SCHEME}://open/tool/{tid}" />
+            android:data="{SCHEME}://open/tool/{tid}" />
         <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
             <parameter-binding android:key="feature" android:value="@array/aa_{sid}" />
         </capability-binding>
@@ -38,8 +38,7 @@ def shortcuts_xml(package, tools):
 <!-- Üretildi: studio-core tool/app_actions.py -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <capability android:name="actions.intent.OPEN_APP_FEATURE">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="{package}"
-            android:targetClass="{package}.MainActivity">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="{package}">
             <url-template android:value="{SCHEME}://open{{?feature}}" />
             <parameter android:name="feature" android:key="feature" />
         </intent>
