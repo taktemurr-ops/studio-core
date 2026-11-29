@@ -55,6 +55,7 @@ import 'studio_apps.dart';
 import 'studio_look.dart';
 import 'tournament_ui.dart';
 import 'tv.dart';
+import 'tv_remote.dart';
 import '../experience/profile.dart' show studioHubId;
 
 const Map<String, List<String>> _kTx = {
@@ -1838,6 +1839,22 @@ class _ApprovedHubShellState extends State<ApprovedHubShell> {
               onTap: () {
                 Navigator.pop(context);
                 unawaited(_openTournament());
+              },
+            ),
+          // Telefon kumanda (ikinci ekran): televizyonda eşleme ekranı,
+          // telefonda kumanda. Yalnız televizyon merkezlerinde.
+          if (tvRemoteAvailable(hub.hubId, tv: TvMode.isTv, platform: defaultTargetPlatform))
+            ListTile(
+              key: const ValueKey('drawer-tv-remote'),
+              leading: Icon(TvMode.isTv ? Icons.phonelink_rounded : Icons.settings_remote_rounded),
+              title: Text(tvTx(lang, TvMode.isTv ? 'Use phone as remote' : 'TV remote')),
+              onTap: () {
+                Navigator.pop(context);
+                unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => TvMode.isTv
+                      ? TvRemoteHostScreen(lang: lang, name: hub.localized(hub.title, lang))
+                      : TvRemotePadScreen(lang: lang),
+                )));
               },
             ),
           if (_kidsHub(hub))
