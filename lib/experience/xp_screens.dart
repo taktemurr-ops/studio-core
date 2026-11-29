@@ -742,7 +742,14 @@ class _ReplayScreenState extends State<ReplayScreen> {
       body: ContentWidth(
         child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           if (board != null)
-            StudioPanel(child: AspectRatio(aspectRatio: 1.2, child: board(context, _step))),
+            StudioPanel(
+              // Yatay tablette tahta ekranın en çok %45'i: oynatma düğmeleri ve
+              // koç notları kaydırmadan görünür.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+                child: AspectRatio(aspectRatio: 1.2, child: board(context, _step)),
+              ),
+            ),
           StudioPanel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(_step == 0 ? _x(app, 'x_start_pos') : _x(app, 'x_step', {'a': _step, 'b': n}),
