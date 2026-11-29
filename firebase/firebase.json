@@ -16,5 +16,34 @@
       "host": "127.0.0.1",
       "port": 9099
     }
+  },
+  "hosting": {
+    "public": "hosting/public",
+    "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/m/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/a/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/f/**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/.well-known/apple-app-site-association",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    ]
   }
 }

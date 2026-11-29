@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Davet</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#1b2440;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center}
+  main{max-width:420px;padding:28px;text-align:center}
+  .code{font-size:34px;font-weight:800;letter-spacing:6px;margin:14px 0;background:#ffffff1a;border-radius:14px;padding:10px}
+  a.btn{display:block;margin:10px 0;padding:14px;border-radius:12px;background:#ffb347;color:#2a1600;font-weight:700;text-decoration:none}
+  a.alt{background:#ffffff22;color:#fff}
+  p{color:#d6dcf0;line-height:1.4}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t">Davet</h1>
+  <p id="d"></p>
+  <div class="code" id="code"></div>
+  <a class="btn" id="open" href="#">Uygulamada aç</a>
+  <a class="btn alt" id="store" href="#">Uygulamayı indir</a>
+</main>
+<script>
+// /m/<oyun>/<KOD> masa daveti, /a/... sıra bekletmeli maç, /f/<KOD> arkadaş.
+// Uygulama yüklüyse bağlantı doğrudan uygulamada açılır (App Links /
+// Universal Links); bu sayfa yalnız uygulama yokken görünür.
+// Mağaza: ?p=<Android paket adı>&i=<App Store kimliği> (davet eden uygulama ekler).
+(function () {
+  var path = location.pathname.replace(/\/+$/, '');
+  var m = path.match(/^\/(m|a|f)\/(?:([a-z0-9-]{1,64})\/)?([A-Za-z0-9]{4,24})$/);
+  var q = new URLSearchParams(location.search);
+  var en = !/^tr/i.test(navigator.language || '');
+  var tx = en
+    ? {t: 'You are invited', d: 'Open the app and enter this code, or tap the button.', o: 'Open in the app', s: 'Get the app', f: 'Friend code'}
+    : {t: 'Davetlisin', d: 'Uygulamayı açıp bu kodu gir ya da düğmeye dokun.', o: 'Uygulamada aç', s: 'Uygulamayı indir', f: 'Arkadaş kodu'};
+  document.documentElement.lang = en ? 'en' : 'tr';
+  document.getElementById('t').textContent = tx.t;
+  document.getElementById('d').textContent = tx.d;
+  document.getElementById('open').textContent = tx.o;
+  document.getElementById('store').textContent = tx.s;
+  if (!m) { document.getElementById('code').style.display = 'none'; document.getElementById('open').style.display = 'none'; return; }
+  document.getElementById('code').textContent = m[3].toUpperCase();
+  document.getElementById('open').href = 'gs100://open' + path;
+  var pkg = (q.get('p') || '').replace(/[^A-Za-z0-9._]/g, '');
+  var ios = (q.get('i') || '').replace(/[^0-9]/g, '');
+  var isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var store = isIos && ios ? 'https://apps.apple.com/app/id' + ios
+            : pkg ? 'https://play.google.com/store/apps/details?id=' + pkg : '';
+  if (store) document.getElementById('store').href = store; else document.getElementById('store').style.display = 'none';
+})();
+</script>
+</body>
+</html>
