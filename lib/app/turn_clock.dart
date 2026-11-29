@@ -1,7 +1,7 @@
 /// Çevrimiçi sıra tabanlı masalarda sıra süresi.
 ///
 /// Popüler çevrimiçi Okey/kart uygulamalarındaki gibi: sıra bu cihazdaki
-/// oyuncuya gelince geri sayım başlar; süre dolarsa oyuncu adına yapay zekâ
+/// oyuncuya gelince geri sayım başlar; süre dolarsa oyuncu adına bilgisayar
 /// hamlesi yapılır (masa, uygulamayı açık bırakıp ilgilenmeyen bir oyuncu
 /// yüzünden sonsuza dek beklemez). Üst üste [autoAfter] kez süresi dolan
 /// oyuncunun sonraki sıraları hemen oynanır (masaya dönünce dokunduğu an

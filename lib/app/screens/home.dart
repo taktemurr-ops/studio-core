@@ -190,7 +190,7 @@ class _HomeTab extends StatelessWidget {
   final AppState app;
   const _HomeTab({required this.app});
 
-  /// Aynı masada birden çok kişinin oynadığı oyun (rakip yapay zekâ ya da
+  /// Aynı masada birden çok kişinin oynadığı oyun (rakip bilgisayar ya da
   /// çevrimiçi masa). Aynı cihazda sırayla oynama sunulmaz.
   bool get _multi => app.config.rules.localPlayers >= 2;
 
@@ -581,7 +581,7 @@ void openResume(BuildContext context, AppState app) {
 }
 
 /// Aynı cihazda çok kişili oyun: kişi sayısını sorar (2'den fazlası
-/// mümkünse), sonra maçı açar. Kalan koltuklara yapay zekâ oturur.
+/// mümkünse), sonra maçı açar. Kalan koltuklara bilgisayar oturur.
 Future<void> openVersus(BuildContext context, AppState app) async {
   final max = app.config.rules.localPlayers;
   var n = 2;

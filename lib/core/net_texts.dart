@@ -14,10 +14,10 @@ const kNetPhraseKeys = <String>[
   'Reconnecting…',
   'Host left – you are now the host',
   'Host changed – the game continues',
-  '{0} disconnected – AI is playing',
-  '{0} (AI)',
+  '{0} disconnected – the computer is playing',
+  '{0} (bot)',
   'Leave the match?',
-  'The match is still on. If you leave, it counts as a loss and an AI takes your seat.',
+  'The match is still on. If you leave, it counts as a loss and the computer takes your seat.',
   'Leave',
   'Rematch',
   '{0} wants a rematch',
@@ -30,9 +30,9 @@ const kNetPhraseKeys = <String>[
 /// "Sen" etiketi.
 String netYou(String lang) => Strings.tx(lang, 'Sen', 'You');
 
-/// Koltuk etiketi: yapay zekâ oynuyorsa "🤖 Ad (YZ)".
+/// Koltuk etiketi: bilgisayar oynuyorsa "🤖 Ad (bot)".
 String netSeatLabel(String lang, String name, {required bool bot}) =>
-    bot ? '🤖 ${Strings.tx(lang, '{0} (YZ)', '{0} (AI)', [name])}' : name;
+    bot ? '🤖 ${Strings.tx(lang, '{0} (bot)', '{0} (bot)', [name])}' : name;
 
 /// Bağlantı bildiriminin metni ([name]: [NetNote.botPlaying] koltuğunun adı).
 /// [NetNote.none] için boş metin.
@@ -44,14 +44,14 @@ String netNoteText(String lang, NetNote n, [String name = '']) => switch (n) {
         Strings.tx(lang, 'Ev sahibi ayrıldı – oyunu artık sen yürütüyorsun', 'Host left – you are now the host'),
       NetNote.hostChanged => Strings.tx(lang, 'Ev sahibi değişti – oyun sürüyor', 'Host changed – the game continues'),
       NetNote.botPlaying =>
-        Strings.tx(lang, '{0} ayrıldı – yerine yapay zekâ oynuyor', '{0} disconnected – AI is playing', [name]),
+        Strings.tx(lang, '{0} ayrıldı – yerine bilgisayar oynuyor', '{0} disconnected – the computer is playing', [name]),
     };
 
 // ---- Çevrimiçi masa (sıra tabanlı ve gerçek zamanlı ortak) ----------------------------
 
 String netLeaveTitle(String lang) => Strings.tx(lang, 'Maçtan çıkılsın mı?', 'Leave the match?');
-String netLeaveBody(String lang) => Strings.tx(lang, 'Maç sürüyor. Çıkarsan yenik sayılırsın ve yerine yapay zekâ oynar.',
-    'The match is still on. If you leave, it counts as a loss and an AI takes your seat.');
+String netLeaveBody(String lang) => Strings.tx(lang, 'Maç sürüyor. Çıkarsan yenik sayılırsın ve yerine bilgisayar oynar.',
+    'The match is still on. If you leave, it counts as a loss and the computer takes your seat.');
 String netLeaveYes(String lang) => Strings.tx(lang, 'Çık', 'Leave');
 String netRematch(String lang) => Strings.tx(lang, 'Rövanş', 'Rematch');
 String netRematchOffer(String lang, String name) => Strings.tx(lang, '{0} rövanş istiyor', '{0} wants a rematch', [name]);

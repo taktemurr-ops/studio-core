@@ -10,6 +10,9 @@ import '../services/reminders.dart';
 import '../studio_ui.dart';
 import 'onboarding.dart';
 import 'tutorial.dart';
+import '../../experience/puzzle_editor.dart';
+import '../../experience/xp_screens.dart';
+import '../../experience/xp_texts.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -86,6 +89,38 @@ class SettingsScreen extends ConsumerWidget {
               value: s.colorBlindMode,
               onChanged: (v) => app.updateSettings((x) => x.colorBlindMode = v),
             ),
+            ListTile(
+              key: const ValueKey('xp_game_settings'),
+              leading: badge(Icons.tune_rounded, const Color(0xFF2F7BD9)),
+              title: Text(xpTx('x_game_settings', app.strings.lang)),
+              subtitle: app.config.ruleOptions.isEmpty ? null : Text(xpTx('x_house_rules', app.strings.lang)),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => GameSettingsScreen(app: app))),
+            ),
+            ListTile(
+              key: const ValueKey('xp_a11y'),
+              leading: badge(Icons.accessibility_new_rounded, const Color(0xFF1B998B)),
+              title: Text(xpTx('x_a11y', app.strings.lang)),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => A11ySettingsScreen(app: app))),
+            ),
+            ListTile(
+              key: const ValueKey('xp_pass'),
+              leading: badge(Icons.workspace_premium_rounded, const Color(0xFFD9822B)),
+              title: Text(xpTx('x_pass', app.strings.lang)),
+              subtitle: Text(xpTx('x_profile', app.strings.lang)),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SeasonPassScreen(app: app))),
+            ),
+            if (editorKindsFor(app.config.gameId).isNotEmpty)
+              ListTile(
+                key: const ValueKey('xp_editor'),
+                leading: badge(Icons.edit_square, const Color(0xFF7B4FD6)),
+                title: Text(xpTx('x_editor', app.strings.lang)),
+                trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => PuzzleEditorScreen(lang: app.strings.lang, kinds: editorKindsFor(app.config.gameId)))),
+              ),
             ListTile(
               leading: badge(Icons.help_outline_rounded, const Color(0xFF5C6BC0)),
               title: Text(app.t('how_to_play')),

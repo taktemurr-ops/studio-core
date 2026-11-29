@@ -13,7 +13,7 @@ abstract interface class DuelSim {
   void enableDuel();
 
   /// Üst taraftaki oyuncunun girdisi (kendi ekran koordinatlarıyla, yani
-  /// kendisi alttaymış gibi). null: yerleşik yapay zekâ oynar.
+  /// kendisi alttaymış gibi). null: yerleşik bilgisayar oynar.
   set rivalInput(ArcadeInput? input);
 
   /// Ağ üzerinden gönderilecek tam durum (devralma için yeterli olmalı).
