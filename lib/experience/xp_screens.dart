@@ -51,9 +51,6 @@ class GameSettingsScreen extends StatefulWidget {
 class _GameSettingsScreenState extends State<GameSettingsScreen> {
   AppState get app => widget.app;
 
-  /// Çocuk merkezlerinde mikrofon hiç istenmez (Aileler politikası).
-  bool get _voiceOk => speechInput.available && !app.config.kidsMode;
-
   void _prefs(void Function(PlayPrefs p) f) {
     app.updateSettings((s) {
       final p = PlayPrefs.of(s);
@@ -202,6 +199,9 @@ class A11ySettingsScreen extends StatefulWidget {
 
 class _A11ySettingsScreenState extends State<A11ySettingsScreen> {
   AppState get app => widget.app;
+
+  /// Çocuk merkezlerinde mikrofon hiç istenmez (Aileler politikası).
+  bool get _voiceOk => speechInput.available && !app.config.kidsMode;
 
   void _prefs(void Function(PlayPrefs p) f) {
     app.updateSettings((s) {
