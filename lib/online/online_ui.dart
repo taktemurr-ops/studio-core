@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 
 import '../app/adaptive.dart';
 import '../app/app_state.dart';
+import '../app/privacy_ui.dart';
 import '../app/screens/play.dart';
 import '../app/turn_clock.dart';
 import '../app/widgets.dart';
@@ -24,6 +25,8 @@ import 'online_service.dart';
 import 'social.dart';
 import 'social_texts.dart';
 import 'deep_links.dart';
+import 'push.dart';
+import 'firebase_backend.dart';
 import 'social_ui.dart';
 
 const avatars = ['🦊', '🐼', '🦁', '🐯', '🐻', '🐨', '🐸', '🐵', '🦉', '🦅', '🐬', '🐢', '🦄', '🐝', '🐙', '🦋', '🌟', '🍀', '⚽', '🎲', '♟️', '🃏', '🎯', '🎸'];
@@ -127,6 +130,7 @@ class OnlineHost {
   OnlineHost._();
   static StreamSubscription<Invite>? _sub;
   static StreamSubscription<AsyncInfo>? _turns;
+  static StreamSubscription<(String, String)>? _pushSub;
   static bool _asked = false;
 
   static Future<void> attach(BuildContext context, Strings s, String Function(String gameId) gameName, OpenForGame open) async {
@@ -135,6 +139,14 @@ class OnlineHost {
       if (context.mounted) unawaited(_invite(context, s, i, gameName(i.gameId), open));
     });
     DeepLinks.attach(context, s, open);
+    // Sıra bildirimine dokunularak açıldıysa o maça git.
+    Future<void> openTurn((String, String) t) => open(t.$1, (c, app) async {
+          final m = await Online.instance.backend?.rejoin(t.$2).catchError((Object _) => null);
+          if (m != null && c.mounted) await openTable(c, app, m);
+        }).then((_) {});
+    _pushSub ??= PushTurns.opened.listen((t) {
+      if (context.mounted) unawaited(openTurn(t));
+    });
     _turns ??= AsyncTurnWatcher.instance.turns.listen((g) {
       if (!context.mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
@@ -153,6 +165,13 @@ class OnlineHost {
     _asked = true;
     if (!await Online.instance.resumeSession()) return;
     AsyncTurnWatcher.instance.start();
+    final fromPush = await PushTurns.openedFrom();
+    if (fromPush != null && context.mounted) {
+      await open(fromPush.$1, (c, app) async {
+        final m = await Online.instance.backend?.rejoin(fromPush.$2).catchError((Object _) => null);
+        if (m != null && c.mounted) await openTable(c, app, m);
+      });
+    }
     // Başka cihazda oynandıysa ilerleme buluttan gelir (çakışmada sorulur).
     if (Online.instance.social?.linked.isNotEmpty ?? false) {
       unawaited(CloudSync.sync(ask: (l, c) async => context.mounted ? askCloudConflict(context, s.lang, l, c) : null).catchError((Object _) => null));
@@ -192,7 +211,12 @@ class OnlineHost {
       ),
     );
     unawaited(Online.instance.dismissInvite(i));
-    if (ok == true) await open(i.gameId, (c, app) => joinByInvite(c, app, i.code));
+    if (ok == true) {
+      await open(i.gameId, (c, app) async {
+        if (i.isAsync) unawaited(PushTurns.register(app.strings.lang, kids: app.config.kidsMode));
+        await joinByInvite(c, app, i.code);
+      });
+    }
   }
 }
 
@@ -895,8 +919,11 @@ class _OnlineTableState extends State<OnlineTable> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           FloatingActionButton.small(heroTag: 'chat', tooltip: app.t('chat'), onPressed: _chat, child: const Icon(Icons.chat_bubble)),
           const SizedBox(height: 8),
-          FloatingActionButton.small(heroTag: 'gift', tooltip: app.t('gifts'), onPressed: _gift, child: const Icon(Icons.card_giftcard)),
-          const SizedBox(height: 8),
+          if (Online.instance.giftsEnabled) ...[
+            FloatingActionButton.small(
+                key: const ValueKey('gift-fab'), heroTag: 'gift', tooltip: app.t('gifts'), onPressed: _gift, child: const Icon(Icons.card_giftcard)),
+            const SizedBox(height: 8),
+          ],
           FloatingActionButton.small(heroTag: 'people', tooltip: app.t('players'), onPressed: _people, child: const Icon(Icons.people)),
         ]),
       ),
@@ -995,6 +1022,12 @@ class _OnlineTableState extends State<OnlineTable> {
                     Navigator.pop(c);
                     // Sunucu yolu: olay ve sayaç sunucuda (günlük sınırlarla) yazılır.
                     if (await Online.instance.sendGift(m.id, to, g.id).catchError((Object _) => false)) return;
+                    // Firebase'de hediye yalnız sunucu işleviyle gider: ulaşılamadıysa geri ver.
+                    if (Online.instance.backend is FirebaseBackend) {
+                      _refund(g);
+                      if (mounted) showToast(context, app.t('online_unavailable'));
+                      return;
+                    }
                     await m.say(TableEvent(m.mySeat, 'g', g.id, to));
                     unawaited(Online.instance.backend!.recordGift(m.seats[to].uid, g.id).catchError((_) {}));
                   },
@@ -1015,6 +1048,17 @@ class _OnlineTableState extends State<OnlineTable> {
         );
       }),
     );
+  }
+
+  /// Gönderilemeyen hediyenin bedeli geri verilir.
+  void _refund(Gift g) {
+    final s = app.save;
+    if (g.gems == 0) {
+      s.stats['gift_free'] = (s.stat('gift_free') - 1).clamp(0, 999);
+    } else {
+      s.gems += g.gems;
+    }
+    app.changed(saveNow: true);
   }
 
   /// Ücretsiz hediye günlük haktan, ücretli olan elmastan düşer.
@@ -1237,7 +1281,9 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
             icon: const Icon(Icons.phone_android),
             label: Text(app.t('transfer_create')),
             onPressed: () async {
-              final code = await Online.instance.createTransfer();
+              final pass = await askBackupPassword(context, app.strings.lang, create: true);
+              if (pass == null || !mounted) return;
+              final code = await Online.instance.createTransfer(password: pass);
               if (!mounted || code == null) return;
               await showDialog<void>(
                 context: context,
@@ -1265,7 +1311,18 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
             const SizedBox(width: 8),
             FilledButton(
               onPressed: () async {
-                final ok = await Online.instance.claimTransfer(_transfer.text);
+                var ok = false;
+                String? pass;
+                for (var tries = 0; tries < 5; tries++) {
+                  try {
+                    ok = await Online.instance.claimTransfer(_transfer.text, password: pass);
+                    break;
+                  } on TransferNeedsPassword catch (e) {
+                    if (!mounted) return;
+                    pass = await askBackupPassword(context, app.strings.lang, create: false, wrong: e.wrong);
+                    if (pass == null) break;
+                  }
+                }
                 if (!mounted) return;
                 showToast(context, app.t(ok ? 'transfer_done' : 'code_not_found'));
               },

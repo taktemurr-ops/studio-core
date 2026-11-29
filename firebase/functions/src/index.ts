@@ -5,7 +5,7 @@
 // dağıtılmamışsa eski doğrudan yazma yoluna (yalnız eski kurallarla çalışır)
 // sessizce döner. Dağıtım: ek6_kullanici.md.
 import { initializeApp } from 'firebase-admin/app';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { CallableRequest, HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { setGlobalOptions } from 'firebase-functions/v2/options';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
@@ -18,6 +18,8 @@ import { forgetUser, rateLimit, str } from './common';
 import { deliverFeedback, extensionSender, smtpSender } from './feedback';
 import { claimTransferStats, sendGift } from './gifts';
 import { reportMatchResult } from './match';
+import { huaweiLink as huaweiLinkImpl } from './huawei_auth';
+import { deliverTurn, turnChange } from './push';
 import { appleNotification, appleTx } from './purchases/apple';
 import { Deps, allowedPackages, recheck, revokeApple, revokeToken, verify } from './purchases/ledger';
 import { PLATFORMS, Platform, googleVoided } from './purchases/stores';
@@ -144,3 +146,13 @@ export const feedbackMail = onDocumentCreated({ document: 'feedback/{id}', secre
 // ------------------------------------------------------------- hesap silme
 // Uygulamada "Hesabı sil" Firebase Auth hesabını siler; sunucu kayıtları da gider.
 export const userDeleted = v1.region(process.env.FUNCTIONS_REGION || 'europe-west1').auth.user().onDelete((u) => forgetUser(u.uid));
+
+// Sıra bekletmeli maç: sıra bir oyuncuya geçince telefonuna bildirim (FCM).
+export const asyncTurnPush = onDocumentUpdated({ document: 'matches/{id}', memory: '256MiB' }, async (ev) => {
+  const p = turnChange(ev.params.id, ev.data?.before.data(), ev.data?.after.data());
+  if (p) await deliverTurn(p);
+});
+
+// HUAWEI ID ile hesap bağlama / giriş (AppGallery; GMS yok, App Check istenmez:
+// kimliği Huawei'nin imzalı jetonu kanıtlar). Ortam: HUAWEI_CLIENT_ID.
+export const huaweiLink = onCall({ memory: '256MiB', timeoutSeconds: 30 }, (req) => huaweiLinkImpl(uidOf(req), body(req) as never));

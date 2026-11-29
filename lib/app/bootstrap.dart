@@ -8,7 +8,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'feedback.dart';
+import '../online/deep_links.dart';
+import '../online/legal.dart';
+import '../online/online_service.dart';
+import '../online/social.dart' show StoreIds;
+import '../online/social_ui.dart';
 import '../core/game_session.dart';
+import '../core/save_data.dart';
 import '../core/save_store.dart';
 import '../core/strings.dart';
 import '../core/telemetry.dart';
@@ -59,6 +65,11 @@ void bootstrap(GameConfig config) {
 
     final analytics = AnalyticsQueue(backend);
     await analytics.restore();
+    // Gizlilik/koşullar onayı ve giriş önerisi (tek oyunluk uygulama).
+    SocialPrefs.backend = backend;
+    LegalConsent.standalone = true;
+    StoreIds.deriveFrom(config.gameId);
+    final legalNeeded = await LegalConsent.needed();
 
     final session = GameSession(
       rules: config.rules,
@@ -90,8 +101,19 @@ void bootstrap(GameConfig config) {
 
     runApp(ProviderScope(
       overrides: [appStateProvider.overrideWith((ref) => state)],
-      child: GameApp(state: state),
+      child: GameApp(state: state, legalGate: legalNeeded),
     ));
+    // Bulut kayıt ve telefon değişimi: bu oyunun kaydı.
+    Online.instance.exportAll ??= () async {
+      await state.flushSave();
+      return {config.gameId: state.save.encode()};
+    };
+    Online.instance.importAll ??= (blobs) async {
+      final b = blobs[config.gameId];
+      if (b == null) return;
+      state.session.save = SaveData.decode(b);
+      state.changed(saveNow: true);
+    };
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       Portal.loadingFinished();
@@ -112,7 +134,11 @@ void bootstrap(GameConfig config) {
 
 class GameApp extends ConsumerStatefulWidget {
   final AppState state;
-  const GameApp({super.key, required this.state});
+
+  /// İlk açılışta Gizlilik ve Kullanım Koşulları onayı gösterilsin mi
+  /// (tek oyunluk uygulama; merkezde onay merkezin kabuğundadır).
+  final bool legalGate;
+  const GameApp({super.key, required this.state, this.legalGate = false});
 
   @override
   ConsumerState<GameApp> createState() => _GameAppState();
@@ -120,6 +146,7 @@ class GameApp extends ConsumerStatefulWidget {
 
 class _GameAppState extends ConsumerState<GameApp> with WidgetsBindingObserver {
   final _navKey = GlobalKey<NavigatorState>();
+  late bool _legal = widget.legalGate;
 
   @override
   void initState() {
@@ -186,7 +213,18 @@ class _GameAppState extends ConsumerState<GameApp> with WidgetsBindingObserver {
           ),
         );
       },
-      home: app.needsOnboarding ? const OnboardingScreen() : const HomeScreen(),
+      initialRoute: '/',
+      onGenerateRoute: DeepLinks.onGenerateRoute,
+      home: _legal
+          ? LegalScreen(
+              lang: lang,
+              kids: app.config.kidsMode,
+              background: [look.base, Color.lerp(look.base, Colors.black, 0.4)!],
+              onAccept: () async {
+                if (mounted) setState(() => _legal = false);
+              },
+            )
+          : (app.needsOnboarding ? const OnboardingScreen() : const HomeScreen()),
     );
   }
 }

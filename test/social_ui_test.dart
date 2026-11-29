@@ -331,6 +331,8 @@ void main() {
     addTearDown(tester.view.reset);
     expect(visibleLinkKinds(platform: TargetPlatform.android), {LinkKind.email});
     expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'huawei'), {LinkKind.email});
+    expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'huawei', storeSignIn: true), {LinkKind.huawei, LinkKind.email});
+    expect(visibleLinkKinds(platform: TargetPlatform.android, storeSignIn: true), {LinkKind.email});
     SocialPrefs.backend = kv.MemoryBackend();
     await tester.runAsync(_world);
     late BuildContext ctx;

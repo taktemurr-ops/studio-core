@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../online/online_service.dart';
+import '../../online/legal.dart';
 import '../../online/nearby.dart';
 import '../../online/online_ui.dart';
 import '../../online/social_texts.dart';
@@ -54,6 +55,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (pending != null) {
       app.pendingOnline = null;
       pending(context);
+    }
+    // Tek oyunluk uygulama: onaydan sonra bir kez isteğe bağlı giriş önerisi.
+    if (!app.hubManaged && LegalConsent.standalone) {
+      unawaited(maybeOfferSignIn(context, app.strings.lang, kids: app.config.kidsMode));
     }
     if (!app.hubManaged) {
       unawaited(OnlineHost.attach(context, app.strings, (_) => app.title, (gameId, action) async {

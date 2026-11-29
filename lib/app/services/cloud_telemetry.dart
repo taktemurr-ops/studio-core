@@ -15,6 +15,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../core/privacy_mode.dart';
 import '../../core/telemetry.dart';
 import '../../online/online_service.dart';
 
@@ -33,6 +34,8 @@ class CloudTelemetry {
   /// Açılışta bir kez (runApp'ten sonra) çağrılır.
   static Future<void> init({required bool crashReports, required bool measurement}) async {
     if (!supported) return;
+    // "Yalnız bu cihazda" modunda Firebase hiç başlatılmaz.
+    if (await PrivacyMode.load()) return;
     try {
       if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: OnlineConfig.options);
       _ready = true;

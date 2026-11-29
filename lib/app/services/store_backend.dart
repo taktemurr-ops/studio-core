@@ -102,6 +102,13 @@ abstract class StoreBackend {
   /// Uzak anlık bildirim (FCM/APNs) var mı? Bütün merkezler yalnızca yerel
   /// bildirim kullanır; Huawei'de FCM hiç yoktur.
   bool get remotePush => false;
+
+  /// Mağazanın kendi hesabıyla giriş (AppGallery: HUAWEI ID) var mı.
+  bool get storeSignIn => false;
+
+  /// Mağaza hesabıyla giriş yapar ve kimlik jetonunu (ID token) döndürür;
+  /// vazgeçilirse ya da yoksa null. Sunucu jetonu doğrular (huaweiLink).
+  Future<String?> storeIdToken() async => null;
 }
 
 /// Eklentisiz mağazalar için tablo güdümlü arka uç: reklam AdMob ise

@@ -134,6 +134,10 @@ export async function forgetUser(uid: string): Promise<void> {
   const d = db();
   await d.collection('mod').doc(uid).delete();
   await d.collection('entitlements').doc(uid).delete();
+  await d.collection('pushTokens').doc(uid).delete();
+  await d.collection('links').doc(uid).delete();
+  for (const x of (await d.collection('huaweiLinks').where('uid', '==', uid).get()).docs) await x.ref.delete();
+  await d.recursiveDelete(d.collection('cloud').doc(uid));
   const lim = await d.collection('limits').where(FieldPath.documentId(), '>=', `${uid}_`).where(FieldPath.documentId(), '<', `${uid}_\uf8ff`).get();
   for (const x of lim.docs) await x.ref.delete();
   const p = await d.collection('purchases').where('uid', '==', uid).get();

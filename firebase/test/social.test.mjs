@@ -111,3 +111,25 @@ describe('sıra bekletmeli davet', () => {
     await assertFails(addDoc(collection(db(C), 'users', B, 'invites'), { ...inv('a'), from: C }));
   });
 });
+
+describe('bildirim belirteçleri (pushTokens)', () => {
+  it('yalnızca sahibi; en çok 10 cihaz', async () => {
+    const d = (n) => ({ tokens: Array.from({ length: n }, (_, i) => ({ t: `tok${i}`, lang: 'tr' })), ts: serverTimestamp() });
+    await assertSucceeds(setDoc(doc(db(A), 'pushTokens', A), d(2)));
+    await assertFails(setDoc(doc(db(A), 'pushTokens', A), d(11)));
+    await assertFails(getDoc(doc(db(B), 'pushTokens', A)));
+    await assertFails(setDoc(doc(db(B), 'pushTokens', A), d(1)));
+    await assertFails(setDoc(doc(db(A), 'pushTokens', A), { ...d(1), extra: 1 }));
+  });
+});
+
+describe('bağlı girişler (links, huaweiLinks)', () => {
+  it('links yalnız sahibince okunur, kimse yazamaz; huaweiLinks kapalı', async () => {
+    await seed((s) => setDoc(doc(s, 'links', A), { huawei: true }));
+    await assertSucceeds(getDoc(doc(db(A), 'links', A)));
+    await assertFails(getDoc(doc(db(B), 'links', A)));
+    await assertFails(setDoc(doc(db(A), 'links', A), { huawei: true }));
+    await assertFails(getDoc(doc(db(A), 'huaweiLinks', 'x')));
+    await assertFails(setDoc(doc(db(A), 'huaweiLinks', 'x'), { uid: A }));
+  });
+});

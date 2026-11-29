@@ -8,6 +8,8 @@ import 'package:studio_core/core/strings.dart';
 import 'package:studio_core/online/online.dart';
 import 'package:studio_core/online/online_service.dart';
 import 'package:studio_core/online/social.dart';
+import 'package:studio_core/online/push.dart';
+import 'package:studio_core/online/server_api.dart';
 import 'package:studio_core/online/social_texts.dart';
 
 String save({int levels = 0, int xp = 0, int coins = 0}) => jsonEncode({'completedLevels': levels, 'totalXp': xp, 'coins': coins});
@@ -16,15 +18,23 @@ void main() {
   group('davet bağlantısı', () {
     test('kur ve çöz: masa, sıra bekletmeli, arkadaş', () {
       const t = InviteLink(LinkTarget.table, 'oyun-tavla', 'ABC234');
-      expect(t.url('https://ornek.web.app/'), 'https://ornek.web.app/m/oyun-tavla/ABC234');
-      expect(InviteLink.parse(t.url('https://ornek.web.app')), t);
+      expect(t.url('https://ornek.web.app/', pkg: '', ios: ''), 'https://ornek.web.app/m/oyun-tavla/ABC234');
+      expect(t.url('https://o.web.app', pkg: 'com.gamestudio100.merkez_masa', ios: '123456789'),
+          'https://o.web.app/m/oyun-tavla/ABC234?p=com.gamestudio100.merkez_masa&i=123456789');
+      expect(t.url('https://o.web.app', pkg: 'kötü paket', ios: 'x'), 'https://o.web.app/m/oyun-tavla/ABC234');
+      expect(InviteLink.parse('https://o.web.app/m/oyun-tavla/ABC234?p=com.a.b'), t);
+      StoreIds.androidPackage = '';
+      StoreIds.deriveFrom('merkez-kart-oyunlari');
+      expect(StoreIds.androidPackage, 'com.gamestudio100.merkez_kart_oyunlari');
+      StoreIds.androidPackage = '';
+      expect(InviteLink.parse(t.url('https://ornek.web.app', pkg: '', ios: '')), t);
       expect(InviteLink.parse('/a/oyun-satranc/xyz789')!.target, LinkTarget.async);
       expect(InviteLink.parse('/a/oyun-satranc/xyz789')!.code, 'XYZ789');
       expect(InviteLink.parse('Gel oyna: https://x.web.app/f/kod234 !')!, const InviteLink(LinkTarget.friend, '', 'KOD234'));
       expect(InviteLink.parse('https://x.web.app/m/Oyun/AB'), isNull);
       expect(InviteLink.parse('merhaba'), isNull);
       expect(InviteLink.parse(null), isNull);
-      expect(t.url(''), '');
+      expect(t.url('', pkg: '', ios: ''), '');
     });
     test('alan adı: tanım yoksa kapalı', () {
       expect(linkBase(override: '', projectId: ''), '');
@@ -257,5 +267,27 @@ void main() {
     expect(sx('iw', 'Friends'), 'חברים');
     expect(sx('en', 'Your turn: {0} against {1}', ['Tavla', 'Ali']), 'Your turn: Tavla against Ali');
     expect(sx('xx', 'Friends'), 'Friends');
+  });
+
+  test('hediye: bellek arka ucunda doğrudan, Firebase\'de yalnız sunucu işleviyle', () async {
+    final server = MemoryServer();
+    final a = MemoryBackend(server, 'a');
+    await a.signIn();
+    Online.instance.useBackend(a);
+    expect(Online.instance.giftsEnabled, isTrue);
+    ServerApi.debugUse((name, data) async => {'ok': true});
+    expect(await Online.instance.sendGift('m1', 1, 'tea'), isTrue);
+    ServerApi.debugUse((name, data) async => throw const ServerRejected('not-found'));
+    expect(await Online.instance.sendGift('m1', 1, 'tea'), isFalse, reason: 'işlev yok: eski yol');
+    ServerApi.debugUse(null);
+  });
+
+  test('uygulama kapalıyken bildirim: sunucu işlevleri yoksa kapalı, eski yol', () async {
+    expect(PushTurns.supported, isFalse);
+    expect(await PushTurns.register('tr'), isFalse);
+    expect(await PushTurns.openedFrom(), isNull);
+    PushTurns.debugEnabled = true;
+    expect(await PushTurns.register('tr', kids: true), isFalse, reason: 'çocuk modunda yok');
+    PushTurns.debugEnabled = null;
   });
 }
