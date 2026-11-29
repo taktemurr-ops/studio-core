@@ -355,7 +355,7 @@ service cloud.firestore {
     // okur/yazar; yalnız sahip panoyu siler. En çok 20 üye, 400 madde boyutu.
     function isCode(c) { return c.size() == 10 && c.matches('^[A-HJKMNP-Z2-9]{10}$'); }
     function boardOf(code) { return get(/databases/$(db)/documents/family_boards/$(code)).data; }
-    function member(code) { return signedIn() && request.auth.uid in boardOf(code).members; }
+    function boardMember(code) { return signedIn() && request.auth.uid in boardOf(code).members; }
     match /family_boards/{code} {
       allow get: if signedIn() && request.auth.uid in resource.data.members;
       allow create: if signedIn() && isCode(code)
@@ -376,9 +376,9 @@ service cloud.firestore {
                                  == resource.data.members.toSet().difference([request.auth.uid].toSet())));
       allow delete: if me(resource.data.owner);
       match /items/{id} {
-        allow read: if member(code);
-        allow delete: if member(code);
-        allow create, update: if member(code)
+        allow read: if boardMember(code);
+        allow delete: if boardMember(code);
+        allow create, update: if boardMember(code)
                               && id.size() <= 40
                               && request.resource.data.keys().hasOnly(['id', 't', 'k', 'd', 'by', 'who', 'ts'])
                               && str(request.resource.data.t, 200)
