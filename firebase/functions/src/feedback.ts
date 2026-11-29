@@ -38,7 +38,10 @@ export function buildMail(d: Record<string, unknown>, to: string): Mail {
   const m: Mail = { to, subject: `[${app}] [${kind}] ${title}`, text: lines.join('\n') };
   if (email && EMAIL.test(email) && d.kids !== true) m.replyTo = email;
   const shot = typeof d.shot === 'string' ? d.shot : '';
-  if (shot) m.attachments = [{ filename: 'ekran.jpg', content: Buffer.from(shot, 'base64'), contentType: 'image/jpeg' }];
+  if (shot) {
+    const png = shot.startsWith('iVBOR');
+    m.attachments = [{ filename: png ? 'ekran.png' : 'ekran.jpg', content: Buffer.from(shot, 'base64'), contentType: png ? 'image/png' : 'image/jpeg' }];
+  }
   return m;
 }
 

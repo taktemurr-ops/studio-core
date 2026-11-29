@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/daily.dart';
+import '../../core/feedback_texts.dart';
 import '../../core/game_rules.dart';
 import '../../core/game_session.dart';
 import '../../core/level_plan.dart';
@@ -10,6 +11,7 @@ import '../../core/net_texts.dart';
 import '../../core/telemetry.dart';
 import '../adaptive.dart';
 import '../app_state.dart';
+import '../feedback.dart';
 import '../services/gen_runner_stub.dart' if (dart.library.io) '../services/gen_runner_io.dart';
 import '../game_api.dart';
 import '../parental_gate.dart';
@@ -684,6 +686,25 @@ class _ResultSheetState extends State<_ResultSheet> {
                   ),
                 ],
               ]),
+              // Oyun sonu: küçük "sorunu bildir" bağlantısı (çocukta ebeveyn kapısı).
+              Align(
+                child: TextButton.icon(
+                  key: const ValueKey('result-feedback'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white60,
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                    textStyle: const TextStyle(fontSize: 12),
+                  ),
+                  icon: const Icon(Icons.flag_outlined, size: 16),
+                  label: Text(fbTx(app.strings.lang, 'Report a problem')),
+                  onPressed: () async {
+                    if (!await parentalGate(context, app) || !context.mounted) return;
+                    await openFeedback(context,
+                        lang: app.strings.lang, appName: app.title, backend: app.errors.backend, kids: app.config.kidsMode);
+                  },
+                ),
+              ),
             ]),
           ),
         ),

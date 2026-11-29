@@ -12,6 +12,7 @@ import '../../core/save_store.dart';
 import '../../core/strings.dart';
 import '../adaptive.dart';
 import '../covers.dart';
+import '../feedback.dart';
 import '../game_api.dart';
 import '../parental_gate.dart';
 import '../app_state.dart';
@@ -58,6 +59,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return true;
       }));
     }
+    // Bekleyen geri bildirimler; önceki açılış yarıda kaldıysa "sorunu bildir" önerisi.
+    unawaited(flushFeedback(app.errors.backend));
+    unawaited(() async {
+      if (!await FeedbackCrashPrompt.offer(context, app.errors, app.strings.lang) || !mounted) return;
+      if (!await parentalGate(context, app) || !mounted) return;
+      await openFeedback(context, lang: app.strings.lang, appName: app.title, backend: app.errors.backend, kids: app.config.kidsMode);
+    }());
     final r = app.startup;
     if (r == null || !mounted) return;
     if (r.safeMode) showToast(context, app.t('safe_mode'));

@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app/feedback.dart';
+import '../core/feedback_texts.dart';
 import '../app/approved_hub.dart' show ApprovedHubStyle, ApprovedLook;
 import '../app/studio_ui.dart';
 import '../app/desktop_input.dart';
@@ -32,6 +34,9 @@ import 'app_widgets.dart';
 
 /// Uygulama merkezinin `main()` girişi.
 void bootstrapAppHub(AppHubConfig hubConfig) {
+  FeedbackHost
+    ..appName = hubConfig.title.first
+    ..appId = hubConfig.hubId;
   final config = hubConfig.forPlatform(desktop: Edition.desktop);
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -325,6 +330,12 @@ class _AppHubShellState extends State<AppHubShell> {
                 ]),
               );
             },
+          ),
+          ListTile(
+            key: const ValueKey('apps-feedback'),
+            leading: const Icon(Icons.forum_rounded),
+            title: Text(fbTx(lang, 'Send feedback')),
+            onTap: () => openFeedback(context, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend),
           ),
           if (config.privacyUrl != null)
             ListTile(

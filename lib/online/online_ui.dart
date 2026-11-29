@@ -922,6 +922,8 @@ class _OnlineTableState extends State<OnlineTable> {
                       return;
                     }
                     Navigator.pop(c);
+                    // Sunucu yolu: olay ve sayaç sunucuda (günlük sınırlarla) yazılır.
+                    if (await Online.instance.sendGift(m.id, to, g.id).catchError((Object _) => false)) return;
                     await m.say(TableEvent(m.mySeat, 'g', g.id, to));
                     unawaited(Online.instance.backend!.recordGift(m.seats[to].uid, g.id).catchError((_) {}));
                   },

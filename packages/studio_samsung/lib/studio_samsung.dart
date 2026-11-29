@@ -19,6 +19,9 @@ class SamsungPurchaseService extends NativeChannelPurchaseService {
   SamsungPurchaseService() : super(channelName, testMode: const bool.fromEnvironment('SAMSUNG_IAP_TEST'));
 
   static const channelName = 'studio_samsung/iap';
+
+  @override
+  String? get serverPlatform => 'samsung';
 }
 
 class SamsungStoreBackend extends StoreBackend {

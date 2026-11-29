@@ -14,6 +14,9 @@ class AmazonPurchaseService extends NativeChannelPurchaseService {
   AmazonPurchaseService() : super(channelName);
 
   static const channelName = 'studio_amazon/iap';
+
+  @override
+  String? get serverPlatform => 'amazon';
 }
 
 class AmazonStoreBackend extends StoreBackend {

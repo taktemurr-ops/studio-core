@@ -15,7 +15,7 @@ void main() {
     expect(StoreBackends.current, isNot(isA<OneStoreBackend>()));
     StoreFlavor.debugOverride = StoreKind.onestore;
     expect(StoreBackends.current, isA<OneStoreBackend>());
-    expect(PurchaseService.create(), isA<OneStorePurchaseService>());
+    expect(PurchaseService.create(), isA<RevocationAwarePurchases>().having((p) => p.inner, 'inner', isA<OneStorePurchaseService>()));
   });
 
   test('Android dışında (test ortamı) sessizce kapalı', () async {

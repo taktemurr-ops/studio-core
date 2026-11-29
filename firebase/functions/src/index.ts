@@ -13,7 +13,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret } from 'firebase-functions/params';
 import { GoogleAuth } from 'google-auth-library';
 
-import { str } from './common';
+import { rateLimit, str } from './common';
 import { deliverFeedback, extensionSender, smtpSender } from './feedback';
 import { claimTransferStats, sendGift } from './gifts';
 import { reportMatchResult } from './match';
@@ -65,13 +65,16 @@ function deps(): Deps {
   };
 }
 
-export const purchaseVerify = onCall({ ...opts, secrets: storeSecrets }, async (req) => {
+// App Check istenmez: GMS'siz mağazalarda (AppGallery, Amazon) kanıtlanamaz;
+// makbuzun gerçekliğini mağaza doğrular. Hız sınırı hesap ya da IP başına.
+export const purchaseVerify = onCall({ ...opts, enforceAppCheck: false, secrets: storeSecrets }, async (req) => {
   const d = body(req);
+  await rateLimit(req.auth?.uid ?? `ip_${String(req.rawRequest.ip ?? 'x').replace(/[^0-9a-f.:]/gi, '')}`, 'purchase', 30, 3600_000);
   const platform = str(d.platform, /^[a-z]{1,10}$/, 'platform') as Platform;
   if (!PLATFORMS.includes(platform)) throw new HttpsError('invalid-argument', 'platform');
   const r = {
     platform,
-    pkg: str(d.pkg, /^[A-Za-z0-9._-]{3,150}$/, 'pkg'),
+    pkg: d.pkg === undefined || d.pkg === '' ? '' : str(d.pkg, /^[A-Za-z0-9._-]{3,150}$/, 'pkg'),
     productId: str(d.productId, /^[a-z0-9_.]{1,100}$/, 'productId'),
     token: str(d.token, /^[A-Za-z0-9._:\-+/=]{1,4000}$/, 'token'),
     userId: typeof d.userId === 'string' ? d.userId : undefined,

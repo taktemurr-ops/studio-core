@@ -144,8 +144,9 @@ export async function samsung(r: Receipt, http: Http): Promise<StoreAnswer> {
   const status = String(d.status ?? '').toLowerCase();
   if (status === 'fail' || !status) return { state: 'invalid' };
   if (d.itemid !== r.productId || d.packagename !== r.pkg) return { state: 'invalid' };
-  if (status === 'cancel' || d.canceldate) return { state: 'refunded', orderId: String(d.orderid ?? '') };
-  return { state: status === 'success' ? 'valid' : 'invalid', orderId: String(d.orderid ?? ''), test: String(d.mode ?? '').toUpperCase() === 'TEST' };
+  // Kimlik: istemcinin purchaseId'si (Samsung purchaseID).
+  if (status === 'cancel' || d.canceldate) return { state: 'refunded', orderId: r.token };
+  return { state: status === 'success' ? 'valid' : 'invalid', orderId: r.token, test: String(d.mode ?? '').toUpperCase() === 'TEST' };
 }
 
 // ------------------------------------------------------------------ Amazon

@@ -23,7 +23,7 @@ void main() {
     StoreFlavor.debugOverride = StoreKind.amazon;
     expect(StoreBackends.current, isA<AmazonStoreBackend>());
     expect(AdsService.create().available, isFalse);
-    expect(PurchaseService.create(), isA<AmazonPurchaseService>());
+    expect(PurchaseService.create(), isA<RevocationAwarePurchases>().having((p) => p.inner, 'inner', isA<AmazonPurchaseService>()));
   });
 
   test('yerel eklenti yoksa sessizce kapalı', () async {

@@ -46,6 +46,14 @@ export interface VerifyOut { valid: boolean; state: st.StoreState | 'reused' | '
 export async function verify(uid: string | null, r: st.Receipt, deps: Deps): Promise<VerifyOut> {
   const pk = allowedPackages(deps.env);
   if (pk.size === 0) return { valid: false, state: 'config' };
+  // iOS istemcisi bundle kimliğini bilmeyebilir: izinli Apple kimlikleri sırayla denenir.
+  if (r.platform === 'apple' && !r.pkg) {
+    for (const p of pk) {
+      const out = await verify(uid, { ...r, pkg: p }, deps);
+      if (out.state !== 'invalid' && out.state !== 'error') return out;
+    }
+    return { valid: false, state: 'invalid' };
+  }
   if (!pk.has(r.pkg)) return { valid: false, state: 'invalid' };
   const key = purchaseKey(r.platform, r.token);
   const ref = db().collection('purchases').doc(key);

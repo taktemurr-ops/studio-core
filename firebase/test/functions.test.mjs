@@ -124,6 +124,16 @@ describe('dailySubmit', () => {
     assert.deepEqual(await call('dailySubmit', { board, ms: 5000, moves: 3, score: 0, m: 't' }, A), { accepted: false });
     assert.equal((await db.doc(`daily/${board}`).get()).get('day'), today);
   });
+  it('günlük sıralama özeti: ilk sıralar tek belgede, askıya alınan çıkarılır', async () => {
+    await call('dailySubmit', { board, ms: 90000, moves: 10, score: 0, m: 't' }, A);
+    await call('dailySubmit', { board, ms: 60000, moves: 10, score: 0, m: 't' }, B);
+    await call('dailySubmit', { board, ms: 70000, moves: 10, score: 0, m: 't' }, C);
+    await db.doc(`mod/${C.uid}`).set({ flags: 3 });
+    const { compactDaily } = require('./lib/scores.js');
+    assert.equal(await compactDaily(), 1);
+    const lb = await db.doc(`leaderboards/${board}`).get();
+    assert.deepEqual(lb.get('rows').map((r) => r.name), ['Ayse', 'Ali']);
+  });
   it('insanca olmayan kısa süre işaretlenir; eski gün reddedilir', async () => {
     assert.equal((await call('dailySubmit', { board, ms: 1200, moves: 3, score: 0, m: 't' }, B)).flagged, true);
     assert.equal((await call('dailySubmit', { board: 'oyun-sudoku_2020-01-01', ms: 83000, moves: 4, score: 0, m: 't' }, B)).error, 'FAILED_PRECONDITION');

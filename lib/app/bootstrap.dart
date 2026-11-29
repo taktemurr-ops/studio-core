@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'feedback.dart';
 import '../core/game_session.dart';
 import '../core/save_store.dart';
 import '../core/strings.dart';
@@ -27,6 +28,11 @@ import 'services/cloud_telemetry.dart';
 
 /// Shared entry point used by every game's `main()`.
 void bootstrap(GameConfig config) {
+  if (FeedbackHost.appName.isEmpty) {
+    FeedbackHost
+      ..appName = config.title.first
+      ..appId = config.gameId;
+  }
   final startWatch = Stopwatch()..start();
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
