@@ -397,23 +397,23 @@ h1{font-size:18px;font-weight:700;margin:0;opacity:.85}
 <script>
 (function(){
 var q=new URLSearchParams(location.search),key=q.get('k'),ws=null,ok=false,rep=null;
-function $(i){return document.getElementById(i)}
-function show(p){$('pair').style.display=p?'flex':'none';$('remote').style.display=p?'none':'flex'}
+function el(i){return document.getElementById(i)}
+function show(p){el('pair').style.display=p?'flex':'none';el('remote').style.display=p?'none':'flex'}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));if(navigator.vibrate)navigator.vibrate(8)}
 function conn(p){
  ws=new WebSocket('ws://'+location.host+'/ws?'+p);
- ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.t==='hello'){ok=true;key=m.k;show(false);$('st').textContent=''}}catch(_){}};
- ws.onclose=function(){if(ok){$('st').textContent='\\u2026';setTimeout(function(){conn('k='+encodeURIComponent(key))},1500)}else{show(true);$('st').textContent='${tx('wrong', 'Wrong code. Check the TV and try again.')}'}};
+ ws.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.t==='hello'){ok=true;key=m.k;show(false);el('st').textContent=''}}catch(_){}};
+ ws.onclose=function(){if(ok){el('st').textContent='\\u2026';setTimeout(function(){conn('k='+encodeURIComponent(key))},1500)}else{show(true);el('st').textContent=${jsonEncode(t['wrong'] ?? 'Wrong code. Check the TV and try again.').replaceAll('<', r'\u003c')}}};
 }
-['up','down','left','right'].forEach(function(d){var b=$(d);
+['up','down','left','right'].forEach(function(d){var b=el(d);
  b.addEventListener('pointerdown',function(e){e.preventDefault();send({k:d});clearInterval(rep);rep=setInterval(function(){send({k:d,r:1})},140)});
  ['pointerup','pointercancel','pointerleave'].forEach(function(t){b.addEventListener(t,function(){clearInterval(rep)})});
 });
-$('ok').addEventListener('pointerdown',function(e){e.preventDefault();send({k:'ok',a:'d'})});
-$('ok').addEventListener('pointerup',function(){send({k:'ok',a:'u'})});
-$('back').addEventListener('click',function(){send({k:'back'})});
-$('menu').addEventListener('click',function(){send({k:'menu'})});
-$('go').addEventListener('click',function(){var c=$('code').value.replace(/\\D/g,'');if(c.length===6){$('st').textContent='';conn('c='+c)}});
+el('ok').addEventListener('pointerdown',function(e){e.preventDefault();send({k:'ok',a:'d'})});
+el('ok').addEventListener('pointerup',function(){send({k:'ok',a:'u'})});
+el('back').addEventListener('click',function(){send({k:'back'})});
+el('menu').addEventListener('click',function(){send({k:'menu'})});
+el('go').addEventListener('click',function(){var c=el('code').value.replace(/\\D/g,'');if(c.length===6){el('st').textContent='';conn('c='+c)}});
 if(key){conn('k='+encodeURIComponent(key))}else{show(true)}
 })();
 </script></body></html>''';
