@@ -77,10 +77,16 @@ Future<HubServices> _services() async {
     perf: PerformanceMonitor(),
     ads: NoAdsService(),
     purchases: NoPurchaseService(),
-    audio: AudioService(),
+    audio: _SilentAudio(),
   );
   await s.loadShared();
   return s;
+}
+
+/// Ses oynatıcısı açılmaz (testte yerel eklenti yok).
+class _SilentAudio extends AudioService {
+  @override
+  Future<void> init() async {}
 }
 
 bool _phoneLandscape(Size s) => s.width > s.height && s.shortestSide < 600;
@@ -321,6 +327,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
       await tester.pump(const Duration(milliseconds: 50));
     }
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('signin-offer')), findsOneWidget);
     expect(find.byKey(const ValueKey('signin-email')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('signin-later')));
