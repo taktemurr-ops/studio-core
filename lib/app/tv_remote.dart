@@ -187,7 +187,7 @@ class _TvRemoteHostScreenState extends State<TvRemoteHostScreen> {
                           ),
                           const SizedBox(height: 14),
                           if (ip != null)
-                            Text('${tvTx(l, 'TV address')}: ⁦$ip:${srv.port}⁩', style: theme.textTheme.bodyLarge),
+                            Text('${tvTx(l, 'TV address')}: \u2066$ip:${srv.port}\u2069', style: theme.textTheme.bodyLarge),
                           const SizedBox(height: 8),
                           ValueListenableBuilder<int>(
                             valueListenable: srv.phones,
