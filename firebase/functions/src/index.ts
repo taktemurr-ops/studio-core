@@ -56,7 +56,9 @@ export const matchResult = onCall(opts, (req) => reportMatchResult(uidOf(req), b
 export const giftSend = onCall(opts, (req) => sendGift(uidOf(req), body(req) as never));
 export const transferClaim = onCall(opts, (req) => claimTransferStats(uidOf(req), body(req) as never));
 // Köylüler ve Gölgeler: rol dağıtım sırası sunucuda (masa başına bir kez).
-export const golgeDealRoles = onCall(opts, (req) => golgeDeal(uidOf(req), body(req) as never));
+// App Check istenmez: GMS'siz mağaza derlemeleri de aynı masada aynı sırayı
+// almalı (yoksa masa ayrışır); oturum, koltuk üyeliği ve hız sınırı yeterli.
+export const golgeDealRoles = onCall({ ...opts, enforceAppCheck: false }, (req) => golgeDeal(uidOf(req), body(req) as never));
 
 // ------------------------------------------------------------- satın alma
 let auth: GoogleAuth | null = null;

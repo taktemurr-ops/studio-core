@@ -158,8 +158,10 @@ class ServerApi {
   /// İşlevi çağırır. Sunucu yolu kapalıysa, işlev dağıtılmamışsa ya da ağ
   /// yoksa null (çağıran eski yola döner); sunucu reddettiyse [ServerRejected].
   static Future<Map<String, Object?>?> call(String name, Map<String, Object?> data) async {
-    // Satın alma ve HUAWEI ID bağlama App Check istemez (makbuzu/jetonu mağaza doğrular).
-    if (!(name == 'purchaseVerify' || name == 'huaweiLink' ? purchasesEnabled : enabled)) return null;
+    // Satın alma ve HUAWEI ID bağlama App Check istemez (makbuzu/jetonu mağaza
+    // doğrular); masa rol dağıtımı da istemez (bütün mağaza derlemeleri aynı
+    // masada aynı sırayı almalı).
+    if (!(kNoAppCheck.contains(name) ? purchasesEnabled : enabled)) return null;
     try {
       final Object? r;
       final t = _test;
@@ -184,6 +186,9 @@ class ServerApi {
       return null;
     }
   }
+
+  /// App Check istemeyen işlevler.
+  static const kNoAppCheck = {'purchaseVerify', 'huaweiLink', 'golgeDealRoles'};
 
   /// İşlev yok / ulaşılamıyor: eski yola dönülür.
   static const fallbackCodes = {'not-found', 'unimplemented', 'unavailable', 'deadline-exceeded', 'internal', 'unknown'};

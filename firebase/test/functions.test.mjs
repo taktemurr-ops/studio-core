@@ -231,7 +231,9 @@ describe('golgeDealRoles (Köylüler ve Gölgeler rol dağıtımı)', () => {
     assert.equal((await call('golgeDealRoles', { matchId: 'k4' }, A)).error, 'FAILED_PRECONDITION');
     assert.equal((await call('golgeDealRoles', { matchId: 'yok' }, A)).error, 'NOT_FOUND');
     assert.equal((await call('golgeDealRoles', { matchId: '../x' }, A)).error, 'INVALID_ARGUMENT');
-    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, A, { appCheck: false })).error, 'UNAUTHENTICATED');
+    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, null)).error, 'UNAUTHENTICATED');
+    // App Check istenmez (GMS'siz mağaza derlemeleri de aynı sırayı almalı).
+    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, A, { appCheck: false })).order.length, 12);
   });
 });
 
