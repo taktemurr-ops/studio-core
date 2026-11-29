@@ -23,6 +23,7 @@ import 'profile.dart';
 import 'replay.dart';
 import 'season.dart';
 import 'tuner.dart';
+import 'voice.dart';
 import 'xp_texts.dart';
 
 String _x(AppState app, String key, [Map<String, Object> p = const {}]) => xpTx(key, app.strings.lang, p);
@@ -199,6 +200,9 @@ class A11ySettingsScreen extends StatefulWidget {
 class _A11ySettingsScreenState extends State<A11ySettingsScreen> {
   AppState get app => widget.app;
 
+  /// Çocuk merkezlerinde mikrofon hiç istenmez (Aileler politikası).
+  bool get _voiceOk => speechInput.available && !app.config.kidsMode;
+
   void _prefs(void Function(PlayPrefs p) f) {
     app.updateSettings((s) {
       final p = PlayPrefs.of(s);
@@ -283,11 +287,19 @@ class _A11ySettingsScreenState extends State<A11ySettingsScreen> {
                 key: const ValueKey('voice'),
                 secondary: _badge(Icons.mic_rounded, const Color(0xFFD9822B)),
                 title: Text(_x(app, 'x_voice')),
-                subtitle: Text(speechInput.available
+                subtitle: Text(_voiceOk
                     ? _x(app, 'x_voice_sub', {'ex': VoiceCommandParser(lang).example()})
                     : _x(app, 'x_voice_unavail')),
-                value: p.voiceCommands && speechInput.available,
-                onChanged: speechInput.available ? (v) => _prefs((x) => x.voiceCommands = v) : null,
+                value: p.voiceCommands && _voiceOk,
+                onChanged: _voiceOk
+                    ? (v) async {
+                        // Açarken önce neden mikrofon gerektiği anlatılır; izin
+                        // verilmezse ayar kapalı kalır.
+                        if (v && !await VoiceGate.enable(context, lang)) return;
+                        if (!mounted) return;
+                        _prefs((x) => x.voiceCommands = v);
+                      }
+                    : null,
               ),
               ListTile(
                 leading: _badge(Icons.hearing_rounded, const Color(0xFF1B998B)),
@@ -742,7 +754,14 @@ class _ReplayScreenState extends State<ReplayScreen> {
       body: ContentWidth(
         child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
           if (board != null)
-            StudioPanel(child: AspectRatio(aspectRatio: 1.2, child: board(context, _step))),
+            StudioPanel(
+              // Yatay tablette tahta ekranın en çok %45'i: oynatma düğmeleri ve
+              // koç notları kaydırmadan görünür.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+                child: AspectRatio(aspectRatio: 1.2, child: board(context, _step)),
+              ),
+            ),
           StudioPanel(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(_step == 0 ? _x(app, 'x_start_pos') : _x(app, 'x_step', {'a': _step, 'b': n}),
