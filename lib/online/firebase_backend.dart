@@ -26,6 +26,7 @@ import 'dart:math' as math;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../app/services/store_backend.dart';
 import 'live_ring.dart';
 import 'online.dart';
 import 'social.dart';
@@ -57,12 +58,16 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
     if (auth.currentUser == null) await auth.signInAnonymously();
     final ref = db.collection('users').doc(uid);
     final snap = await ref.get();
-    if (snap.exists) return _me = Profile.fromJson({...snap.data()!, 'uid': uid});
+    if (snap.exists) {
+      await _readLinks();
+      return _me = Profile.fromJson({...snap.data()!, 'uid': uid});
+    }
     // Yeni hesap: otomatik ad ve benzersiz arkadaş kodu.
     String code;
     do {
       code = makeCode(_r);
     } while ((await db.collection('codes').doc(code).get()).exists);
+    unawaited(_readLinks());
     final p = Profile(uid: uid, name: makeName(_r), code: code);
     await db.collection('codes').doc(code).set({'uid': uid});
     await ref.set({...p.toJson(), 'created': FieldValue.serverTimestamp()});
@@ -451,8 +456,45 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   static const _providerIds = {LinkKind.google: 'google.com', LinkKind.apple: 'apple.com', LinkKind.email: 'password'};
 
+  /// HUAWEI ID bağlı mı (links/{uid}, sunucu yazar; signIn'de okunur).
+  bool _huawei = false;
+
+  Future<void> _readLinks() async {
+    try {
+      _huawei = (await db.collection('links').doc(uid).get()).data()?['huawei'] == true;
+    } catch (_) {}
+  }
+
+  /// HUAWEI ID: jeton mağazadan, doğrulama ve eşleme sunucuda (huaweiLink).
+  Future<LinkResult> _huaweiLink({required bool asSignIn}) async {
+    final token = await StoreBackends.current.storeIdToken().catchError((Object _) => null);
+    if (token == null) return LinkResult.cancelled;
+    try {
+      final r = await ServerApi.call('huaweiLink', {'idToken': token, 'signIn': asSignIn});
+      if (r == null) return LinkResult.unavailable;
+      if (r['inUse'] == true) return LinkResult.inUse;
+      final ct = r['token'];
+      if (asSignIn && ct is String && ct.isNotEmpty) {
+        await auth.signInWithCustomToken(ct);
+        _me = null;
+        await signIn();
+        return LinkResult.switched;
+      }
+      if (r['linked'] == true) {
+        _huawei = true;
+        return LinkResult.linked;
+      }
+      return LinkResult.failed;
+    } on ServerRejected catch (e) {
+      return e.code == 'unauthenticated' || e.code == 'invalid-argument' ? LinkResult.badCredentials : LinkResult.failed;
+    } catch (_) {
+      return LinkResult.failed;
+    }
+  }
+
   @override
   Set<LinkKind> get linked => {
+        if (_huawei) LinkKind.huawei,
         for (final p in auth.currentUser?.providerData ?? const <UserInfo>[])
           for (final e in _providerIds.entries)
             if (e.value == p.providerId) e.key,
@@ -473,6 +515,7 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
   Future<LinkResult> link(LinkKind kind, {String email = '', String password = ''}) async {
     final u = auth.currentUser;
     if (u == null) return LinkResult.failed;
+    if (kind == LinkKind.huawei) return _huaweiLink(asSignIn: false);
     try {
       if (kind == LinkKind.email) {
         await u.linkWithCredential(EmailAuthProvider.credential(email: email.trim(), password: password));
@@ -489,6 +532,7 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   @override
   Future<LinkResult> signInWith(LinkKind kind, {String email = '', String password = ''}) async {
+    if (kind == LinkKind.huawei) return _huaweiLink(asSignIn: true);
     try {
       if (kind == LinkKind.email) {
         await auth.signInWithEmailAndPassword(email: email.trim(), password: password);
@@ -629,7 +673,26 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
   }
 }
 
-class _FsMatch implements OnlineMatch, RealtimeMatch {
+class _FsMatch implements OnlineMatch, RealtimeMatch, ServerTimedMatch {
+  /// Hamlelerin sunucu zamanı (ms) ve sunucu saatinin yerel saate farkı
+  /// (kendi hamlemiz sunucuda yazılınca ölçülür).
+  final Map<int, int> _times = {};
+  int _offset = 0;
+
+  @override
+  int? moveServerMs(int n) => _times[n];
+
+  @override
+  int get serverNowMs => DateTime.now().millisecondsSinceEpoch + _offset;
+
+  void _noteTime(Map<String, dynamic> x, {bool mine = false}) {
+    final ts = x['ts'];
+    if (ts is! Timestamp) return;
+    final n = (x['n'] as num).toInt();
+    _times[n] = ts.millisecondsSinceEpoch;
+    if (mine) _offset = ts.millisecondsSinceEpoch - DateTime.now().millisecondsSinceEpoch;
+  }
+
   final FirebaseBackend b;
   final DocumentReference<Map<String, dynamic>> ref;
   Map<String, dynamic> _d = {};
@@ -674,6 +737,7 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
       for (final d in q.docs) {
         final x = d.data();
         m.history.add(((x['seat'] as num).toInt(), x['move'] as String));
+        m._noteTime(x);
       }
       m._replayed = m.history.length;
       m._ply = m.history.length;
@@ -687,6 +751,8 @@ class _FsMatch implements OnlineMatch, RealtimeMatch {
     }));
     m._subs.add(ref.collection('moves').orderBy('n').snapshots().listen((q) {
       for (final c in q.docChanges) {
+        // Sunucu zamanı: kendi hamlemizde yazma onaylanınca (değişiklik olarak) gelir.
+        if (!c.doc.metadata.hasPendingWrites) m._noteTime(c.doc.data()!, mine: c.doc.data()!['by'] == b.uid && c.type == DocumentChangeType.modified);
         if (c.type != DocumentChangeType.added) continue;
         final x = c.doc.data()!;
         final n = (x['n'] as num).toInt();

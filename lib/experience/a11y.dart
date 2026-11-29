@@ -152,7 +152,15 @@ class VoiceCommandParser {
 
 /// Konuşma tanıma kaynağı. Cihazda yoksa [available] false; ayar gizlenir.
 abstract class SpeechInput {
+  /// Eklenti bu yapıda ve platformda var mı (izin istemeden bilinir).
   bool get available;
+
+  /// Mikrofon ve konuşma tanıma iznini ister, tanıyıcıyı hazırlar. Kullanıcı
+  /// sesli komutu Erişilebilirlik ayarından açınca bir kez çağrılır.
+  Future<bool> prepare();
+
+  /// Birkaç saniye dinler, duyduğunu yazı olarak verir (cihazda tanıma
+  /// önceliklidir). Duyulmadıysa null.
   Future<String?> listen(String lang);
 }
 
@@ -163,6 +171,8 @@ class _NoSpeech implements SpeechInput {
   const _NoSpeech();
   @override
   bool get available => false;
+  @override
+  Future<bool> prepare() async => false;
   @override
   Future<String?> listen(String lang) async => null;
 }
