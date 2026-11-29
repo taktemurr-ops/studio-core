@@ -349,7 +349,12 @@ class _FriendsScreenState extends State<FriendsScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    FilledButton(key: const ValueKey('friend-add'), onPressed: _add, child: Text(s.t('add_friend'))),
+                    IconButton.filled(
+                      key: const ValueKey('friend-add'),
+                      tooltip: s.t('add_friend'),
+                      icon: const Icon(Icons.person_add_alt_1_rounded),
+                      onPressed: _add,
+                    ),
                   ]),
                   const SizedBox(height: 16),
                   SectionTitle(sx(lang, 'Friends')),

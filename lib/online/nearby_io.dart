@@ -126,11 +126,29 @@ class NearbyLan {
     try {
       final s = await Socket.connect(host, port, timeout: timeout);
       s.setOption(SocketOption.tcpNoDelay, true);
-      final m = LanMatch._(me.uid, (j) => s.write('${jsonEncode(j)}\n'), () => s.destroy());
+      unawaited(s.done.catchError((Object _) {}));
+      var open = true;
+      final m = LanMatch._(me.uid, (j) {
+        if (!open) return;
+        try {
+          s.write('${jsonEncode(j)}\n');
+        } catch (_) {
+          open = false;
+        }
+      }, () {
+        open = false;
+        s.destroy();
+      });
       s.cast<List<int>>().transform(utf8.decoder).transform(const LineSplitter()).listen(
             (line) => m._recv(jsonDecode(line) as Map<String, dynamic>),
-            onDone: m._lost,
-            onError: (Object _) => m._lost(),
+            onDone: () {
+              open = false;
+              m._lost();
+            },
+            onError: (Object _) {
+              open = false;
+              m._lost();
+            },
             cancelOnError: true,
           );
       m._out({'t': 'hello', 'seat': me.toJson(), 'v': version});
@@ -205,13 +223,23 @@ class LanServer {
   }
 
   void _accept(Socket s) {
+    if (_closed) {
+      s.destroy();
+      return;
+    }
     _sockets.add(s);
     s.setOption(SocketOption.tcpNoDelay, true);
+    // Karşı taraf kapandıysa yazma hatası (kırık bağlantı) burada yutulur.
+    unawaited(s.done.catchError((Object _) {}));
+    var open = true;
     String? uid;
     void out(Map<String, Object?> j) {
+      if (!open || _closed) return;
       try {
         s.write('${jsonEncode(j)}\n');
-      } catch (_) {}
+      } catch (_) {
+        open = false;
+      }
     }
 
     s.cast<List<int>>().transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
@@ -245,6 +273,8 @@ class LanServer {
       }
       _handle(uid!, j, out);
     }, onDone: () {
+      open = false;
+      if (_closed) return;
       if (uid != null && _conns[uid] == out) {
         _conns.remove(uid);
         _broadcast(_stateMsg());
@@ -327,7 +357,11 @@ class LanServer {
     }
   }
 
+  bool _closed = false;
+
   Future<void> close() async {
+    if (_closed) return;
+    _closed = true;
     _beacon?.cancel();
     _udp?.close();
     for (final s in _sockets) {

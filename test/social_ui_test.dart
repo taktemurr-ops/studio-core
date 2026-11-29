@@ -197,6 +197,9 @@ void main() {
   }
 
   testWidgets('arkadaş: kodla ve bağlantıyla eklenir; izle ve sıra bekletmeli düğmeleri; engellenen listesi', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 2200);
+    addTearDown(tester.view.reset);
     final (server, me) = (await tester.runAsync(_world))!;
     final d = net.MemoryBackend(server, 'd');
     final pd = (await tester.runAsync(d.signIn))!;
@@ -291,7 +294,8 @@ void main() {
 
     SocialPrefs.backend = kv.MemoryBackend();
     var kidDone = false;
-    await tester.pumpWidget(MaterialApp(home: LegalScreen(lang: 'tr', kids: true, onAccept: () async => kidDone = true)));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(home: LegalScreen(key: UniqueKey(), lang: 'tr', kids: true, onAccept: () async => kidDone = true)));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('legal-accept')));
     await tester.pumpAndSettle();
@@ -300,6 +304,9 @@ void main() {
   });
 
   testWidgets('giriş önerisi bir kez; giriş türleri: iOS\'ta Google varsa Apple da var, Huawei\'de Google yok', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 2000);
+    addTearDown(tester.view.reset);
     expect(visibleLinkKinds(platform: TargetPlatform.android), {LinkKind.email});
     expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'huawei'), {LinkKind.email});
     SocialPrefs.backend = kv.MemoryBackend();

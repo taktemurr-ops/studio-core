@@ -42,12 +42,12 @@ class InviteLink {
   /// Kod büyük harfe çevrilir; oyun kimliği küçük harf, rakam ve tire olmalı.
   static InviteLink? parse(String? raw) {
     if (raw == null) return null;
-    final m = RegExp(r'(?:^|/)(m|a|w)/([a-z0-9][a-z0-9-]{0,63})/([A-Za-z0-9]{4,24})(?:[/?#]|$)').firstMatch(raw.trim());
+    final m = RegExp(r'(?:^|/)(m|a|w)/([a-z0-9][a-z0-9-]{0,63})/([A-Za-z0-9]{4,24})(?=[/?#\s!.,]|$)').firstMatch(raw.trim());
     if (m != null) {
       final t = m.group(1) == 'a' ? LinkTarget.async : LinkTarget.table;
       return InviteLink(t, m.group(2)!, m.group(3)!.toUpperCase());
     }
-    final f = RegExp(r'(?:^|/)f/([A-Za-z0-9]{4,12})(?:[/?#]|$)').firstMatch(raw.trim());
+    final f = RegExp(r'(?:^|/)f/([A-Za-z0-9]{4,12})(?=[/?#\s!.,]|$)').firstMatch(raw.trim());
     if (f != null) return InviteLink(LinkTarget.friend, '', f.group(1)!.toUpperCase());
     return null;
   }
