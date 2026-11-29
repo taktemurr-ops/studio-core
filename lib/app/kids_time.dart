@@ -333,18 +333,23 @@ class _ParentDashboardState extends State<ParentDashboard> {
         ]),
         const SizedBox(height: 16),
         Card(
-          child: ListTile(
-            leading: const Icon(Icons.timer_rounded),
-            title: Text('${ktTx('kt_today', lang)}: ${_mins(_k.usedSecondsToday)}'),
-            subtitle: _k.limitMinutes > 0 ? Text(ktTx('kt_left', lang, _k.minutesLeft)) : null,
-            trailing: _k.limitMinutes > 0
-                ? TextButton(
-                    key: const ValueKey('kt-extra'),
-                    onPressed: () => _k.addBonus(15),
-                    child: Text(ktTx('kt_extra', lang), textAlign: TextAlign.end),
-                  )
-                : null,
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ListTile(
+              leading: const Icon(Icons.timer_rounded),
+              title: Text('${ktTx('kt_today', lang)}: ${_mins(_k.usedSecondsToday)}'),
+              subtitle: _k.limitMinutes > 0 ? Text(ktTx('kt_left', lang, _k.minutesLeft)) : null,
+            ),
+            if (_k.limitMinutes > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('kt-extra'),
+                  onPressed: () => _k.addBonus(15),
+                  icon: const Icon(Icons.more_time_rounded),
+                  label: Text(ktTx('kt_extra', lang), textAlign: TextAlign.center),
+                ),
+              ),
+          ]),
         ),
         const SizedBox(height: 16),
         Text(ktTx('kt_week', lang), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
