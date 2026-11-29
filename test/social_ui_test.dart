@@ -144,9 +144,20 @@ void main() {
     for (final ch in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(MethodChannel(ch), (call) async => null);
     }
+    // Ses eklentisinin oynatıcı başına açtığı olay kanalları (rastgele adlı)
+    // testte yanıtsız kalmasın: hepsi boş başarıyla yanıtlanır.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.allMessagesHandler = (channel, handler, message) {
+      if (channel.startsWith('xyz.luan/audioplayers')) {
+        return Future.value(const StandardMethodCodec().encodeSuccessEnvelope(null));
+      }
+      return handler?.call(message);
+    };
     SocialPrefs.backend = kv.MemoryBackend();
   });
-  tearDownAll(() => issues.printSummary('studio_core_sosyal'));
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.allMessagesHandler = null;
+    issues.printSummary('studio_core_sosyal');
+  });
 
   final screens = <String, Widget Function(AppState st)>{
     'arkadaslar': (st) => FriendsScreen(lang: st.strings.lang, app: st),
@@ -210,7 +221,6 @@ void main() {
     final d = net.MemoryBackend(server, 'd');
     final pd = (await tester.runAsync(d.signIn))!;
     await open(tester, 'tr', (st) => FriendsScreen(lang: 'tr', app: st));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text(Online.instance.profile!.code), findsOneWidget);
     expect(find.byKey(const ValueKey('watch-a')), findsOneWidget);
@@ -219,9 +229,8 @@ void main() {
     expect(find.text('KötüNiyetli'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('friend-code-field')), 'https://x.web.app/f/${pd.code.toLowerCase()}');
     await tester.tap(find.byKey(const ValueKey('friend-add')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump(const Duration(milliseconds: 300));
-    expect((await tester.runAsync(me.friends))!.map((f) => f.uid), contains('d'));
+    expect((await me.friends()).map((f) => f.uid), contains('d'));
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -363,9 +372,11 @@ void main() {
         var i = 0;
         for (final e in screens.entries) {
           SocialPrefs.backend = kv.MemoryBackend();
-          await tester.runAsync(_world);
+          // Gerçek zamana geçilmez (runAsync): ses eklentisi olmayan test
+          // ortamında oynatıcıların olay kanalı hataları yüzeye çıkmasın.
+          await _world();
           await open(tester, lang, e.value);
-          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await tester.pump(const Duration(milliseconds: 300));
           await _shot(tester, '${tag}_${++i}_${e.key}');
         }
         await tester.pumpWidget(const SizedBox());
