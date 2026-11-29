@@ -226,3 +226,25 @@ describe('HUAWEI ID jetonu', () => {
     assert.equal(H.claimsOk(null, ['111'], now), false);
   });
 });
+
+describe('Köylüler ve Gölgeler: sunucu dağıtım sırası', () => {
+  const G = require('../lib/golge.js');
+  it('her zaman 0..11 permütasyonu; kriptografik kaynak yerine sahte kaynakla belirlenimci', () => {
+    for (let k = 0; k < 200; k++) {
+      const o = G.shuffledOrder();
+      assert.equal(o.length, 12);
+      assert.deepEqual([...o].sort((a, b) => a - b), Array.from({ length: 12 }, (_, i) => i));
+    }
+    let x = 7;
+    const fake = (m) => (x = (x * 1103515245 + 12345) % 2147483648) % m;
+    const a = G.shuffledOrder(12, fake);
+    x = 7;
+    assert.deepEqual(G.shuffledOrder(12, fake), a);
+  });
+  it('dağılım düzgün: her koltuk her sıraya yaklaşık eşit düşer', () => {
+    const N = 12000;
+    const first = new Array(12).fill(0);
+    for (let k = 0; k < N; k++) first[G.shuffledOrder()[0]]++;
+    for (const c of first) assert.ok(Math.abs(c - N / 12) < N / 12 * 0.2, `sayım ${c}`);
+  });
+});

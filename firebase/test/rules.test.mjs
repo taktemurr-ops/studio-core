@@ -118,6 +118,16 @@ describe('kimliksiz erişim', () => {
   });
 });
 
+describe('sunucu sırları (matchSecrets)', () => {
+  it('masadaki oyuncu bile okuyamaz, yazamaz', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'matchSecrets', 'm9'), { order: [0, 1, 2] });
+    });
+    await assertFails(getDoc(doc(db(A), 'matchSecrets', 'm9')));
+    await assertFails(setDoc(doc(db(A), 'matchSecrets', 'm9'), { order: [2, 1, 0] }));
+  });
+});
+
 describe('profil (users)', () => {
   it('sahibi geçerli profil oluşturur; başkası adına oluşturamaz', async () => {
     await assertSucceeds(setDoc(doc(db(A), 'users', A), { ...profile(A), created: serverTimestamp() }));

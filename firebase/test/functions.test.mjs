@@ -209,6 +209,34 @@ describe('giftSend', () => {
   });
 });
 
+describe('golgeDealRoles (Köylüler ve Gölgeler rol dağıtımı)', () => {
+  it('masadaki herkes aynı sunucu sırasını alır; sıra istemciye açık belgede yok', async () => {
+    const seats = [{ uid: A.uid }, { uid: B.uid }, { uid: '' }, { uid: '' }, { uid: '' }];
+    await db.doc('matches/k1').set({ gameId: 'oyun-koylu-vampir', size: 5, status: 'playing', seed: 42, seats, uids: [A.uid, B.uid] });
+    const a = await call('golgeDealRoles', { matchId: 'k1' }, A);
+    const b = await call('golgeDealRoles', { matchId: 'k1' }, B);
+    assert.equal(a.order.length, 12);
+    assert.deepEqual([...a.order].sort((x, y) => x - y), Array.from({ length: 12 }, (_, i) => i));
+    assert.deepEqual(b.order, a.order);
+    assert.deepEqual((await db.doc('matchSecrets/k1').get()).get('order'), a.order);
+    assert.equal((await db.doc('matches/k1').get()).get('order'), undefined);
+  });
+  it('masada olmayan, başka oyun, küçük masa ve bozuk kimlik reddedilir', async () => {
+    const seats = [{ uid: A.uid }, { uid: '' }, { uid: '' }, { uid: '' }, { uid: '' }];
+    await db.doc('matches/k2').set({ gameId: 'oyun-koylu-vampir', size: 5, status: 'playing', seats, uids: [A.uid] });
+    await db.doc('matches/k3').set({ gameId: 'oyun-okey', size: 4, status: 'playing', seats: seats.slice(0, 4), uids: [A.uid] });
+    await db.doc('matches/k4').set({ gameId: 'oyun-koylu-vampir', size: 3, status: 'playing', seats: seats.slice(0, 3), uids: [A.uid] });
+    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, C)).error, 'PERMISSION_DENIED');
+    assert.equal((await call('golgeDealRoles', { matchId: 'k3' }, A)).error, 'FAILED_PRECONDITION');
+    assert.equal((await call('golgeDealRoles', { matchId: 'k4' }, A)).error, 'FAILED_PRECONDITION');
+    assert.equal((await call('golgeDealRoles', { matchId: 'yok' }, A)).error, 'NOT_FOUND');
+    assert.equal((await call('golgeDealRoles', { matchId: '../x' }, A)).error, 'INVALID_ARGUMENT');
+    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, null)).error, 'UNAUTHENTICATED');
+    // App Check istenmez (GMS'siz mağaza derlemeleri de aynı sırayı almalı).
+    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, A, { appCheck: false })).order.length, 12);
+  });
+});
+
 describe('transferClaim', () => {
   it('eski hesabın lig puanı ve hediyeleri sunucudaki profilden taşınır', async () => {
     await db.doc(`users/${B.uid}`).set({ rating: { 'oyun-okey': 1400 }, gifts: { crown: 2 } }, { merge: true });
