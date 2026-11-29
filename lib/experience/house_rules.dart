@@ -37,9 +37,11 @@ class HouseRules {
   /// kataloğu `oyun-batak-cesit-esli` için de geçerlidir).
   static const Map<String, List<RuleOption>> presets = {
     'oyun-konken': [
-      RuleOption('openMin', 'hr_open_min', [51, 61, 81, 101], 51),
+      RuleOption('openMin', 'hr_open_min', [40, 51], 40),
       RuleOption('jokers', 'hr_jokers', [2, 4], 2),
-      RuleOption('handSize', 'hr_hand_size', [13, 14], 13),
+      RuleOption('handSize', 'hr_hand_size', [10, 13, 14], 10),
+      RuleOption.toggle('jokerSwap', 'hr_joker_swap', true, hint: 'hr_joker_swap_sub'),
+      RuleOption.toggle('konkenDouble', 'hr_konken_double', true, hint: 'hr_konken_double_sub'),
     ],
     'oyun-101-okey': [
       RuleOption.toggle('risingOpen', 'hr_rising_open', false, hint: 'hr_rising_open_sub'),

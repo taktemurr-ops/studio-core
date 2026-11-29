@@ -173,6 +173,14 @@ void main() {
   }
 
   testWidgets('görüntüler: telefon ve tablet, tr / ar / ja', (tester) async {
+    // Görüntü alınırken gerçek zamanlı bekleme ses eklentisinin olay
+    // kanallarını açar; test ortamında eklenti yok, bu hata yok sayılır.
+    final prev = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (d.exception is MissingPluginException) return;
+      prev?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = prev);
     final st = await state(tester);
     StudioPass.addXp(st.save, StudioPass.xpPerTier * 3 + 40, now);
     for (final (sz, size) in const [('telefon', Size(393, 852)), ('tablet', Size(1280, 800))]) {
@@ -189,6 +197,7 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
     tester.view.reset();
+    FlutterError.onError = prev;
   });
 
   testWidgets('oyun ayarları: hız, rahat mod ve ev kuralı kaydedilir', (tester) async {
