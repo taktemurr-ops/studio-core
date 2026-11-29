@@ -113,10 +113,11 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await pumpAt(tester, ParentDashboard(lang: lang, gameTitle: (id) => 'Oyun A'), lang, size);
-      expect(find.text('Oyun A'), findsOneWidget);
       expect(find.byKey(const ValueKey('kt-limit-60')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('kt-extra')));
       await tester.pump();
+      await tester.scrollUntilVisible(find.text('Oyun A'), 200);
+      expect(find.text('Oyun A'), findsOneWidget);
       expect(tester.takeException(), isNull);
       k.debugReset();
     });
