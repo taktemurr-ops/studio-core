@@ -1,0 +1,138 @@
+// Studio sunucu işlevleri (Cloud Functions 2. nesil).
+//
+// İstemci (studio_core lib/online/server_api.dart) bu işlevleri yalnızca
+// derlemede FIREBASE_FUNCTIONS=1 verildiyse çağırır; verilmemişse ya da işlev
+// dağıtılmamışsa eski doğrudan yazma yoluna (yalnız eski kurallarla çalışır)
+// sessizce döner. Dağıtım: ek6_kullanici.md.
+import { initializeApp } from 'firebase-admin/app';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { CallableRequest, HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
+import { setGlobalOptions } from 'firebase-functions/v2/options';
+import { onMessagePublished } from 'firebase-functions/v2/pubsub';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { defineSecret } from 'firebase-functions/params';
+import { GoogleAuth } from 'google-auth-library';
+
+import { str } from './common';
+import { deliverFeedback, extensionSender, smtpSender } from './feedback';
+import { claimTransferStats, sendGift } from './gifts';
+import { reportMatchResult } from './match';
+import { appleNotification, appleTx } from './purchases/apple';
+import { Deps, allowedPackages, recheck, revokeApple, revokeToken, verify } from './purchases/ledger';
+import { PLATFORMS, Platform, googleVoided } from './purchases/stores';
+import { compactDaily, submitDaily, submitScore } from './scores';
+
+initializeApp();
+setGlobalOptions({ region: process.env.FUNCTIONS_REGION || 'europe-west1', maxInstances: 20 });
+
+// App Check zorunlu (varsayılan). Yalnızca kayıt/deneme sürecinde geçici
+// olarak functions/.env içinde APP_CHECK_ENFORCE=false verilebilir.
+const enforceAppCheck = process.env.APP_CHECK_ENFORCE !== 'false';
+
+const FEEDBACK_TO = defineSecret('FEEDBACK_TO');
+const SMTP_PASS = defineSecret('SMTP_PASS');
+const APPLE_IAP_KEY = defineSecret('APPLE_IAP_KEY');
+const HUAWEI_CLIENT_SECRET = defineSecret('HUAWEI_CLIENT_SECRET');
+const AMAZON_SHARED_SECRET = defineSecret('AMAZON_SHARED_SECRET');
+const storeSecrets = [APPLE_IAP_KEY, HUAWEI_CLIENT_SECRET, AMAZON_SHARED_SECRET];
+
+function uidOf(req: CallableRequest<unknown>): string {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'auth');
+  return uid;
+}
+const body = (req: CallableRequest<unknown>): Record<string, unknown> =>
+  req.data && typeof req.data === 'object' ? (req.data as Record<string, unknown>) : {};
+
+const opts = { enforceAppCheck, memory: '256MiB' as const, timeoutSeconds: 30 };
+
+export const scoreSubmit = onCall(opts, (req) => submitScore(uidOf(req), body(req) as never));
+export const dailySubmit = onCall(opts, (req) => submitDaily(uidOf(req), body(req) as never));
+export const matchResult = onCall(opts, (req) => reportMatchResult(uidOf(req), body(req) as never));
+export const giftSend = onCall(opts, (req) => sendGift(uidOf(req), body(req) as never));
+export const transferClaim = onCall(opts, (req) => claimTransferStats(uidOf(req), body(req) as never));
+
+// ------------------------------------------------------------- satın alma
+let auth: GoogleAuth | null = null;
+function deps(): Deps {
+  const env = { ...process.env, APPLE_IAP_KEY: APPLE_IAP_KEY.value(), HUAWEI_CLIENT_SECRET: HUAWEI_CLIENT_SECRET.value(), AMAZON_SHARED_SECRET: AMAZON_SHARED_SECRET.value() };
+  auth ??= new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
+  return {
+    env,
+    http: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(15_000) }),
+    googleToken: async () => String((await auth!.getAccessToken()) ?? ''),
+    appleTx: (r) => appleTx(r, env),
+  };
+}
+
+export const purchaseVerify = onCall({ ...opts, secrets: storeSecrets }, async (req) => {
+  const d = body(req);
+  const platform = str(d.platform, /^[a-z]{1,10}$/, 'platform') as Platform;
+  if (!PLATFORMS.includes(platform)) throw new HttpsError('invalid-argument', 'platform');
+  const r = {
+    platform,
+    pkg: str(d.pkg, /^[A-Za-z0-9._-]{3,150}$/, 'pkg'),
+    productId: str(d.productId, /^[a-z0-9_.]{1,100}$/, 'productId'),
+    token: str(d.token, /^[A-Za-z0-9._:\-+/=]{1,4000}$/, 'token'),
+    userId: typeof d.userId === 'string' ? d.userId : undefined,
+  };
+  const out = await verify(req.auth?.uid ?? null, r, deps());
+  return { valid: out.valid, state: out.state };
+});
+
+/** App Store Server Notifications v2 adresi (App Store Connect > Uygulama > App Store Server Notifications). */
+export const appleNotify = onRequest({ secrets: storeSecrets, memory: '256MiB' }, async (req, res) => {
+  try {
+    const sp = (req.body as { signedPayload?: unknown } | undefined)?.signedPayload;
+    if (req.method !== 'POST' || typeof sp !== 'string' || sp.length > 100_000) {
+      res.status(400).end();
+      return;
+    }
+    const n = await appleNotification(sp, deps().env);
+    if (!n) {
+      res.status(503).end(); // imza denetlenemedi: Apple yeniden dener; günlük denetim de yakalar
+      return;
+    }
+    if ((n.type === 'REFUND' || n.type === 'REVOKE') && n.transactionId) await revokeApple(n.transactionId);
+    res.status(200).end();
+  } catch {
+    res.status(400).end();
+  }
+});
+
+/** Google Play gerçek zamanlı geliştirici bildirimleri (Pub/Sub konusu). */
+export const playNotify = onMessagePublished({ topic: process.env.PLAY_RTDN_TOPIC || 'play-rtdn' }, async (ev) => {
+  const j = (ev.data.message.json ?? {}) as { voidedPurchaseNotification?: { purchaseToken?: string } };
+  const tok = j.voidedPurchaseNotification?.purchaseToken;
+  if (typeof tok === 'string' && tok) await revokeToken('google', tok);
+});
+
+/** Her gün: iade edilen makbuzlar (Google iptal listesi + bütün mağazalarda yeniden sorgu). */
+export const purchaseRecheck = onSchedule({ schedule: 'every day 03:17', timeZone: 'Europe/Istanbul', secrets: storeSecrets, timeoutSeconds: 540 }, async () => {
+  const d = deps();
+  for (const pkg of allowedPackages(d.env)) {
+    if (!pkg.includes('.')) continue;
+    try {
+      for (const tok of await googleVoided(pkg, Date.now() - 3 * 86400_000, d.http, d.googleToken)) await revokeToken('google', tok);
+    } catch {
+      // Paket Play'de değil ya da hizmet hesabı yetkisiz: diğerlerine devam.
+    }
+  }
+  await recheck(d);
+});
+
+/** Saatte bir: günlük sıralama özetleri (leaderboards/{tablo}). */
+export const dailyBoards = onSchedule({ schedule: 'every 60 minutes', timeoutSeconds: 300 }, async () => {
+  await compactDaily();
+});
+
+// ------------------------------------------------------------ geri bildirim
+export const feedbackMail = onDocumentCreated({ document: 'feedback/{id}', secrets: [FEEDBACK_TO, SMTP_PASS] }, async (ev) => {
+  const d = ev.data?.data();
+  if (!d) return;
+  const e = {
+    FEEDBACK_TO: FEEDBACK_TO.value(), MAIL_MODE: process.env.MAIL_MODE, SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT, SMTP_USER: process.env.SMTP_USER, SMTP_PASS: SMTP_PASS.value(),
+  };
+  await deliverFeedback(ev.params.id, d, e, e.MAIL_MODE === 'extension' ? extensionSender : smtpSender(e));
+});

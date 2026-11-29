@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Firestore güvenlik kuralları testleri (emülatör).",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore,auth --project demo-studio-core \"node --test --test-concurrency=1 --test-reporter=spec test/rules.test.mjs test/daily.test.mjs test/online_multi.test.mjs\""
+    "test": "firebase emulators:exec --only firestore,auth --project demo-studio-core \"node --test --test-concurrency=1 --test-reporter=spec test/rules.test.mjs test/daily.test.mjs test/online_multi.test.mjs\"",
+    "test:functions": "firebase emulators:exec --only functions,firestore,auth --project demo-studio-core \"node --test --test-concurrency=1 --test-reporter=spec test/functions.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
