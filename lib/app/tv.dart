@@ -14,9 +14,13 @@
 ///   imleç gezdirir; orta tuşa kısa basış dokunma, uzun basış sürükleme
 ///   başlatır (kartı taşı, ikinci basışta bırak). Menü tuşu imleci her
 ///   ekranda açar/kapatır. Oyunun kendi klavye desteği (masaüstü) önce gelir.
+/// * Telefon kumanda (ikinci ekran, tv_remote.dart): telefondan gelen yön,
+///   tamam, geri ve menü tuşları [TvRemoteBus] üzerinden aynı katmana gelir.
 /// * 10 adım arayüzü: %5 taşma payı (overscan), büyütülmüş yazı ve belirgin
 ///   odak çerçevesi.
 library;
+
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -125,6 +129,22 @@ class TvMode {
   }
 }
 
+/// Telefon kumandasının tuşları. [okDown]/[okUp] basılı tutmayı (sürükleme)
+/// taşır; [ok] tek dokunuştur.
+enum TvKey { up, down, left, right, ok, okDown, okUp, back, menu }
+
+/// Telefon kumandasından (tv_remote.dart) gelen tuşların yolu. Televizyonda
+/// [TvCursorLayer] dinler; telefonda dinleyen yoktur.
+class TvRemoteBus {
+  TvRemoteBus._();
+  static final StreamController<(TvKey, bool)> _ctl = StreamController<(TvKey, bool)>.broadcast();
+
+  /// (tuş, basılı tutma tekrarı mı)
+  static Stream<(TvKey, bool)> get keys => _ctl.stream;
+
+  static void dispatch(TvKey key, {bool repeat = false}) => _ctl.add((key, repeat));
+}
+
 /// MaterialApp.builder için: televizyonda taşma payı, büyük yazı, belirgin
 /// odak ve kumanda imleci. Telefonda/tablette [child] aynen döner.
 class TvScope extends StatelessWidget {
@@ -203,6 +223,10 @@ class TvCursorLayerState extends State<TvCursorLayer> {
   DateTime? _selectDown;
   int _repeat = 0;
 
+  StreamSubscription<(TvKey, bool)>? _remote;
+  Timer? _remoteHold;
+  bool _remoteDown = false;
+
   bool get active => _manual || TvMode.gameDepth.value > 0;
 
   @visibleForTesting
@@ -215,11 +239,14 @@ class TvCursorLayerState extends State<TvCursorLayer> {
   void initState() {
     super.initState();
     TvMode.gameDepth.addListener(_changed);
+    _remote = TvRemoteBus.keys.listen(_onRemote);
   }
 
   @override
   void dispose() {
     TvMode.gameDepth.removeListener(_changed);
+    _remote?.cancel();
+    _remoteHold?.cancel();
     super.dispose();
   }
 
@@ -347,6 +374,101 @@ class TvCursorLayerState extends State<TvCursorLayer> {
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+
+  static const _remoteDirs = <TvKey, (Offset, TraversalDirection)>{
+    TvKey.left: (Offset(-1, 0), TraversalDirection.left),
+    TvKey.right: (Offset(1, 0), TraversalDirection.right),
+    TvKey.up: (Offset(0, -1), TraversalDirection.up),
+    TvKey.down: (Offset(0, 1), TraversalDirection.down),
+  };
+
+  /// Telefon kumandası: kumandanın tuşlarıyla aynı davranış. Merkez
+  /// ekranlarında odak gezintisi ve seçme, oyun ekranlarında imleç.
+  void _onRemote((TvKey, bool) ev) {
+    if (!mounted) return;
+    final (k, repeat) = ev;
+    if (k == TvKey.menu) {
+      setState(() => _manual = !_manual);
+      if (!active) _cancelDrag();
+      return;
+    }
+    if (k == TvKey.back) {
+      _remoteHold?.cancel();
+      _remoteDown = false;
+      _cancelDrag();
+      unawaited(_popRoute());
+      return;
+    }
+    final d = _remoteDirs[k];
+    if (!active) {
+      final f = FocusManager.instance.primaryFocus;
+      if (d != null) {
+        if (f == null) return;
+        if (f is FocusScopeNode && f.focusedChild == null) {
+          f.nextFocus();
+        } else {
+          f.focusInDirection(d.$2);
+        }
+      } else if (k == TvKey.ok || k == TvKey.okUp) {
+        final c = f?.context;
+        if (c != null) Actions.maybeInvoke(c, const ActivateIntent());
+      }
+      return;
+    }
+    _pos ??= _size.center(Offset.zero);
+    if (d != null) {
+      _move(d.$1, repeat);
+      return;
+    }
+    switch (k) {
+      case TvKey.ok:
+        if (_dragPointer != null) {
+          _endDrag();
+        } else {
+          _tap();
+        }
+      case TvKey.okDown:
+        _remoteHold?.cancel();
+        if (_dragPointer != null) {
+          _endDrag(); // ikinci basış: bırak
+          _remoteDown = false;
+        } else {
+          _remoteDown = true;
+          _remoteHold = Timer(const Duration(milliseconds: 450), () {
+            if (!mounted || !_remoteDown || !active) return;
+            _startDrag(); // uzun basış: tut ve taşı
+            setState(() {});
+          });
+        }
+      case TvKey.okUp:
+        _remoteHold?.cancel();
+        if (_remoteDown && _dragPointer == null) _tap();
+        _remoteDown = false;
+      default:
+        break;
+    }
+    setState(() {});
+  }
+
+  /// Geri tuşu: odaktaki ekranın (yoksa katmanın altındaki ilk) gezgini.
+  Future<void> _popRoute() async {
+    NavigatorState? nav;
+    final c = FocusManager.instance.primaryFocus?.context;
+    if (c != null && c.mounted) nav = Navigator.maybeOf(c);
+    if (nav == null) {
+      void visit(Element e) {
+        if (nav != null) return;
+        if (e is StatefulElement && e.state is NavigatorState) {
+          nav = e.state as NavigatorState;
+          return;
+        }
+        e.visitChildren(visit);
+      }
+
+      _box.currentContext?.visitChildElements(visit);
+    }
+    await nav?.maybePop();
   }
 
   /// Test ve erişilebilirlik için: imleci [local] konumuna koyar.

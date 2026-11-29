@@ -103,7 +103,7 @@ def ios(root, h):
     s, c = _plist_add(
         s,
         "NSLocalNetworkUsageDescription",
-        "\t<string>Yakındaki oyuncularla aynı Wi-Fi üzerinden internetsiz oynamak için. / To play with people on the same Wi-Fi without internet.</string>",
+        "\t<string>Yakındaki oyuncularla aynı Wi-Fi üzerinden internetsiz oynamak ve telefonu televizyon kumandası olarak kullanmak için. / To play with people on the same Wi-Fi without internet and to use your phone as a TV remote.</string>",
     )
     changed |= c
     schemes = ["gs100"]
