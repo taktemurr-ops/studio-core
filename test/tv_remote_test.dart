@@ -171,6 +171,9 @@ void main() {
   });
 
   group('gerçek soketler', () {
+    // Widget test bağlaması HttpClient'ı sahteler (her istek 400 döner); bu
+    // testler gerçek yerel soket kullanır.
+    setUp(() => HttpOverrides.global = null);
     test('kodla eşleşir, tuşlar sırayla televizyona gelir', () async {
       final got = <(TvKey, bool)>[];
       final srv = await _server(got);
