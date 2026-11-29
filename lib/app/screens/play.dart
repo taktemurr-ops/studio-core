@@ -58,9 +58,7 @@ class PlayScreen extends ConsumerStatefulWidget {
       this.match,
       this.external = false,
       this.onRematch,
-      this.rematchNote,
-      this.moment,
-      this.recorder});
+      this.rematchNote});
 
   @override
   ConsumerState<PlayScreen> createState() => _PlayScreenState();
@@ -558,7 +556,9 @@ class _ResultSheet extends StatefulWidget {
       required this.spec,
       this.online = false,
       this.rematch = false,
-      this.rematchNote});
+      this.rematchNote,
+      this.moment,
+      this.recorder});
 
   @override
   State<_ResultSheet> createState() => _ResultSheetState();

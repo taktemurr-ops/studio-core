@@ -12,7 +12,6 @@ import 'package:share_plus/share_plus.dart';
 import '../app/adaptive.dart';
 import '../app/app_state.dart';
 import '../app/parental_gate.dart';
-import '../app/studio_look.dart';
 import '../app/studio_ui.dart';
 import '../core/game_rules.dart';
 import 'a11y.dart';

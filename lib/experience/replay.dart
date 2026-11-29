@@ -142,10 +142,10 @@ class Coach {
     }
     bad.sort((a, b) => b.move.loss.compareTo(a.move.loss));
     final top = bad.take(3).toList();
-    final tips = <String>[
+    final tips = <String>{
       for (final c in top)
         if (c.move.tip != null && c.move.tip!.isNotEmpty) c.move.tip!,
-    ].toSet().toList();
+    }.toList();
     final acc = (100 * (1 - penalty / mine.length)).round().clamp(0, 100);
     return CoachReport(acc, top, counts, tips, mine.length);
   }

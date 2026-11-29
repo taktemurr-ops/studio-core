@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/adaptive.dart';
-import '../app/studio_look.dart';
 import '../app/studio_ui.dart';
 import 'a11y.dart';
 import 'puzzle_code.dart';
@@ -383,7 +382,7 @@ class _CodePuzzlePlayScreenState extends State<CodePuzzlePlayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = (String k) => xpTx(k, widget.lang);
+    String t(String k) => xpTx(k, widget.lang);
     final s = widget.sudoku, n = widget.nonogram, w = widget.words;
     Widget body;
     if (s != null) {
