@@ -432,16 +432,18 @@ class _SeasonPassScreenState extends State<SeasonPassScreen> {
               if (got)
                 Text(_x(app, 'x_pass_claimed'), style: const TextStyle(color: StudioLook.good, fontWeight: FontWeight.w800, fontSize: 12))
               else if (can)
-                SizedBox(
-                  height: 34,
-                  child: FilledButton(
-                    key: ValueKey('claim_${r.id}'),
-                    onPressed: () {
-                      app.updateSettings((s) => StudioPass.claim(s, now, t, premiumTrack: premium));
-                      setState(() {});
-                    },
-                    child: Text(_x(app, 'x_pass_claim')),
+                FilledButton(
+                  key: ValueKey('claim_${r.id}'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    minimumSize: const Size(64, 40),
+                    tapTargetSize: MaterialTapTargetSize.padded,
                   ),
+                  onPressed: () {
+                    app.updateSettings((s) => StudioPass.claim(s, now, t, premiumTrack: premium));
+                    setState(() {});
+                  },
+                  child: Text(_x(app, 'x_pass_claim'), maxLines: 1, softWrap: false),
                 )
               else
                 const Icon(Icons.lock_rounded, size: 16, color: Colors.white54),
@@ -657,10 +659,14 @@ class ScoreCard extends StatelessWidget {
                   style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
             ),
           ]),
-          const Spacer(),
-          FittedBox(
-            child: Text('${result.score}',
-                style: const TextStyle(color: Colors.white, fontSize: 64, fontWeight: FontWeight.w900, height: 1)),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(
+                child: Text('${result.score}',
+                    style: const TextStyle(color: Colors.white, fontSize: 64, fontWeight: FontWeight.w900, height: 1)),
+              ),
+            ),
           ),
           Row(children: [
             for (var i = 0; i < 3; i++)

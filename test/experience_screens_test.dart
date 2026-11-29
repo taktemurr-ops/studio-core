@@ -249,7 +249,7 @@ void main() {
   testWidgets('anı kaydı oyun alanını yakalar ve GIF üretir', (tester) async {
     final rec = MomentRecorder(fps: 50);
     await tester.pumpWidget(MaterialApp(
-      home: MomentCapture(recorder: rec, child: Container(color: Colors.red, width: 300, height: 300)),
+      home: MomentCapture(recorder: rec, enabled: false, child: Container(color: Colors.red, width: 300, height: 300)),
     ));
     await tester.runAsync(() => rec.capture());
     expect(rec.frameCount, 1);

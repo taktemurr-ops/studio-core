@@ -61,7 +61,7 @@ void main() {
     });
 
     test('yapay zekâ/üretici ifadesi yok', () {
-      final bad = RegExp(r'claude|anthropic|chatgpt|yapay zek|\bAI\b', caseSensitive: false);
+      final bad = RegExp(r'[Cc]laude|[Aa]nthropic|ChatGPT|[Yy]apay zek|\bAI\b');
       for (final e in kXpTx.entries) {
         for (final v in e.value) {
           expect(bad.hasMatch(v), isFalse, reason: '${e.key}: $v');

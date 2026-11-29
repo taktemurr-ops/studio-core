@@ -22,6 +22,7 @@ class StreakGuard {
 
   static Map<String, Object?> _m(SaveData s) {
     final r = s.ext['streak'];
+    if (r is Map<String, Object?>) return r;
     final m = r is Map ? Map<String, Object?>.from(r) : <String, Object?>{};
     s.ext['streak'] = m;
     return m;

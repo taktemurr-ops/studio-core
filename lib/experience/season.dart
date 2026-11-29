@@ -79,6 +79,7 @@ class StudioPass {
 
   static Map<String, Object?> _m(SaveData s, int season) {
     final r = s.ext['pass'];
+    if (r is Map<String, Object?> && r['season'] == season) return r;
     var m = r is Map ? Map<String, Object?>.from(r) : <String, Object?>{};
     if (m['season'] != season) m = {'season': season, 'xp': 0, 'claimed': <String>[]};
     s.ext['pass'] = m;
