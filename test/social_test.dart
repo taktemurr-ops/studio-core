@@ -54,6 +54,9 @@ void main() {
       expect((m.games, m.levels, m.xp, m.coins), (2, 5, 40, 5));
       expect(blobHash(a), blobHash(Map.of(a)));
       expect(blobHash(a), isNot(blobHash(b)));
+      // FNV-1a 64 bilinen değerleri (web'de de aynı olmalı).
+      expect(blobHash(const {}), 'cbf29ce484222325');
+      expect(blobHash(const {'a': 'b'}), 'ab40d8820d408229');
       expect(summarize({'bozuk': '{'}, device: 'X').games, 1);
     });
     test('kararlar', () {

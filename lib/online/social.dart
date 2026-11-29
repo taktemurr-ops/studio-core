@@ -169,16 +169,22 @@ CloudMeta summarize(Map<String, String> blobs, {required String device, int rev 
 /// Kayıtların sıra bağımsız parmak izi (FNV-1a 64, onaltılık). Şifreleme
 /// amaçlı değildir; yalnızca "değişti mi" sorusu için.
 String blobHash(Map<String, String> blobs) {
-  var h = 0xcbf29ce484222325;
-  const p = 0x100000001b3;
+  // 64 bit çarpım iki 32 bitlik yarıyla yapılır: web'de (JavaScript sayıları)
+  // de aynı sonucu verir.
+  const m = 4294967296;
+  var hi = 0xcbf29ce4, lo = 0x84222325;
   final keys = blobs.keys.toList()..sort();
   for (final k in keys) {
     for (final c in utf8.encode('$k\u0000${blobs[k]}\u0001')) {
-      h ^= c;
-      h = (h * p) & 0xFFFFFFFFFFFFFFFF;
+      final low = lo % 256;
+      lo = lo - low + (low ^ c);
+      final t = lo * 0x1b3;
+      final carry = t ~/ m;
+      hi = (hi * 0x1b3 + lo * 0x100 + carry) % m;
+      lo = t - carry * m;
     }
   }
-  return h.toUnsigned(64).toRadixString(16).padLeft(16, '0');
+  return hi.toRadixString(16).padLeft(8, '0') + lo.toRadixString(16).padLeft(8, '0');
 }
 
 /// Eşitleme kararı.
