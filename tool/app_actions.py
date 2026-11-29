@@ -69,6 +69,9 @@ def android(root, tools):
     if not m and os.path.exists(gradle):
         m = re.search(r'applicationId\s*=\s*"([^"]+)"', open(gradle, encoding="utf-8").read())
     package = m.group(1) if m else ""
+    if not package:
+        print("app_actions: applicationId bulunamadı; shortcuts.xml yazılmadı")
+        return
     res = os.path.join(root, "android/app/src/main/res")
     os.makedirs(os.path.join(res, "xml"), exist_ok=True)
     open(os.path.join(res, "xml/shortcuts.xml"), "w", encoding="utf-8").write(shortcuts_xml(package, tools))
@@ -130,7 +133,33 @@ struct StudioShortcuts: AppShortcutsProvider {{
 """
 
 
+RUBY_ADD = r"""
+require 'xcodeproj'
+proj = Xcodeproj::Project.open(ARGV[0])
+app = proj.targets.find { |t| t.name == 'Runner' }
+group = proj.main_group.find_subpath('Runner', false) || proj.main_group
+unless app.source_build_phase.files_references.any? { |f| f.path && f.path.end_with?('StudioShortcuts.swift') }
+  ref = group.files.find { |f| f.path == 'StudioShortcuts.swift' } || group.new_reference('StudioShortcuts.swift')
+  app.add_file_references([ref])
+  proj.save
+  puts 'StudioShortcuts.swift Runner hedefine eklendi'
+end
+"""
+
+
 def ios(root, tools):
+    """Swift dosyasını yazar ve Runner hedefine ekler (macOS'ta CocoaPods ile gelen xcodeproj gem'i)."""
+    import shutil, subprocess
     d = os.path.join(root, "ios/Runner")
-    if os.path.isdir(d):
-        open(os.path.join(d, "StudioShortcuts.swift"), "w", encoding="utf-8").write(swift(tools))
+    if not os.path.isdir(d):
+        return
+    open(os.path.join(d, "StudioShortcuts.swift"), "w", encoding="utf-8").write(swift(tools))
+    proj = os.path.join(root, "ios/Runner.xcodeproj")
+    if not shutil.which("ruby") or not os.path.isdir(proj):
+        return
+    r = subprocess.run(["ruby", "-e", RUBY_ADD, proj], capture_output=True, text=True)
+    if r.returncode != 0:
+        # xcodeproj gem yoksa (Linux) dosya derlemeye girmez; iOS derlemesi macOS'ta yapılır.
+        print("app_actions: Xcode projesine eklenemedi:", (r.stderr or "").strip()[:200])
+    else:
+        print(r.stdout.strip())

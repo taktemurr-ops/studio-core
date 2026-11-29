@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../core/privacy_mode.dart';
 import '../ad_ids.dart';
 import 'ads.dart';
 import 'lazy_ads.dart';
@@ -30,7 +31,7 @@ class AdMobService implements AdsService, RewardedReadiness {
       Platform.isAndroid ? AdIds.androidInterstitial : AdIds.iosInterstitial;
   String get _rewardedId => Platform.isAndroid ? AdIds.androidRewarded : AdIds.iosRewarded;
 
-  AdRequest get _request => AdRequest(nonPersonalizedAds: !_personalized);
+  AdRequest get _request => AdRequest(nonPersonalizedAds: !_personalized || PrivacyMode.deviceOnly);
 
   @override
   Future<bool> init({required bool underAge, required bool personalized, bool child = false}) async {

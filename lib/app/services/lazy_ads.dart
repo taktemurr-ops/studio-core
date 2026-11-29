@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 
+import '../../core/privacy_mode.dart';
 import 'ads.dart';
 import 'portal.dart';
 
@@ -68,6 +69,18 @@ class LazyAdsService implements AdsService {
   }
 
   _AdParams? _wanted;
+  _AdParams? _asked;
+
+  static final List<LazyAdsService> _live = [];
+
+  /// "Yalnız bu cihazda" anahtarı değişti: başlatılmış reklam hizmetleri
+  /// kişiselleştirme ayarını hemen yeniden uygular.
+  static Future<void> privacyChanged() async {
+    for (final a in List.of(_live)) {
+      final q = a._asked;
+      if (q != null) await a.init(underAge: q.underAge, personalized: q.personalized, child: q.child);
+    }
+  }
   _AdParams? _applied;
   Future<bool>? _applying;
   bool _scheduled = false;
@@ -95,7 +108,10 @@ class LazyAdsService implements AdsService {
 
   @override
   Future<bool> init({required bool underAge, required bool personalized, bool child = false}) async {
-    final p = _AdParams(underAge, personalized, child);
+    _asked = _AdParams(underAge, personalized, child);
+    if (!_live.contains(this)) _live.add(this);
+    // "Yalnız bu cihazda" modunda reklamlar kişiselleştirilmez.
+    final p = _AdParams(underAge, personalized && !PrivacyMode.deviceOnly, child);
     _wanted = p;
     if (_applied == p) return inner.available;
     if (child) {
