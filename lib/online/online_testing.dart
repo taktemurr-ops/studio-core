@@ -27,6 +27,7 @@ class OnlineTestTable {
     int humans = 2,
     String version = '',
     List<String>? names,
+    bool async = false,
   }) async {
     final t = OnlineTestTable._();
     for (var i = 0; i < humans; i++) {
@@ -35,14 +36,26 @@ class OnlineTestTable {
       if (names != null && i < names.length) p.name = names[i];
       t.backends.add(b);
     }
-    final host = await t.backends.first.createMatch(gameId, seats, version: version);
+    final host = async
+        ? await t.backends.first.createAsync(gameId, seats, humans, version: version)
+        : await t.backends.first.createMatch(gameId, seats, version: version);
     t.matches.add(host);
     for (var i = 1; i < humans; i++) {
       t.matches.add((await t.backends[i].joinByCode(host.code, version: version))!);
     }
-    if (humans < seats) await host.fillWithBotsAndStart();
+    if (humans < seats && !async) await host.fillWithBotsAndStart();
     return t;
   }
+
+  /// İzleyici: masada olmayan bir arkadaş maçı izler (koltuksuz bağlantı).
+  Future<OnlineMatchLink> spectate() async {
+    final b = MemoryBackend(server, 'izleyici');
+    await b.signIn();
+    return OnlineMatchLink((await b.watch(matchId))!);
+  }
+
+  /// Sunucudaki sıra bekletmeli maçın bildirilen sırası (-1 bilinmiyor).
+  int get turn => server.matches[matchId]!.turn;
 
   int get seed => matches.first.seed;
   String get matchId => matches.first.id;

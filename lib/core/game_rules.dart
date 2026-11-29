@@ -53,9 +53,10 @@ abstract class GameRules<P> {
   /// tabanlı ve zaman sınırı olmayan oyunlar.
   bool get asyncPlay => false;
 
-  /// Yakında (yerel ağ, internetsiz) oynanabilir mi. Varsayılan: sıra tabanlı
-  /// çevrimiçi oyunlar ([localPlayers] >= 2).
-  bool get nearbyPlay => localPlayers >= 2;
+  /// Yakında (yerel ağ, internetsiz) oynanabilir mi: sıra tabanlı (hamle
+  /// günlüğüyle oynanan) çevrimiçi oyunlar açar. Gerçek zamanlı kanal
+  /// (RealtimeLink) yerel ağda yoktur.
+  bool get nearbyPlay => false;
 
   /// Günün Bulmacası'na (herkese aynı günlük bulmaca, UTC günü) katılır mı.
   bool get globalDaily => false;
