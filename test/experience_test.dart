@@ -76,8 +76,9 @@ void main() {
       expect(HouseRules.forGame('oyun-batak').first.id, 'variant');
       // Batak çeşitleri kendi kuralıyla gelir; Okey çeşitleri Okey kataloğunu alır.
       expect(HouseRules.forGame('oyun-batak-cesit-esli'), isEmpty);
+      expect(HouseRules.forGame('oyun-tavla-cesit-fevga'), isEmpty);
       expect(HouseRules.forGame('oyun-okey-cesit-esli').map((o) => o.id), ['colorOkey', 'doubleFinish']);
-      for (final id in ['oyun-101-okey', 'oyun-okey', 'oyun-batak', 'oyun-king', 'oyun-pisti']) {
+      for (final id in ['oyun-101-okey', 'oyun-okey', 'oyun-batak', 'oyun-king', 'oyun-pisti', 'oyun-tavla']) {
         expect(HouseRules.forGame(id), isNotEmpty, reason: id);
         expect(HouseRules.planned.containsKey(id), isFalse, reason: id);
       }
@@ -95,7 +96,7 @@ void main() {
     });
 
     test('bölüm tanımına yazılır ve motor geri okur', () {
-      final o = HouseRules.planned['oyun-tavla']!;
+      final o = HouseRules.forGame('oyun-tavla');
       final m = HouseRules.toMechanics({'matchLength': 7, 'crawford': false, 'doublesBonus': true, 'mars': true}, o);
       expect(m, ['hr:matchLength=7', 'hr:crawford=false']);
       expect(HouseRules.fromMechanics(['shape', ...m]), {'matchLength': 7, 'crawford': false});

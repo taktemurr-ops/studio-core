@@ -59,6 +59,13 @@ class HouseRules {
     'oyun-king': [
       RuleOption.toggle('rifkiForced', 'hr_rifki_forced', true, hint: 'hr_rifki_forced_sub'),
     ],
+    'oyun-tavla': [
+      RuleOption('matchLength', 'hr_match_len', [1, 3, 5, 7], 1),
+      RuleOption.toggle('crawford', 'hr_crawford', true, hint: 'hr_crawford_sub'),
+      RuleOption.toggle('cube', 'hr_cube', false, hint: 'hr_cube_sub'),
+      RuleOption.toggle('doublesBonus', 'hr_doubles', true, hint: 'hr_doubles_sub'),
+      RuleOption.toggle('mars', 'hr_mars', true),
+    ],
     'oyun-pisti': [
       RuleOption.toggle('jackPisti', 'hr_jack_pisti', true, hint: 'hr_jack_pisti_sub'),
       RuleOption('target', 'hr_target', [101, 151, 251], 151),
@@ -72,14 +79,7 @@ class HouseRules {
   /// Kataloğu hazır, motoru henüz okumayan oyunlar: motor
   /// [fromMechanics] ile kuralı uyguladığında [presets]'e taşınır. Ayar
   /// ekranında yalnız [presets] görünür (çalışmayan ayar gösterilmez).
-  static const Map<String, List<RuleOption>> planned = {
-    'oyun-tavla': [
-      RuleOption('matchLength', 'hr_match_len', [1, 3, 5, 7], 5),
-      RuleOption.toggle('crawford', 'hr_crawford', true, hint: 'hr_crawford_sub'),
-      RuleOption.toggle('doublesBonus', 'hr_doubles', true, hint: 'hr_doubles_sub'),
-      RuleOption.toggle('mars', 'hr_mars', true),
-    ],
-  };
+  static const Map<String, List<RuleOption>> planned = {};
 
   /// [gameId] için katalog (tam eşleşme, yoksa en uzun ön ek).
   static List<RuleOption> forGame(String gameId) {
