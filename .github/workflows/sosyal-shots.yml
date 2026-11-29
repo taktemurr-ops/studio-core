@@ -1,5 +1,7 @@
 name: Sosyal ekran görüntüleri (geçici)
-on: workflow_dispatch
+on:
+  push:
+    branches: [ek6-sosyal-shots]
 permissions:
   contents: read
 jobs:
