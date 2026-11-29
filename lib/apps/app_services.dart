@@ -39,6 +39,9 @@ class AppServices {
   String? language;
 
   Set<String> entitlements = <String>{};
+
+  /// Uygulanmış iadeler (sunucunun listesi her açılışta yeniden gelir).
+  Set<String> _refunds = <String>{};
   List<String> favorites = <String>[];
   List<String> recents = <String>[];
 
@@ -71,6 +74,8 @@ class AppServices {
     if (language != null && language!.isEmpty) language = null;
     final e = await backend.read(_k('entitlements'));
     entitlements = e == null || e.isEmpty ? <String>{} : e.split(',').toSet();
+    final rf = await backend.read(_k('refunds'));
+    _refunds = rf == null || rf.isEmpty ? <String>{} : rf.split(',').toSet();
     favorites = _split(await backend.read(_k('favorites')));
     recents = _split(await backend.read(_k('recents')));
     lastInterstitialMs = int.tryParse(await backend.read(_k('lastAd')) ?? '') ?? 0;
@@ -138,6 +143,17 @@ class AppServices {
   }
 
   void _onPurchase(PurchaseEvent e) {
+    if (e.status == 'refunded') {
+      // Sunucu iade/geri ödeme bildirdi: kalıcı hak geri alınır (bir kez).
+      if (e.purchaseId.isNotEmpty && !_refunds.add(e.purchaseId)) return;
+      unawaited(backend.write(_k('refunds'), _refunds.take(200).join(',')));
+      if (entitlements.remove(e.productId)) {
+        unawaited(backend.write(_k('entitlements'), entitlements.join(',')));
+        _changed();
+      }
+      notices.add(const AppNotice('purchase_refunded'));
+      return;
+    }
     final ok = (e.status == 'purchased' || e.status == 'restored');
     if (ok && !e.verified) {
       notices.add(const AppNotice('purchase_unverified'));

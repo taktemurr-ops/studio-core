@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/feedback_texts.dart';
 import '../../core/strings.dart';
 import '../adaptive.dart';
 import '../app_state.dart';
+import '../feedback.dart';
 import '../parental_gate.dart';
 import '../services/reminders.dart';
 import '../studio_ui.dart';
@@ -126,6 +128,15 @@ class SettingsScreen extends ConsumerWidget {
               title: Text(app.t('how_to_play')),
               trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
               onTap: () => showTutorial(context, app),
+            ),
+            // Geri bildirim (çocuk uygulamasında ayarlar zaten ebeveyn kapısının arkasında).
+            ListTile(
+              key: const ValueKey('settings-feedback'),
+              leading: badge(Icons.forum_rounded, const Color(0xFF26A69A)),
+              title: Text(fbTx(app.strings.lang, 'Send feedback')),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+              onTap: () => openFeedback(context,
+                  lang: app.strings.lang, appName: app.title, backend: app.errors.backend, kids: app.config.kidsMode),
             ),
           ]),
           StudioSectionHeader(icon: Icons.shield_rounded, title: app.t('privacy')),

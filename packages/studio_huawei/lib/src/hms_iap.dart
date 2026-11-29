@@ -5,6 +5,7 @@ import 'dart:io' show Platform;
 import 'package:huawei_iap/huawei_iap.dart';
 import 'package:studio_core/app/services/purchases.dart';
 import 'package:studio_core/core/monetization.dart';
+import 'package:studio_core/online/server_api.dart';
 
 import 'hms_signature.dart';
 
@@ -143,7 +144,13 @@ class HmsPurchaseService implements PurchaseService {
     }
     final id = d.productId ?? '';
     if (d.purchaseState != null && d.purchaseState != 0) return;
-    final verified = isVerified(raw, signature, algorithm: algorithm);
+    var verified = isVerified(raw, signature, algorithm: algorithm);
+    // İmza yerelde geçerliyse sunucu da sorulur (iade/çift kullanım defteri).
+    if (verified) {
+      final ok = await ServerApi.verifyPurchase(
+          platform: 'huawei', pkg: d.packageName ?? '', productId: id, token: d.purchaseToken ?? '');
+      if (ok != null) verified = ok;
+    }
     _onEvent?.call(PurchaseEvent(id, d.orderId ?? d.purchaseToken ?? '', status, verified));
     if (verified && Products.consumable.contains(id)) {
       try {
