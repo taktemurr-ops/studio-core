@@ -494,7 +494,8 @@ void main() {
       expect(link.sent.where((e) => e == (TvKey.left, true)).length, 2);
       expect(link.sent.sublist(3), [(TvKey.okDown, false), (TvKey.okUp, false), (TvKey.back, false), (TvKey.menu, false)]);
       await tester.tap(find.byKey(const ValueKey('tv-remote-disconnect')));
-      await tester.pumpAndSettle();
+      // Arama ekranındaki dönen gösterge durmaz: pumpAndSettle değil.
+      await tester.pump(const Duration(milliseconds: 300));
       expect(link.connected.value, isFalse);
       expect(find.byKey(const ValueKey('tv-pad-ok')), findsNothing);
       await disc.close();
