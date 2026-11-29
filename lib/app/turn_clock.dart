@@ -21,6 +21,9 @@ class TurnClock {
   /// Bu kadar üst üste süre dolunca sonraki sıralar beklemeden oynanır.
   static int autoAfter = 3;
 
+  /// Sıra bekletmeli maçta ve izlerken sıra süresi yoktur (masa ekranı açar/kapatır).
+  static bool suspended = false;
+
   final VoidCallback onChange;
 
   /// Bu saatin sıra süresi (verilmezse [seconds]); ör. kelime tahtasında daha uzun.
@@ -45,6 +48,7 @@ class TurnClock {
   /// Sıra başladı: [onTimeout] süre dolunca bir kez çağrılır.
   void start(VoidCallback onTimeout) {
     stop();
+    if (suspended) return;
     final token = ++_token;
     _left = _timeouts >= autoAfter ? 0 : total;
     if (_left <= 0) {

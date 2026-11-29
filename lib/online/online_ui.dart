@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import '../app/adaptive.dart';
 import '../app/app_state.dart';
 import '../app/screens/play.dart';
+import '../app/turn_clock.dart';
 import '../app/widgets.dart';
 import '../core/clock.dart';
 import '../core/level_plan.dart';
@@ -678,6 +679,8 @@ class _OnlineTableState extends State<OnlineTable> {
   @override
   void initState() {
     super.initState();
+    // Sıra bekletmeli maçta sıra süresi yok: oyuncu hamlesini istediği zaman yapar.
+    TurnClock.suspended = m.isAsync || m.spectating;
     _attach();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       final now = DateTime.now();
@@ -789,6 +792,7 @@ class _OnlineTableState extends State<OnlineTable> {
 
   @override
   void dispose() {
+    TurnClock.suspended = false;
     _detach();
     _tick?.cancel();
     _rematchNote.dispose();

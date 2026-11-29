@@ -19,6 +19,7 @@ import '../app/adaptive.dart';
 import '../app/app_state.dart';
 import '../app/screens/play.dart';
 import '../app/services/prefs_backend.dart';
+import '../app/turn_clock.dart';
 import '../app/widgets.dart';
 import '../core/level_plan.dart';
 import '../core/save_store.dart' show KeyValueBackend;
@@ -192,7 +193,7 @@ Future<bool> showReportSheet(BuildContext context, String lang, String uid, Stri
           key: const ValueKey('report-sheet'),
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${sx(lang, 'Report player')}: ⁨$name⁩', style: Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text('${sx(lang, 'Report player')}: \u2068$name\u2069', style: Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             for (final r in reportReasons)
               RadioListTile<String>(
@@ -444,7 +445,14 @@ class _WatchTableState extends State<WatchTable> {
   late final OnlineMatchLink _link = OnlineMatchLink(widget.match);
 
   @override
+  void initState() {
+    super.initState();
+    TurnClock.suspended = true;
+  }
+
+  @override
   void dispose() {
+    TurnClock.suspended = false;
     unawaited(widget.match.leave().catchError((Object _) {}));
     super.dispose();
   }
