@@ -370,7 +370,18 @@ class TvRemotePadScreenState extends State<TvRemotePadScreen> {
             ),
         ],
       ),
-      body: SafeArea(child: c != null ? _pad(context) : (_target != null ? _pairView(context) : _searchView(context))),
+      body: SafeArea(
+        child: c != null
+            ? _pad(context)
+            : Align(
+                alignment: Alignment.topCenter,
+                // Tablette satırlar ekranın iki ucuna yayılmasın.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: _target != null ? _pairView(context) : _searchView(context),
+                ),
+              ),
+      ),
     );
   }
 
@@ -514,10 +525,12 @@ class TvRemotePadScreenState extends State<TvRemotePadScreen> {
       final hint = Text(tvTx(l, 'Hold OK to pick up, press again to drop.'),
           textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant));
       if (c.maxWidth > c.maxHeight * 1.2) {
-        return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          pad,
-          SizedBox(width: 280, child: Column(mainAxisSize: MainAxisSize.min, children: [buttons, const SizedBox(height: 20), hint])),
-        ]);
+        return Center(
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            pad,
+            SizedBox(width: 280, child: Column(mainAxisSize: MainAxisSize.min, children: [buttons, const SizedBox(height: 20), hint])),
+          ]),
+        );
       }
       return SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),

@@ -87,6 +87,8 @@ Future<void> _shot(WidgetTester t, String name) async {
 final _theme = ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFF8A1F), brightness: Brightness.dark),
   useMaterial3: true,
+  fontFamily: 'Roboto',
+  fontFamilyFallback: const ['Noto Naskh Arabic', 'Noto Sans CJK', 'Noto Color Emoji'],
 );
 
 Widget _app(Widget home, String lang, {bool tv = false}) => RepaintBoundary(
@@ -442,6 +444,12 @@ void main() {
   group('ekranlar', () {
     setUpAll(() async {
       await loadRealFonts();
+      // Japonca (CJK) görüntüler için.
+      for (final f in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc']) {
+        final file = File(f);
+        if (!file.existsSync()) continue;
+        await (FontLoader('Noto Sans CJK')..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())))).load();
+      }
     });
     tearDownAll(() => issues.printSummary('tv_remote'));
 
