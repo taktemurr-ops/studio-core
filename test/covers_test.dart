@@ -112,6 +112,8 @@ void main() {
       'ek4swarm', 'ek4bag', 'ek4bounce', 'ek4siege', // 4. tur strateji
       'ek4kolam', 'ek4girih', 'ek4batik', 'ek4mini', 'ek4papel', 'ek4henna', // 4. tur özgün
       'ek4toyhouse', 'ek4vet', 'ek4tales', 'ek4carwash', 'ek4scripts', // 4. tur eğitici
+      'ek6destan', 'ek6bridge', 'ek6escape', 'ek6silk', 'ek6knuckle', 'ek6marble', // 6. tur
+      'ek6street', 'ek6wordtrip', 'ek6palace', 'ek6beat', 'ek6talemaker', 'ek6shadow',
     ];
     // Bilinmeyen tür yedek çizime (etiket metni) düşer; yeni türlerin hiçbiri düşmemeli.
     for (final k in kinds) {
