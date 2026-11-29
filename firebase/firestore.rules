@@ -346,6 +346,12 @@ service cloud.firestore {
       }
     }
 
+    // Sunucunun maç sırları (ör. Köylüler ve Gölgeler rol dağıtım sırası):
+    // yalnızca Cloud Functions (yönetici) okur/yazar.
+    match /matchSecrets/{id} {
+      allow read, write: if false;
+    }
+
     // Özel masa kodu → maç kimliği. Kodu bilen tek tek okur; listeleme yok.
     // Yalnızca o maçın ev sahibi, maçtaki kodla yazabilir. TTL: expireAt.
     match /matchCodes/{code} {

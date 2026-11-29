@@ -17,6 +17,7 @@ import { GoogleAuth } from 'google-auth-library';
 import { forgetUser, rateLimit, str } from './common';
 import { deliverFeedback, extensionSender, smtpSender } from './feedback';
 import { claimTransferStats, sendGift } from './gifts';
+import { golgeDeal } from './golge';
 import { reportMatchResult } from './match';
 import { huaweiLink as huaweiLinkImpl } from './huawei_auth';
 import { deliverTurn, turnChange } from './push';
@@ -54,6 +55,8 @@ export const dailySubmit = onCall(opts, (req) => submitDaily(uidOf(req), body(re
 export const matchResult = onCall(opts, (req) => reportMatchResult(uidOf(req), body(req) as never));
 export const giftSend = onCall(opts, (req) => sendGift(uidOf(req), body(req) as never));
 export const transferClaim = onCall(opts, (req) => claimTransferStats(uidOf(req), body(req) as never));
+// Köylüler ve Gölgeler: rol dağıtım sırası sunucuda (masa başına bir kez).
+export const golgeDealRoles = onCall(opts, (req) => golgeDeal(uidOf(req), body(req) as never));
 
 // ------------------------------------------------------------- satın alma
 let auth: GoogleAuth | null = null;
