@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -29,6 +30,7 @@ import '../core/monetization.dart';
 import '../core/strings.dart';
 import 'app_config.dart';
 import 'app_services.dart';
+import 'app_shortcuts.dart';
 import 'app_tx.dart';
 import 'app_widgets.dart';
 
@@ -195,11 +197,51 @@ class _AppHubShellState extends State<AppHubShell> {
     _sub = services.notices.stream.listen((n) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(core(n.key))));
+    });    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _shortcuts();
+      _openRoute(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
+      unawaited(_pendingFromSiri());
     });
+    WidgetsBinding.instance.addObserver(_links);
+  }
+
+  late final _LinkObserver _links = _LinkObserver(this);
+
+  /// Asistan/bağlantı ile istenen aracı açar (bilinmeyen kimlik yok sayılır).
+  void _openRoute(String? route) {
+    final id = toolFromRoute(route);
+    if (id == null || !mounted) return;
+    for (final t in config.tools) {
+      if (t.id == id) unawaited(_open(t));
+    }
+  }
+
+  Future<void> _pendingFromSiri() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final id = p.getString(kPendingToolKey);
+      if (id == null) return;
+      await p.remove(kPendingToolKey);
+      _openRoute('$kShortcutPrefix$id');
+    } catch (_) {}
+  }
+
+  /// Ana ekran simgesinin kısayollarını (favoriler, son kullanılanlar) günceller.
+  void _shortcuts() {
+    final ids = pickShortcutTools(config, services.favorites, services.recents);
+    unawaited(AppShortcuts.install([
+      for (final id in ids) (id, config.localized(config.tools.firstWhere((t) => t.id == id).title, lang)),
+    ], (id) {
+      if (!mounted) return;
+      for (final t in config.tools) {
+        if (t.id == id) unawaited(_open(t));
+      }
+    }));
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(_links);
     _sub?.cancel();
     super.dispose();
   }
@@ -212,6 +254,7 @@ class _AppHubShellState extends State<AppHubShell> {
     ));
     // Araçtan çıkış doğal bir aradır; kurallar uygunsa geçiş reklamı.
     await services.naturalBreak();
+    if (mounted) _shortcuts();
   }
 
   @override
@@ -741,5 +784,24 @@ class AppDisclaimerBanner extends StatelessWidget {
         Expanded(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 12.5))),
       ]),
     );
+  }
+}
+
+/// Uygulama açıkken gelen derin bağlantılar ve Siri isteği (ön plana dönüş).
+class _LinkObserver with WidgetsBindingObserver {
+  final _AppHubShellState s;
+  _LinkObserver(this.s);
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation info) async {
+    final id = toolFromRoute(info.uri.toString());
+    if (id == null) return false;
+    s._openRoute('$kShortcutPrefix$id');
+    return true;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(s._pendingFromSiri());
   }
 }

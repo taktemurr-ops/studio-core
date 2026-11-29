@@ -428,6 +428,48 @@ service cloud.firestore {
       allow create: if signedIn() && validFeedback();
     }
 
+    // ------------------------------------------------------------ aile panosu
+    // Belge kimliği 10 haneli davet kodudur (31 simge, ≈49 bit). Kodu bilen
+    // oturumlu kişi yalnız kendini üye ekleyebilir (belgeyi okumadan); üyeler
+    // okur/yazar; yalnız sahip panoyu siler. En çok 20 üye, 400 madde boyutu.
+    function isCode(c) { return c.size() == 10 && c.matches('^[A-HJKMNP-Z2-9]{10}$'); }
+    function boardOf(code) { return get(/databases/$(db)/documents/family_boards/$(code)).data; }
+    function boardMember(code) { return signedIn() && request.auth.uid in boardOf(code).members; }
+    match /family_boards/{code} {
+      allow get: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn() && isCode(code)
+                    && request.resource.data.keys().hasOnly(['owner', 'members', 'created', 'name'])
+                    && request.resource.data.owner == request.auth.uid
+                    && request.resource.data.members == [request.auth.uid]
+                    && nowStamp(request.resource.data.created)
+                    && str(request.resource.data.name, 40);
+      // Katılma: yalnız kendini ekler. Ayrılma: yalnız kendini çıkarır.
+      allow update: if signedIn()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+                    && request.resource.data.members is list
+                    && request.resource.data.members.size() <= 20
+                    && (request.resource.data.members.toSet()
+                          == resource.data.members.toSet().union([request.auth.uid].toSet())
+                        || (request.auth.uid in resource.data.members
+                            && request.resource.data.members.toSet()
+                                 == resource.data.members.toSet().difference([request.auth.uid].toSet())));
+      allow delete: if me(resource.data.owner);
+      match /items/{id} {
+        allow read: if boardMember(code);
+        allow delete: if boardMember(code);
+        allow create, update: if boardMember(code)
+                              && id.size() <= 40
+                              && request.resource.data.keys().hasOnly(['id', 't', 'k', 'd', 'by', 'who', 'ts'])
+                              && str(request.resource.data.t, 200)
+                              && request.resource.data.k in ['shop', 'task']
+                              && optBool(request.resource.data, 'd')
+                              && optStr(request.resource.data, 'by', 24)
+                              && optStr(request.resource.data, 'who', 24)
+                              && optStr(request.resource.data, 'id', 40)
+                              && (!('ts' in request.resource.data) || request.resource.data.ts is int);
+      }
+    }
+
     // Şikâyetler: yalnızca yazılır; Firebase konsolundan okunur.
     match /reports/{r} {
       allow create: if signedIn()
