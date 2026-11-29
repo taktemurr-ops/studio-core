@@ -5,8 +5,12 @@ rules_version = '2';
 //
 // İlkeler: oturum açmamış istek hiçbir şeye erişemez; herkes yalnızca kendi
 // belgelerini yazar; her yazımda alan listesi, tür ve boyut sınırı denetlenir;
-// listeleme (toplu okuma) yalnızca gereken yerlerde açıktır. Skor, puan ve
-// hamle doğruluğu istemciye güvenir: bkz. SECURITY_AUDIT.md (Cloud Functions).
+// listeleme (toplu okuma) yalnızca gereken yerlerde açıktır.
+// Sonuç niteliğindeki veriyi (skor tabloları, Günün Bulmacası sonuçları,
+// lig puanı, hediye sayaçları, satın alma defteri) yalnızca Cloud Functions
+// yazar (firebase/functions; Admin SDK kuralları atlar): istemci bu
+// alanlara doğrudan yazamaz. Sunucu koleksiyonları (limits, flags, mod,
+// results, purchases, mail) istemciye tamamen kapalıdır; config yalnız okunur.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
@@ -19,8 +23,8 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------- profil
     // Profil: oturum açan herkes tek tek okur (ad, avatar, lig); listeleme yok.
-    // Yalnızca sahibi yazar ve siler. Başkası yalnızca hediye sayacını,
-    // katalogdaki tek bir hediye için tam 1 artırabilir.
+    // Yalnızca sahibi yazar ve siler; lig puanı (rating) ve hediye sayaçları
+    // (gifts) yalnızca sunucuda değişir (matchResult, giftSend, transferClaim).
     function validProfile(uid) {
       let d = request.resource.data;
       return d.keys().hasOnly(['uid', 'name', 'avatar', 'age16', 'terms', 'active', 'vip', 'table',
@@ -38,26 +42,20 @@ service cloud.firestore {
           && (!('gifts' in d) || (d.gifts is map && d.gifts.size() <= 20))
           && (!('blocked' in d) || (d.blocked is list && d.blocked.size() <= 500));
     }
-    function giftStep(n, o, k) { return n.get(k, 0) == o.get(k, 0) || n.get(k, 0) == o.get(k, 0) + 1; }
-    function giftOnly() {
-      let o = resource.data.get('gifts', {});
-      let n = request.resource.data.get('gifts', {});
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gifts'])
-          && n is map
-          && n.diff(o).affectedKeys().size() == 1
-          && n.diff(o).affectedKeys().hasOnly(['coffee', 'tea', 'applause', 'rose', 'cake', 'trophy', 'crown'])
-          && n.diff(o).removedKeys().size() == 0
-          && giftStep(n, o, 'coffee') && giftStep(n, o, 'tea') && giftStep(n, o, 'applause')
-          && giftStep(n, o, 'rose') && giftStep(n, o, 'cake') && giftStep(n, o, 'trophy')
-          && giftStep(n, o, 'crown');
+    function serverFieldsKept() {
+      return request.resource.data.get('rating', {}) == resource.data.get('rating', {})
+          && request.resource.data.get('gifts', {}) == resource.data.get('gifts', {});
+    }
+    function serverFieldsEmpty() {
+      return request.resource.data.get('rating', {}).size() == 0
+          && request.resource.data.get('gifts', {}).size() == 0;
     }
     match /users/{uid} {
       allow get: if signedIn();
-      allow create: if me(uid) && validProfile(uid);
+      allow create: if me(uid) && validProfile(uid) && serverFieldsEmpty();
       // Arkadaş kodu bir kez verilir, sonra değişmez.
-      allow update: if me(uid) && validProfile(uid)
+      allow update: if me(uid) && validProfile(uid) && serverFieldsKept()
                     && request.resource.data.get('code', '') == resource.data.get('code', '');
-      allow update: if signedIn() && !me(uid) && giftOnly();
       allow delete: if me(uid);
 
       // Arkadaşlık iki yönlü yazılır (arkadaş kodunu giren kişi iki belgeyi de yazar).
@@ -102,21 +100,21 @@ service cloud.firestore {
                             && request.resource.data.v.size() < 900000;
     }
 
-    // Skor tabloları: herkes okur; herkes yalnızca kendi skorunu, yalnızca
-    // yukarı doğru yazar. (Skorun gerçekliği istemciye güvenir.)
-    function validScore() {
-      let d = request.resource.data;
-      return d.keys().hasOnly(['score', 'name', 'avatar', 'ts'])
-          && d.score is int && d.score >= 0 && d.score < 100000000
-          && optStr(d, 'name', 16)
-          && optInt(d, 'avatar', 0, 1000)
-          && (!('ts' in d) || nowStamp(d.ts));
-    }
+    // Skor tabloları (d_/w_ bölüm skoru, r_ lig puanı): herkes okur; yalnızca
+    // sunucu yazar (scoreSubmit / matchResult). Kişi kendi satırını silebilir
+    // (hesap silme).
     match /boards/{board}/scores/{uid} {
       allow read: if signedIn();
-      allow create: if me(uid) && board.size() <= 64 && validScore();
-      allow update: if me(uid) && validScore() && request.resource.data.score >= resource.data.score;
+      allow create, update: if false;
       allow delete: if me(uid);
+    }
+    // Günlük sıralama özeti (dailyBoards): tek belgede ilk 100.
+    match /leaderboards/{board} {
+      allow get: if signedIn();
+    }
+    // İade edilen satın almalar (sunucu yazar; istemci açılışta hakkı geri alır).
+    match /entitlements/{uid} {
+      allow get: if me(uid);
     }
 
     // ------------------------------------------------------------------ maçlar
@@ -198,36 +196,12 @@ service cloud.firestore {
           && myBeatOk()
           && (n.status == 'waiting' || (n.status == 'playing' && k + 1 == o.size));
     }
-    // Günün Bulmacası (lib/core/global_daily.dart): tablo = {oyun}[-{dil}]_{YYYY-AA-GG} (UTC günü).
-    // Herkes okur; her oyuncu tabloya yalnızca bir kez, kendi adına yazar (günün
-    // ilk sonucu; güncelleme ve silme yok). Çevrimdışı oynanan sonuç en geç
-    // 3 gün içinde gönderilebilir; geleceğin tablosuna yazılamaz.
+    // Günün Bulmacası (lib/core/global_daily.dart): tablo = {oyun}[-{dil}]_{YYYY-AA-GG}.
+    // Herkes okur; sonucu yalnızca sunucu yazar (dailySubmit: günün ilk sonucu,
+    // zaman penceresi, insanca en kısa süre, hız sınırı).
     match /daily/{board}/results/{uid} {
-      function dayStart() {
-        let d = board.split('_')[1].split('-');
-        return timestamp.date(int(d[0]), int(d[1]), int(d[2]));
-      }
-      function validDaily() {
-        let r = request.resource.data;
-        return r.keys().hasOnly(['ms', 'moves', 'score', 'm', 'k', 'name', 'avatar', 'at'])
-            && r.keys().hasAll(['ms', 'moves', 'score', 'm', 'k', 'name', 'avatar', 'at'])
-            && r.ms is int && r.ms >= 1000 && r.ms <= 86400000
-            && r.moves is int && r.moves >= 0 && r.moves <= 100000
-            && r.score is int && r.score >= 0 && r.score < 1000000000
-            && r.m in ['t', 's']
-            && r.k is int
-            && (r.m == 't' ? r.k == r.ms * 1000 + (r.moves < 999 ? r.moves : 999) : r.k == 1000000000 - r.score)
-            && r.name is string && r.name.size() <= 16
-            && r.avatar is int && r.avatar >= 0 && r.avatar < 100
-            && r.at == request.time;
-      }
       allow read: if signedIn();
-      allow create: if me(uid)
-                    && board.matches('^[a-z0-9-]{1,80}_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-                    && request.time >= dayStart() - duration.value(1, 'h')
-                    && request.time < dayStart() + duration.value(4, 'd')
-                    && validDaily();
-      allow update, delete: if false;
+      allow write: if false;
     }
     // Koltuk adına yazma (hamle, canlı halka): kendi koltuğu, bot koltuğu ya da
     // bağlantısı kopan (kalp atışı 40 sn'den eski ya da 0 = masadan kalktı)
@@ -288,15 +262,15 @@ service cloud.firestore {
         allow create, update: if member(id) && validLive() && seatOk(matchDoc(id), request.resource.data.seat);
         allow delete: if member(id);
       }
-      // Masa sohbeti ve hediyeler. Serbest metin ('t') yalnızca profilinde 16+
-      // işaretli oyuncudan ve en çok 120 karakter; hazır mesaj ('p') ve hediye
-      // ('g') kısa kimliklerdir.
+      // Masa sohbeti. Serbest metin ('t') yalnızca profilinde 16+ işaretli
+      // oyuncudan ve en çok 120 karakter; hazır mesaj ('p') kısa kimliktir.
+      // Hediye olayını ('g') yalnızca sunucu yazar (giftSend: sayaç + günlük sınır).
       match /events/{e} {
         allow read: if signedIn();
         allow create: if member(id)
                       && request.resource.data.keys().hasOnly(['seat', 'kind', 'value', 'to', 'by', 'ts', 'expireAt'])
                       && request.resource.data.by == request.auth.uid
-                      && request.resource.data.kind in ['p', 't', 'g']
+                      && request.resource.data.kind in ['p', 't']
                       && request.resource.data.seat is int
                       && request.resource.data.seat >= 0
                       && request.resource.data.seat < matchDoc(id).seats.size()
@@ -354,6 +328,40 @@ service cloud.firestore {
     match /config/{doc} {
       allow read: if true;
       allow write: if false;
+    }
+
+    // Geri bildirim (lib/app/feedback.dart): yalnızca yazılır; feedbackMail
+    // işlevi geliştiriciye e-postayla iletir. Kişi başına dakikada bir:
+    // aynı toplu yazmada fbRate/{uid}.ts sunucu saatine güncellenmeli ve
+    // önceki değer en az 60 sn eski olmalı.
+    match /fbRate/{uid} {
+      allow create: if me(uid) && request.resource.data.keys().hasOnly(['ts']) && nowStamp(request.resource.data.ts);
+      allow update: if me(uid) && request.resource.data.keys().hasOnly(['ts']) && nowStamp(request.resource.data.ts)
+                    && request.time > resource.data.ts + duration.value(60, 's');
+    }
+    match /feedback/{f} {
+      function validFeedback() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['uid', 'kind', 'title', 'body', 'email', 'app', 'appId', 'lang', 'device', 'shot', 'kids', 'ts'])
+            && d.keys().hasAll(['uid', 'kind', 'title', 'body', 'app', 'ts'])
+            && d.uid == request.auth.uid
+            && d.kind in ['bug', 'idea', 'complaint']
+            && str(d.title, 120) && d.title.size() > 0
+            && str(d.body, 4000)
+            && str(d.app, 64)
+            && optStr(d, 'appId', 128)
+            && optStr(d, 'lang', 12)
+            && optStr(d, 'email', 254)
+            && (!('email' in d) || d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$'))
+            && optBool(d, 'kids')
+            // Çocuk merkezinden e-posta alınmaz.
+            && (!('email' in d) || d.get('kids', false) == false)
+            && (!('device' in d) || (d.device is map && d.device.size() <= 12))
+            && (!('shot' in d) || (d.shot is string && d.shot.size() <= 700000))
+            && nowStamp(d.ts)
+            && getAfter(/databases/$(db)/documents/fbRate/$(request.auth.uid)).data.ts == request.time;
+      }
+      allow create: if signedIn() && validFeedback();
     }
 
     // Şikâyetler: yalnızca yazılır; Firebase konsolundan okunur.

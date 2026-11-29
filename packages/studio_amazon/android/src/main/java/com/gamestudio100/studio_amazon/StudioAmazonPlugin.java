@@ -116,11 +116,19 @@ public class StudioAmazonPlugin implements FlutterPlugin, MethodChannel.MethodCa
     }
 
     private void emit(String sku, String id, String status, boolean verified) {
+        emit(sku, id, status, verified, "");
+    }
+
+    // userId: Amazon RVS makbuz sorgusu için gerekir; yalnızca uygulamanın
+    // kendi doğrulama sunucusuna (purchaseVerify) gönderilir, cihazda saklanmaz.
+    private void emit(String sku, String id, String status, boolean verified, String userId) {
         final Map<String, Object> m = new HashMap<>();
         m.put("sku", sku == null ? "" : sku);
         m.put("id", id == null ? "" : id);
         m.put("status", status);
         m.put("verified", verified);
+        m.put("pkg", context == null ? "" : context.getPackageName());
+        m.put("userId", userId == null ? "" : userId);
         main.post(() -> {
             if (channel != null) channel.invokeMethod("purchase", m);
         });
@@ -160,7 +168,8 @@ public class StudioAmazonPlugin implements FlutterPlugin, MethodChannel.MethodCa
         switch (response.getRequestStatus()) {
             case SUCCESSFUL:
                 if (receipt != null && !receipt.isCanceled()) {
-                    emit(receipt.getSku(), receipt.getReceiptId(), "purchased", true);
+                    emit(receipt.getSku(), receipt.getReceiptId(), "purchased", true,
+                            response.getUserData() == null ? "" : response.getUserData().getUserId());
                 }
                 break;
             case ALREADY_PURCHASED:
@@ -186,7 +195,8 @@ public class StudioAmazonPlugin implements FlutterPlugin, MethodChannel.MethodCa
             boolean consumable = consumables.contains(receipt.getSku());
             // Tüketilebilirler yalnızca henüz bildirilmemişse burada görünür:
             // teslim et. Tüketilemezler "geri yükle" ile yeniden etkinleşir.
-            emit(receipt.getSku(), receipt.getReceiptId(), consumable ? "purchased" : "restored", true);
+            emit(receipt.getSku(), receipt.getReceiptId(), consumable ? "purchased" : "restored", true,
+                    response.getUserData() == null ? "" : response.getUserData().getUserId());
         }
         if (response.hasMore()) {
             PurchasingService.getPurchaseUpdates(false);

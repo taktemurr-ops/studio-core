@@ -2,6 +2,7 @@
 import 'package:flutter/services.dart';
 
 import '../../core/monetization.dart';
+import '../../online/server_api.dart';
 import 'purchases.dart';
 
 /// Yerel (Java/Kotlin) mağaza SDK'sı ile konuşan ortak satın alma hizmeti.
@@ -66,13 +67,26 @@ class NativeChannelPurchaseService implements PurchaseService {
   Future<void> _handle(MethodCall call) async {
     if (call.method != 'purchase') return;
     final m = (call.arguments as Map?) ?? const {};
-    await deliver(
-      m['sku']?.toString() ?? '',
-      m['id']?.toString() ?? '',
-      m['status']?.toString() ?? 'error',
-      m['verified'] == true,
-    );
+    final sku = m['sku']?.toString() ?? '';
+    final id = m['id']?.toString() ?? '';
+    final status = m['status']?.toString() ?? 'error';
+    var verified = m['verified'] == true;
+    // Sunucu doğrulaması (purchaseVerify): Samsung purchaseID / Amazon receiptId.
+    if (verified && serverPlatform != null && (status == 'purchased' || status == 'restored')) {
+      final ok = await ServerApi.verifyPurchase(
+        platform: serverPlatform!,
+        pkg: m['pkg']?.toString() ?? '',
+        productId: sku,
+        token: id,
+        userId: m['userId']?.toString() ?? '',
+      );
+      if (ok != null) verified = ok;
+    }
+    await deliver(sku, id, status, verified);
   }
+
+  /// Sunucu doğrulayıcısındaki mağaza adı ('samsung', 'amazon'); null: yok.
+  String? get serverPlatform => null;
 
   /// Bir satın alma olayını deftere iletir; ödenmiş ve doğrulanmış
   /// tüketilebilirler teslimden SONRA tüketilir (yarım kalırsa açılışta

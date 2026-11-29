@@ -21,7 +21,7 @@ void main() {
     expect(StoreBackends.current, isNot(isA<SamsungStoreBackend>()));
     StoreFlavor.debugOverride = StoreKind.samsung;
     expect(StoreBackends.current, isA<SamsungStoreBackend>());
-    expect(PurchaseService.create(), isA<SamsungPurchaseService>());
+    expect(PurchaseService.create(), isA<RevocationAwarePurchases>().having((p) => p.inner, 'inner', isA<SamsungPurchaseService>()));
     expect(SamsungPurchaseService().testMode, isFalse);
   });
 

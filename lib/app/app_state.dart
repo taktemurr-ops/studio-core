@@ -355,6 +355,7 @@ class AppState extends ChangeNotifier {
       'purchased' => PurchaseState.purchased,
       'restored' => PurchaseState.restored,
       'canceled' => PurchaseState.canceled,
+      'refunded' => PurchaseState.refunded,
       _ => PurchaseState.failed,
     };
     final key = PurchaseLedger.apply(save,
