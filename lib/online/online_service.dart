@@ -19,6 +19,7 @@ import 'firebase_backend.dart';
 import 'online.dart';
 import 'social.dart';
 import 'server_api.dart';
+import 'tournament_service.dart';
 
 class OnlineConfig {
   static const projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
@@ -405,6 +406,8 @@ class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLin
     unawaited(Online.instance.setActive(''));
     final ratings = await _opponentRatings();
     await Online.instance.applyResult(m.gameId, ratings, 0, matchId: m.id);
+    // Turnuva masası: sunucu doğrular ve sayar (masadan kaçan yenik sayılır).
+    unawaited(TourneyService.instance.afterMatch(m.id, m.version));
   }
 
   Future<List<int>> _opponentRatings() async {
@@ -438,5 +441,7 @@ class OnlineMatchLink implements MatchLink, RealtimeLink, TurnLink, SpectatorLin
     final ratings = await _opponentRatings();
     final score = winner < 0 ? 0.5 : ((iWon ?? winner == m.mySeat) ? 1.0 : 0.0);
     await Online.instance.applyResult(m.gameId, ratings, score, matchId: m.id);
+    // Turnuva masası: sonucu sunucu hamle günlüğünden doğrular ve sayar.
+    unawaited(TourneyService.instance.afterMatch(m.id, m.version));
   }
 }

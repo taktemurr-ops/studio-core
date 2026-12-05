@@ -25,6 +25,7 @@ import { appleNotification, appleTx } from './purchases/apple';
 import { Deps, allowedPackages, recheck, revokeApple, revokeToken, verify } from './purchases/ledger';
 import { PLATFORMS, Platform, googleVoided } from './purchases/stores';
 import { compactDaily, submitDaily, submitScore } from './scores';
+import { finalizeDue, joinTournament, listTournaments, reportTournamentMatch, scheduleTournaments } from './tournament';
 
 initializeApp();
 setGlobalOptions({ region: process.env.FUNCTIONS_REGION || 'europe-west1', maxInstances: 20 });
@@ -61,6 +62,21 @@ export const transferClaim = onCall(opts, (req) => claimTransferStats(uidOf(req)
 export const golgeAct = onCall({ ...opts, enforceAppCheck: false }, (req) => golgeActImpl(uidOf(req), body(req) as never));
 // Eski istemciler için: artık sıra vermez (reddeder; istemci cihaz içi moda döner).
 export const golgeDealRoles = onCall({ ...opts, enforceAppCheck: false }, (req) => golgeDeal(uidOf(req), body(req) as never));
+
+// --------------------------------------------------------- ödüllü turnuva
+// Ücretsiz giriş; ödüller yalnız oyun içi (rozet, unvan, kozmetik, sezon
+// puanı): satın alınamaz, nakde çevrilemez. Sonucu yalnız sunucu yazar.
+export const tournamentList = onCall(opts, (req) => listTournaments(uidOf(req), body(req) as never));
+export const tournamentJoin = onCall(opts, (req) => joinTournament(uidOf(req), body(req) as never));
+export const tournamentReportMatch = onCall(opts, (req) => reportTournamentMatch(uidOf(req), body(req) as never));
+/** Saatte bir: bugünün/yarının günlük ve bu/gelecek haftanın haftalık turnuvaları. */
+export const tournamentSchedule = onSchedule({ schedule: 'every 60 minutes', timeoutSeconds: 120 }, async () => {
+  await scheduleTournaments();
+});
+/** 15 dakikada bir: süresi dolan turnuvaların sıralaması ve ödülleri (idempotent). */
+export const tournamentFinalize = onSchedule({ schedule: 'every 15 minutes', timeoutSeconds: 540, memory: '512MiB' }, async () => {
+  await finalizeDue();
+});
 
 // ------------------------------------------------------------- satın alma
 let auth: GoogleAuth | null = null;
