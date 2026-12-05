@@ -95,7 +95,7 @@ class RdSplashPage extends StatelessWidget {
         colors: p.splashBg,
         child: SafeArea(
           child: LayoutBuilder(builder: (c, box) {
-            final artSize = math.min(box.maxWidth * 0.72, box.maxHeight * 0.34);
+            final artSize = math.min(box.maxWidth * 0.8, box.maxHeight * 0.4);
             return SingleChildScrollView(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: box.maxHeight),
@@ -110,7 +110,7 @@ class RdSplashPage extends StatelessWidget {
                           TextSpan(children: [
                             for (var i = 0; i < words.length; i++)
                               TextSpan(
-                                text: '${words[i]}${i == words.length - 1 ? '' : ' '}',
+                                text: '${words[i]}${i == words.length - 1 ? '' : (i == (words.length / 2).ceil() - 1 ? '\n' : ' ')}',
                                 style: TextStyle(
                                   color: i >= (words.length / 2).ceil() ? p.button.first : titleColor,
                                 ),
@@ -118,7 +118,7 @@ class RdSplashPage extends StatelessWidget {
                           ]),
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: math.min(46, box.maxWidth * 0.12),
+                            fontSize: math.min(60, box.maxWidth * 0.15),
                             height: 1.05,
                             fontWeight: FontWeight.w900,
                             fontStyle: d.italic ? FontStyle.italic : FontStyle.normal,
@@ -127,7 +127,8 @@ class RdSplashPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Text(d.splashSub.of(RdScope.of(context).lang),
+                      if (d.splashSub.tr.isNotEmpty)
+                        Text(d.splashSub.of(RdScope.of(context).lang),
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.3, fontWeight: FontWeight.w600)),
                     ]),
@@ -397,11 +398,41 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   Widget _scoped(Widget child) => RdScope(design: d, lang: lang, child: child);
 
   /// Sayfa iskeleti: zemin, güvenli alan, alt gezinme (isteğe bağlı).
-  Widget _frame({required Widget body, int? nav}) {
-    return _scoped(Builder(builder: (c) {
+  Widget _frame({required Widget body, int? nav, bool dark = false}) {
+    // Açık temalı merkezlerin sonuç ekranı tasarımdaki gibi koyu zeminlidir.
+    final design = dark
+        ? RdDesign(
+            hubId: d.hubId,
+            p: RdPalette(
+              bg: p.splashBg,
+              card: [Colors.white.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0.08)],
+              border: Colors.white70,
+              button: p.button,
+              onButton: p.onButton,
+              active: p.active,
+              accent: p.accent,
+            ),
+            icon: d.icon,
+            splashSub: d.splashSub,
+            detailBoxes: d.detailBoxes,
+            select: d.select,
+            selectTitle: d.selectTitle,
+            resultHead: d.resultHead,
+            resultBanner: d.resultBanner,
+            special: d.special,
+            specialTitle: d.specialTitle,
+            tabs: d.tabs,
+            stats: d.stats,
+            menu: d.menu,
+            italic: d.italic,
+            resultIcon: d.resultIcon,
+          )
+        : d;
+    final pal = design.p;
+    return RdScope(design: design, lang: lang, child: Builder(builder: (c) {
       return Scaffold(
-        backgroundColor: p.bg.last,
-        body: RdBackdrop(colors: p.bg, child: SafeArea(bottom: nav == null, child: body)),
+        backgroundColor: pal.bg.last,
+        body: RdBackdrop(colors: pal.bg, child: SafeArea(bottom: nav == null, child: body)),
         bottomNavigationBar: nav == null
             ? null
             : RdNavBar(
@@ -752,6 +783,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               height: h,
               child: RdTile(
                 tileKey: ValueKey('rd-tile-${g.gameId}'),
+                tint: g.seedColor,
                 art: (s) => _art(g, s),
                 title: _title(g),
                 busy: _opening == g.gameId,
@@ -1060,7 +1092,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   // ---------------------------------------------------------------- Sonuç
 
   Widget _resultPage(_RdOutcome o) {
-    return _frame(body: Builder(builder: (c) {
+    return _frame(dark: p.lightBg && p.splash != null, body: Builder(builder: (c) {
       final r = o.r;
       final campaign = o.spec.mode == GameModeId.campaign;
       final banner = r.won ? d.resultBanner.of(lang) : rx.t('lost');
@@ -1650,12 +1682,16 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     final body = <Widget>[];
     switch (kind) {
       case RdTab.saved:
-        final favs = [for (final id in _favs) if (_game(id) != null) _game(id)!];
-        if (favs.isEmpty) {
-          body.add(RdEmpty(rx.t('empty_saved'), icon: Icons.favorite_border_rounded));
-        } else {
-          body.add(_gridOf(favs, cols: 3, aspect: 0.8, hearts: true));
+        // Kaydedilenler; yoksa oynananlar, o da yoksa öne çıkanlar (kalple kaydedilir).
+        final mine = <GameConfig>[for (final id in _favs) if (_game(id) != null) _game(id)!];
+        for (final g in hub.allGames) {
+          if (_sums.containsKey(g.gameId) && !mine.contains(g)) mine.add(g);
         }
+        if (mine.isEmpty) {
+          body.add(RdHeader(rx.t('featured'), icon: Icons.favorite_border_rounded));
+          mine.addAll(_featured().take(6));
+        }
+        body.add(_gridOf(mine, cols: 3, aspect: 0.8, hearts: true));
         body.addAll(_recentSection(3));
         break;
       case RdTab.recent:
@@ -1932,6 +1968,26 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       RdBoxRow([
         for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
       ]),
+      if (d.kids) ...[
+        RdHeader(rx.t('progress'), icon: Icons.workspace_premium_rounded),
+        for (var i = 0; i < hub.sections.length; i++)
+          if (_sectionGames(i).isNotEmpty)
+            RdCard(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(children: [
+                SizedBox(
+                  width: 120,
+                  child: Text(hub.localized(hub.sections[i].title, lang),
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.cardText, fontSize: 13, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: RdBar(_sectionGames(i).where((g) => (_sums[g.gameId]?.completed ?? 0) > 0).length / _sectionGames(i).length,
+                      color: p.accent),
+                ),
+              ]),
+            ),
+      ],
       for (final m in d.menu)
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
@@ -2482,13 +2538,21 @@ class _RdSelectState extends State<_RdSelect> {
                   semantics: s.hub.localized(s.hub.sections[i].title, lang),
                   onTap: () => setState(() => _pick = s._sectionGames(i).first),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    s._art(s._sectionGames(i).first, w * 0.42),
-                    const SizedBox(height: 6),
-                    Text(s.hub.localized(s.hub.sections[i].title, lang),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Color(0xFF123C6E), fontSize: 15, fontWeight: FontWeight.w900)),
+                    Flexible(child: s._art(s._sectionGames(i).first, w * 0.36)),
+                    const SizedBox(height: 4),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: w - 28,
+                          child: Text(s.hub.localized(s.hub.sections[i].title, lang),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF123C6E), fontSize: 15, fontWeight: FontWeight.w900)),
+                        ),
+                      ),
+                    ),
                   ]),
                 ),
               ),

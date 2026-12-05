@@ -626,12 +626,31 @@ class RdTile extends StatelessWidget {
   final bool busy;
   final bool textOnArt;
   final Key? tileKey;
+
+  /// Oyun rengi: tasarım kutu zeminini bu renkle boyar ([RdDesign.tint]).
+  final Color? tint;
   const RdTile(
-      {super.key, required this.art, required this.title, required this.onTap, this.fav, this.busy = false, this.textOnArt = false, this.tileKey});
+      {super.key,
+      required this.art,
+      required this.title,
+      required this.onTap,
+      this.fav,
+      this.busy = false,
+      this.textOnArt = false,
+      this.tileKey,
+      this.tint});
 
   @override
   Widget build(BuildContext context) {
-    final p = RdScope.p(context);
+    final d = RdScope.d(context);
+    final p = d.p;
+    final mode = tint == null ? RdTint.none : d.tint;
+    final bg = switch (mode) {
+      RdTint.strong => [Color.lerp(tint!, Colors.white, 0.12)!, Color.lerp(tint!, Colors.black, 0.25)!],
+      RdTint.pastel => [Color.lerp(tint!, Colors.white, 0.78)!, Color.lerp(tint!, Colors.white, 0.62)!],
+      RdTint.none => p.card,
+    };
+    final fg = mode == RdTint.strong ? Colors.white : p.cardText;
     return Semantics(
       button: true,
       label: title,
@@ -644,8 +663,10 @@ class RdTile extends StatelessWidget {
           child: Ink(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.card),
-              border: Border.all(color: p.lightCard ? p.border : p.border.withValues(alpha: 0.6), width: 1.3),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: bg),
+              border: Border.all(
+                  color: mode != RdTint.none ? Colors.white.withValues(alpha: 0.8) : (p.lightCard ? p.border : p.border.withValues(alpha: 0.6)),
+                  width: 1.3),
               boxShadow: [BoxShadow(color: (p.lightCard ? p.text : p.border).withValues(alpha: p.lightCard ? 0.08 : 0.22), blurRadius: 10)],
             ),
             child: LayoutBuilder(builder: (c, box) {
@@ -670,7 +691,7 @@ class RdTile extends StatelessWidget {
                                 maxLines: 2,
                                 textAlign: TextAlign.center,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: p.cardText, fontSize: 15, height: 1.1, fontWeight: FontWeight.w900)),
+                                style: TextStyle(color: fg, fontSize: 15, height: 1.1, fontWeight: FontWeight.w900)),
                           ),
                         ),
                       ),
@@ -916,12 +937,20 @@ class RdHeader extends StatelessWidget {
               style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w900)),
         ),
         if (onAction != null)
-          TextButton(
-            onPressed: onAction,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(action ?? '', style: TextStyle(color: p.text, fontSize: 13, fontWeight: FontWeight.w700)),
-              Icon(Icons.chevron_right_rounded, color: p.text, size: 20),
-            ]),
+          Semantics(
+            button: true,
+            label: action,
+            child: InkWell(
+              onTap: onAction,
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(action ?? '', style: TextStyle(color: p.text, fontSize: 13, fontWeight: FontWeight.w700)),
+                  Icon(Icons.chevron_right_rounded, color: p.text, size: 20),
+                ]),
+              ),
+            ),
           ),
       ]),
     );

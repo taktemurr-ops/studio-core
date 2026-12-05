@@ -214,6 +214,9 @@ enum RdMenu {
 /// Profil istatistik kutuları.
 enum RdStat { completed, stars, streak, played, level, best, favorites, uses, days, tools, achievements, xp }
 
+/// Izgara kutularının zemini: kart rengi, oyun rengiyle canlı ya da pastel.
+enum RdTint { none, strong, pastel }
+
 /// Detay ekranındaki eylem kutusu.
 enum RdAct { tutorial, stats, achievements, levels, endless, daily, versus, select, collection, info }
 
@@ -286,6 +289,9 @@ class RdDesign {
   /// Çocuk merkezi (ebeveyn kapısı, kişiselleştirilmemiş reklam, geçiş reklamı yok).
   final bool kids;
 
+  /// Izgara kutularının zemini.
+  final RdTint tint;
+
   const RdDesign({
     required this.hubId,
     required this.p,
@@ -321,6 +327,7 @@ class RdDesign {
     required this.stats,
     required this.menu,
     this.kids = false,
+    this.tint = RdTint.none,
   });
 }
 
@@ -370,7 +377,7 @@ const List<RdDesign> _designs = [
       hero: [Color(0xFF6A2BC8), Color(0xFF3A1280)],
     ),
     icon: Icons.view_quilt_rounded,
-    splashSub: T('Blok Oyunları Merkezi', 'Block Games Hub'),
+    splashSub: T('', ''),
     top: [RdTop.crown, RdTop.bell],
     home: RdHome.grid3quick,
     quickTitle: T('Hızlı Oyunlar', 'Quick Games'),
@@ -481,6 +488,7 @@ const List<RdDesign> _designs = [
   // 04 Bulmaca ve Sayı (açık tema)
   RdDesign(
     hubId: 'merkez-bulmaca-oyunlari',
+    tint: RdTint.strong,
     p: RdPalette(
       bg: [Color(0xFFFDFAF9), Color(0xFFF8F3F6), Color(0xFFF4EEF6)],
       splash: [Color(0xFF3A2AA8), Color(0xFF2A1B7A), Color(0xFF1B1350)],
@@ -528,6 +536,7 @@ const List<RdDesign> _designs = [
   // 05 Eşleştir ve Sırala
   RdDesign(
     hubId: 'merkez-eslestirme-oyunlari',
+    tint: RdTint.strong,
     p: RdPalette(
       bg: [Color(0xFF6E1446), Color(0xFF8E2262), Color(0xFFB23C78)],
       card: [Color(0xFFFFEAF2), Color(0xFFFCD3E3)],
@@ -919,6 +928,7 @@ const List<RdDesign> _designs = [
   // 15 Eğitici Çocuk Oyunları (çocuk merkezi, açık tema)
   RdDesign(
     hubId: 'merkez-egitici-ve-cocuk',
+    tint: RdTint.pastel,
     p: RdPalette(
       bg: [Color(0xFF4CC4FB), Color(0xFF9FDDFB), Color(0xFFD7F1FE)],
       card: [Color(0xFFFFFFFF), Color(0xFFF2F8FF)],
