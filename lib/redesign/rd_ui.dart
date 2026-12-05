@@ -1335,15 +1335,15 @@ class RdSplashArt extends StatelessWidget {
                     borderRadius: BorderRadius.circular(s * 0.07),
                     boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 6))],
                   ),
-                  child: arts[i](s * 0.34),
+                  child: arts[i](s * 0.42),
                 ),
               ),
             ),
           Align(
             alignment: const Alignment(0, -0.55),
             child: Container(
-              width: s * 0.44,
-              height: s * 0.44,
+              width: s * 0.52,
+              height: s * 0.52,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(s * 0.12),
                 gradient: LinearGradient(
@@ -1354,7 +1354,7 @@ class RdSplashArt extends StatelessWidget {
                 border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 2),
                 boxShadow: [BoxShadow(color: d.iconColor.withValues(alpha: 0.7), blurRadius: 30)],
               ),
-              child: Icon(d.icon, color: Colors.white, size: s * 0.3),
+              child: Icon(d.icon, color: Colors.white, size: s * 0.36),
             ),
           ),
           for (final o in const [Offset(-0.55, -0.7), Offset(0.6, -0.55), Offset(-0.7, 0.1), Offset(0.72, 0.3)])
