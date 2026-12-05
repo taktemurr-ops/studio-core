@@ -209,31 +209,131 @@ describe('giftSend', () => {
   });
 });
 
-describe('golgeDealRoles (Köylüler ve Gölgeler rol dağıtımı)', () => {
-  it('masadaki herkes aynı sunucu sırasını alır; sıra istemciye açık belgede yok', async () => {
-    const seats = [{ uid: A.uid }, { uid: B.uid }, { uid: '' }, { uid: '' }, { uid: '' }];
-    await db.doc('matches/k1').set({ gameId: 'oyun-koylu-vampir', size: 5, status: 'playing', seed: 42, seats, uids: [A.uid, B.uid] });
-    const a = await call('golgeDealRoles', { matchId: 'k1' }, A);
-    const b = await call('golgeDealRoles', { matchId: 'k1' }, B);
-    assert.equal(a.order.length, 12);
-    assert.deepEqual([...a.order].sort((x, y) => x - y), Array.from({ length: 12 }, (_, i) => i));
-    assert.deepEqual(b.order, a.order);
-    assert.deepEqual((await db.doc('matchSecrets/k1').get()).get('order'), a.order);
-    assert.equal((await db.doc('matches/k1').get()).get('order'), undefined);
+describe('golgeAct (Köylüler ve Gölgeler: gizli roller sunucuda)', () => {
+  const GAME = 'oyun-koylu-vampir';
+  let D, E;
+  before(async () => {
+    [D, E] = [await signUp(), await signUp()];
   });
-  it('masada olmayan, başka oyun, küçük masa ve bozuk kimlik reddedilir', async () => {
-    const seats = [{ uid: A.uid }, { uid: '' }, { uid: '' }, { uid: '' }, { uid: '' }];
-    await db.doc('matches/k2').set({ gameId: 'oyun-koylu-vampir', size: 5, status: 'playing', seats, uids: [A.uid] });
-    await db.doc('matches/k3').set({ gameId: 'oyun-okey', size: 4, status: 'playing', seats: seats.slice(0, 4), uids: [A.uid] });
-    await db.doc('matches/k4').set({ gameId: 'oyun-koylu-vampir', size: 3, status: 'playing', seats: seats.slice(0, 3), uids: [A.uid] });
-    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, C)).error, 'PERMISSION_DENIED');
-    assert.equal((await call('golgeDealRoles', { matchId: 'k3' }, A)).error, 'FAILED_PRECONDITION');
-    assert.equal((await call('golgeDealRoles', { matchId: 'k4' }, A)).error, 'FAILED_PRECONDITION');
-    assert.equal((await call('golgeDealRoles', { matchId: 'yok' }, A)).error, 'NOT_FOUND');
-    assert.equal((await call('golgeDealRoles', { matchId: '../x' }, A)).error, 'INVALID_ARGUMENT');
-    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, null)).error, 'UNAUTHENTICATED');
-    // App Check istenmez (GMS'siz mağaza derlemeleri de aynı sırayı almalı).
-    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, A, { appCheck: false })).order.length, 12);
+  const seat = (u) => ({ uid: u ? u.uid : '', name: '', avatar: 0, vip: false });
+  async function table(id, users) {
+    const beats = Object.fromEntries(users.filter(Boolean).map((u) => [u.uid, Timestamp.now()]));
+    await db.doc(`matches/${id}`).set({
+      gameId: GAME, size: users.length, status: 'playing', seed: 42,
+      seats: users.map(seat), uids: users.filter(Boolean).map((u) => u.uid), beats,
+    });
+  }
+  const st = async (id) => JSON.parse((await db.doc(`matchSecrets/${id}`).get()).get('st'));
+  const pubs = async (id) => {
+    const q = await db.collection(`matches/${id}/moves`).orderBy('n').get();
+    return q.docs.map((d) => d.data());
+  };
+  const living = (g) => g.alive.flatMap((a, i) => (a ? [i] : []));
+
+  it('her oyuncu yalnız kendi rolünü alır; masaya yalnız açık özet yazılır; oyun sunucuda biter', async () => {
+    const users = [A, B, C, D, E];
+    await table('k1', users);
+    const views = [];
+    for (const u of users) {
+      const r = await call('golgeAct', { matchId: 'k1', op: 'join' }, u, { appCheck: false });
+      assert.ok(r.me, JSON.stringify(r));
+      views.push(r.me);
+    }
+    const g0 = await st('k1');
+    views.forEach((v, i) => {
+      assert.equal(v.seat, i);
+      assert.equal(v.role, g0.roles[i]);
+      assert.equal(JSON.stringify(v).includes('roles'), false);
+      if (v.role !== 1) assert.equal(v.mates, undefined, 'gölge olmayan ortak görmez');
+    });
+    assert.equal((await db.doc('matches/k1').get()).get('roles'), undefined);
+    let p = await pubs('k1');
+    assert.equal(p.length, 1, 'ilk katılım masayı bir kez kurar');
+    assert.equal(p[0].seat, -1);
+    assert.equal(p[0].by, 'server');
+    const pub0 = JSON.parse(p[0].move.slice(1));
+    assert.deepEqual(pub0.rv, {});
+    assert.equal(pub0.ph, 'night');
+    // Başkasının koltuğu adına ya da geçersiz hamle kabul edilmez.
+    const g = await st('k1');
+    const notActor = g.roles.findIndex((r) => r === 0);
+    assert.equal((await call('golgeAct', { matchId: 'k1', op: 'n', target: 0 }, users[notActor])).ok, false);
+    // Oyunu sunucunun durumuna bakarak geçerli hamlelerle sonuna kadar oyna.
+    for (let step = 0; step < 80; step++) {
+      const s = await st('k1');
+      if (s.phase === 'over') break;
+      const alive = living(s);
+      let done = false;
+      for (const i of alive.concat(s.phase === 'hunter' ? [s.hunter] : [])) {
+        const actedN = s.acts.some((e) => e[0] === i);
+        const voted = s.votes.some((e) => e[0] === i);
+        let op = null, t = null;
+        if (s.phase === 'night' && !actedN && [1, 2, 3].includes(s.roles[i])) {
+          const ts = alive.filter((x) => (s.roles[i] === 1 ? s.roles[x] !== 1 : s.roles[i] === 2 ? x !== s.lastHealed : x !== i && !s.seen.some((e) => e[0] === x)));
+          if (ts.length) [op, t] = ['n', ts[0]];
+        } else if (s.phase === 'day' && !voted) {
+          const golge = alive.find((x) => s.roles[x] === 1);
+          [op, t] = ['v', i === golge ? alive.find((x) => x !== i) : golge];
+        } else if (s.phase === 'hunter' && i === s.hunter) {
+          [op, t] = ['h', alive.find((x) => x !== i)];
+        }
+        if (op === null) continue;
+        const r = await call('golgeAct', { matchId: 'k1', op, target: t }, users[i]);
+        assert.equal(r.ok, true, `${op}:${t} koltuk ${i} ${JSON.stringify(s)}`);
+        if (op === 'n' && s.roles[i] === 3) assert.deepEqual(r.me.seen.at(-1), [t, s.roles[t] === 1], 'falcı sonucunu yalnız kendi yanıtında görür');
+        done = true;
+        break;
+      }
+      assert.ok(done, 'her adımda bir oyuncu oynayabilmeli');
+    }
+    const end = await st('k1');
+    assert.equal(end.phase, 'over');
+    p = await pubs('k1');
+    for (const x of p) {
+      const v = JSON.parse(x.move.slice(1));
+      if (v.ph !== 'over') for (const k of Object.keys(v.rv)) assert.equal(v.al[Number(k)], 0, 'yalnız ölenin rolü açılır');
+    }
+    const last = JSON.parse(p.at(-1).move.slice(1));
+    assert.equal(last.ph, 'over');
+    assert.deepEqual(Object.values(last.rv), end.roles);
+    assert.equal(last.w, end.winner);
+    p.forEach((x, n) => assert.equal(x.n, n, 'sıra numaraları kesintisiz'));
+  });
+
+  it('botlar sunucuda oynar: gece hemen, gündüz tick ile ve beklemeden sonra', async () => {
+    await table('k5', [A, null, null, null, null]);
+    let r = await call('golgeAct', { matchId: 'k5', op: 'join' }, A);
+    let s = await st('k5');
+    if (s.phase === 'night') {
+      const alive = living(s);
+      const ts = alive.filter((x) => (s.roles[0] === 1 ? s.roles[x] !== 1 : s.roles[0] === 2 ? true : x !== 0));
+      r = await call('golgeAct', { matchId: 'k5', op: 'n', target: ts[0] }, A);
+      assert.equal(r.ok, true);
+      s = await st('k5');
+    }
+    if (s.phase !== 'day') return; // gece bitti, oyun bitti ya da avcı: bu örnekte gündüz yok
+    const n0 = s.votes.length;
+    await call('golgeAct', { matchId: 'k5', op: 'tick' }, A);
+    assert.equal((await st('k5')).votes.length, n0, 'gündüzün başında botlar bekler');
+    await sleep(4300);
+    await call('golgeAct', { matchId: 'k5', op: 'tick' }, A);
+    assert.equal((await st('k5')).votes.length, n0 + 1, 'beklemeden sonra bir bot oyu');
+  });
+
+  it('masada olmayan, başka oyun, küçük masa, bozuk istek reddedilir; App Check istenmez; eski dağıtım işlevi sıra vermez', async () => {
+    await table('k2', [A, null, null, null, null]);
+    await db.doc('matches/k3').set({ gameId: 'oyun-okey', size: 4, status: 'playing', seats: [seat(A), seat(), seat(), seat()], uids: [A.uid] });
+    await db.doc('matches/k4').set({ gameId: GAME, size: 3, status: 'playing', seats: [seat(A), seat(), seat()], uids: [A.uid] });
+    assert.equal((await call('golgeAct', { matchId: 'k2', op: 'join' }, C)).error, 'PERMISSION_DENIED');
+    assert.equal((await call('golgeAct', { matchId: 'k3', op: 'join' }, A)).error, 'FAILED_PRECONDITION');
+    assert.equal((await call('golgeAct', { matchId: 'k4', op: 'join' }, A)).error, 'FAILED_PRECONDITION');
+    assert.equal((await call('golgeAct', { matchId: 'yok', op: 'join' }, A)).error, 'NOT_FOUND');
+    assert.equal((await call('golgeAct', { matchId: '../x', op: 'join' }, A)).error, 'INVALID_ARGUMENT');
+    assert.equal((await call('golgeAct', { matchId: 'k2', op: 'peek' }, A)).error, 'INVALID_ARGUMENT');
+    assert.equal((await call('golgeAct', { matchId: 'k2', op: 'n', target: 99 }, A)).error, 'INVALID_ARGUMENT');
+    assert.equal((await call('golgeAct', { matchId: 'k2', op: 'join' }, null)).error, 'UNAUTHENTICATED');
+    assert.equal(typeof (await call('golgeAct', { matchId: 'k2', op: 'state' }, A, { appCheck: false })).me.role, 'number');
+    assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, A)).error, 'FAILED_PRECONDITION');
   });
 });
 

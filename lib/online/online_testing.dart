@@ -91,5 +91,8 @@ class OnlineTestTable {
   MatchStatus get status => server.matches[matchId]!.status;
   int get winner => server.matches[matchId]!.winner;
   int get moveCount => server.matches[matchId]!.moves.length;
+
+  /// Sunucu işlevinin masaya yazdığı hamle (koltuk -1).
+  void serverMove(String move) => server.adminMove(matchId, move);
   List<String> get rejected => server.rejected;
 }

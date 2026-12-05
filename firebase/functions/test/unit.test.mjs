@@ -248,3 +248,143 @@ describe('Köylüler ve Gölgeler: sunucu dağıtım sırası', () => {
     for (const c of first) assert.ok(Math.abs(c - N / 12) < N / 12 * 0.2, `sayım ${c}`);
   });
 });
+
+describe('Köylüler ve Gölgeler: sunucudaki oyun (gizli roller)', () => {
+  const G = require('../lib/golge.js');
+  const { R: RO } = G;
+  // Basit belirlenimci kaynak (botların seçimi).
+  const lcg = (seed) => {
+    let x = seed;
+    return (m) => (x = (x * 1103515245 + 12345) % 2147483648) % m;
+  };
+
+  it('dağıtım parti-motoru GolgeGame.deal ile aynı (ortak örnek)', () => {
+    // parti-motoru test/golge_private_test.dart aynı örneği denetler.
+    assert.deepEqual(G.dealRoles(6, [11, 3, 7, 0, 9, 1, 5, 10, 2, 8, 6, 4]), [RO.ebe, RO.falci, RO.koylu, RO.golge, RO.koylu, RO.koylu]);
+    for (let n = 5; n <= 12; n++) {
+      const r = G.dealRoles(n, G.shuffledOrder());
+      assert.equal(r.length, n);
+      assert.equal(r.filter((x) => x === RO.golge).length, n <= 6 ? 1 : n <= 9 ? 2 : 3);
+      assert.equal(r.filter((x) => x === RO.ebe).length, 1);
+    }
+  });
+
+  it('herkese açık özet canlıların rolünü içermez; ölenin ve bitişte herkesin rolü açılır', () => {
+    const g = G.newState([RO.ebe, RO.falci, RO.koylu, RO.golge, RO.koylu, RO.koylu]);
+    const pub = G.publicView(g);
+    assert.deepEqual(pub.rv, {});
+    assert.equal(JSON.stringify(pub).includes('roles'), false);
+    assert.equal(G.nightAct(g, 3, 2), true); // gölge 2'yi seçer
+    assert.equal(G.nightAct(g, 1, 3), true); // falcı 3'e bakar: gölge
+    assert.equal(G.nightAct(g, 0, 4), true); // ebe 4'ü korur
+    assert.equal(g.phase, 'day');
+    const p2 = G.publicView(g);
+    assert.deepEqual(p2.rv, { 2: RO.koylu });
+    assert.deepEqual(p2.al, [1, 1, 0, 1, 1, 1]);
+    assert.deepEqual(p2.ev, [['dawn', 2, 1]]);
+    // Gündüz: 3 dışarı → köy kazanır, bütün roller açılır.
+    for (const s of [0, 1, 4, 5]) G.vote(g, s, 3);
+    G.vote(g, 3, 0);
+    assert.equal(g.phase, 'over');
+    assert.equal(g.winner, 0);
+    assert.deepEqual(Object.keys(G.publicView(g).rv).length, 6);
+  });
+
+  it('özel bilgi: köylü yalnız rolünü, gölge ortaklarını ve seçimlerini, falcı yalnız kendi sorgusunu, ebe dün korduğunu görür', () => {
+    const roles = [RO.golge, RO.golge, RO.falci, RO.ebe, RO.koylu, RO.koylu, RO.avci, RO.koylu];
+    const g = G.newState(roles);
+    G.nightAct(g, 0, 4);
+    G.nightAct(g, 2, 1); // falcı 1'e baktı: gölge
+    const kv = G.privateView(g, 5);
+    assert.deepEqual(Object.keys(kv).sort(), ['acted', 'night', 'ph', 'role', 'seat']);
+    assert.equal(kv.role, RO.koylu);
+    const gv = G.privateView(g, 1);
+    assert.deepEqual(gv.mates, [0]);
+    assert.deepEqual(gv.picks, [[0, 4]]);
+    assert.equal(gv.acted, false);
+    const fv = G.privateView(g, 2);
+    assert.deepEqual(fv.seen, [[1, true]]);
+    assert.equal(fv.acted, true);
+    assert.equal(fv.mates, undefined);
+    assert.equal(G.privateView(g, 3).lastHealed, -1);
+    // Gece biter: ebe 4'ü korudu, kimse ölmedi.
+    G.nightAct(g, 1, 4);
+    G.nightAct(g, 3, 4);
+    assert.equal(g.phase, 'day');
+    assert.deepEqual(g.log, [['saved', 4, 1], ['dawn', -1, 1]]);
+    assert.equal(G.privateView(g, 3).lastHealed, 4);
+    assert.deepEqual(G.privateView(g, 1).picks, [], 'gündüz gece seçimleri gösterilmez');
+    // Ebe aynı kişiyi art arda koruyamaz.
+    assert.equal(G.nightTargets(g, 3).includes(4), false);
+  });
+
+  it('avcı, deli ve muhtarın çift oyu', () => {
+    // 10 kişi: 0,1,2 gölge; 3 ebe; 4 falcı; 5 avcı; 6 deli; 7 muhtar; 8,9 köylü
+    const roles = [1, 1, 1, 2, 3, 4, 5, 6, 0, 0];
+    const g = G.newState(roles);
+    for (const s of [0, 1, 2]) G.nightAct(g, s, 5);
+    G.nightAct(g, 3, 8);
+    G.nightAct(g, 4, 0);
+    assert.equal(g.phase, 'hunter');
+    assert.equal(g.hunter, 5);
+    assert.equal(G.publicView(g).rv[5], RO.avci);
+    assert.equal(G.shoot(g, 4, 0), false, 'yalnız avcı atar');
+    assert.equal(G.shoot(g, 5, 0), true);
+    assert.equal(g.phase, 'day');
+    // Muhtarın oyu iki sayılır: 7→9 (2) / 8→1 (1) / diğerleri çekimser değil
+    G.vote(g, 7, 9);
+    G.vote(g, 8, 1);
+    assert.deepEqual([...G.tally(g).entries()].sort(), [[1, 1], [9, 2]]);
+    assert.equal(G.voteLeader(g), 9);
+    // Deli oylamayla çıkarsa tek başına kazanır.
+    const d = G.newState([1, 2, 3, 0, 0, 0, 0, 5]);
+    for (const [s, t] of [[0, 3], [1, 4], [2, 0]]) G.nightAct(d, s, t);
+    for (const s of [0, 1, 2, 4, 5, 6]) G.vote(d, s, 7);
+    G.vote(d, 7, 0);
+    assert.equal(d.phase, 'over');
+    assert.equal(d.winner, 2);
+  });
+
+  it('botlar gece hemen oynar; gündüz yalnız tick ile, bekleme sonrası ve istek başına bir oy', () => {
+    const g = G.newState([RO.ebe, RO.falci, RO.koylu, RO.golge, RO.koylu, RO.koylu], 0);
+    const bots = (s) => s >= 1; // 0 insan (ebe)
+    assert.equal(G.playBots(g, bots, false, 0, lcg(1)), true);
+    assert.equal(g.phase, 'night', 'ebe (insan) daha seçmedi');
+    assert.deepEqual(G.needsNight(g, 0), true);
+    G.nightAct(g, 0, 0, 100);
+    G.playBots(g, bots, false, 100, lcg(1));
+    assert.ok(g.phase === 'day' || g.phase === 'over');
+    if (g.phase !== 'day') return;
+    const before = g.votes.length;
+    assert.equal(G.playBots(g, bots, false, 100_000, lcg(1)), false, 'tick olmadan gündüz oy yok');
+    assert.equal(G.playBots(g, bots, true, 100 + G.DAY_WAIT_MS - 1, lcg(1)), false, 'bekleme bitmedi');
+    assert.equal(G.playBots(g, bots, true, 100 + G.DAY_WAIT_MS, lcg(1)), true);
+    assert.equal(g.votes.length, before + 1);
+  });
+
+  it('rastgele bot masaları her zaman biter; hiçbir evrede canlıların rolü özete sızmaz', () => {
+    for (let k = 0; k < 300; k++) {
+      const n = 5 + (k % 8);
+      const rnd = lcg(k + 3);
+      const g = G.newState(G.dealRoles(n, G.shuffledOrder(12, rnd)), 0);
+      let t = 0;
+      for (let step = 0; step < 2000 && g.phase !== 'over'; step++) {
+        t += 5000;
+        G.playBots(g, () => true, true, t, rnd);
+        const pub = G.publicView(g);
+        if (g.phase !== 'over') for (const s of Object.keys(pub.rv)) assert.equal(g.alive[Number(s)], false);
+      }
+      assert.equal(g.phase, 'over', `masa ${k} bitmedi`);
+      assert.ok([0, 1, 2].includes(g.winner));
+    }
+  });
+
+  it('kopmuş koltuk: kalp atışı yok, 0 ya da 40 sn\'den eski', () => {
+    const now = 1_000_000;
+    assert.equal(G.droppedSeat({ uid: '' }, {}, now), false, 'bot koltuğu kopmuş sayılmaz');
+    assert.equal(G.droppedSeat({ uid: 'a' }, {}, now), true);
+    assert.equal(G.droppedSeat({ uid: 'a' }, { a: 0 }, now), true);
+    assert.equal(G.droppedSeat({ uid: 'a' }, { a: now - 41_000 }, now), true);
+    assert.equal(G.droppedSeat({ uid: 'a' }, { a: now - 5_000 }, now), false);
+  });
+});

@@ -126,6 +126,28 @@ describe('sunucu sırları (matchSecrets)', () => {
     await assertFails(getDoc(doc(db(A), 'matchSecrets', 'm9')));
     await assertFails(setDoc(doc(db(A), 'matchSecrets', 'm9'), { order: [2, 1, 0] }));
   });
+
+  it('Köylüler ve Gölgeler: roller (st) hiçbir istemciye açılmaz, listelenemez; sunucu özeti taklit edilemez', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'matches', 'm1'), playing2({ gameId: 'oyun-koylu-vampir' }));
+      await setDoc(doc(s, 'matchSecrets', 'm1'), { st: '{"roles":[1,0]}', gameId: 'oyun-koylu-vampir' });
+      await setDoc(doc(s, 'matches', 'm1', 'moves', '000000'), { n: 0, seat: -1, move: 'G{}', by: 'server', ts: Timestamp.now() });
+    });
+    for (const u of [A, B, C]) {
+      await assertFails(getDoc(doc(db(u), 'matchSecrets', 'm1')));
+      await assertFails(getDocs(collection(db(u), 'matchSecrets')));
+      await assertFails(updateDoc(doc(db(u), 'matchSecrets', 'm1'), { st: '{}' }));
+    }
+    await assertFails(getDoc(doc(anon(), 'matchSecrets', 'm1')));
+    // Sunucunun koltuk -1 özetini masadaki oyuncu yazamaz (koltuk ya da yazar taklidi).
+    const mv = { n: 1, seat: -1, move: 'G{"rv":{}}', by: A, ts: serverTimestamp() };
+    await assertFails(setDoc(doc(db(A), 'matches', 'm1', 'moves', '000001'), mv));
+    await assertFails(setDoc(doc(db(A), 'matches', 'm1', 'moves', '000001'), { ...mv, by: 'server' }));
+    await assertFails(setDoc(doc(db(A), 'matches', 'm1', 'moves', '000001'), { ...mv, seat: 0, by: 'server' }));
+    await assertFails(setDoc(doc(db(A), 'matches', 'm1', 'moves', '000000'), { ...mv, n: 0, seat: 0 }));
+    // Herkese açık özet okunur.
+    await assertSucceeds(getDoc(doc(db(C), 'matches', 'm1', 'moves', '000000')));
+  });
 });
 
 describe('profil (users)', () => {

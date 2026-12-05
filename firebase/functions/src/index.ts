@@ -17,7 +17,7 @@ import { GoogleAuth } from 'google-auth-library';
 import { forgetUser, rateLimit, str } from './common';
 import { deliverFeedback, extensionSender, smtpSender } from './feedback';
 import { claimTransferStats, sendGift } from './gifts';
-import { golgeDeal } from './golge';
+import { golgeAct as golgeActImpl, golgeDeal } from './golge';
 import { reportMatchResult } from './match';
 import { huaweiLink as huaweiLinkImpl } from './huawei_auth';
 import { deliverTurn, turnChange } from './push';
@@ -55,9 +55,11 @@ export const dailySubmit = onCall(opts, (req) => submitDaily(uidOf(req), body(re
 export const matchResult = onCall(opts, (req) => reportMatchResult(uidOf(req), body(req) as never));
 export const giftSend = onCall(opts, (req) => sendGift(uidOf(req), body(req) as never));
 export const transferClaim = onCall(opts, (req) => claimTransferStats(uidOf(req), body(req) as never));
-// Köylüler ve Gölgeler: rol dağıtım sırası sunucuda (masa başına bir kez).
-// App Check istenmez: GMS'siz mağaza derlemeleri de aynı masada aynı sırayı
-// almalı (yoksa masa ayrışır); oturum, koltuk üyeliği ve hız sınırı yeterli.
+// Köylüler ve Gölgeler: roller ve gece/gündüz çözümü sunucuda (golge.ts).
+// App Check istenmez: GMS'siz mağaza derlemeleri de aynı masada oynamalı
+// (yoksa masa ayrışır); oturum, koltuk üyeliği ve hız sınırı yeterli.
+export const golgeAct = onCall({ ...opts, enforceAppCheck: false }, (req) => golgeActImpl(uidOf(req), body(req) as never));
+// Eski istemciler için: artık sıra vermez (reddeder; istemci cihaz içi moda döner).
 export const golgeDealRoles = onCall({ ...opts, enforceAppCheck: false }, (req) => golgeDeal(uidOf(req), body(req) as never));
 
 // ------------------------------------------------------------- satın alma

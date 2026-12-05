@@ -598,6 +598,18 @@ class MemoryServer {
           if (!s.bot) s.uid: beatOf(d, s.uid),
       };
 
+  /// Sunucu işlevinin (yönetici yetkisiyle, kurallardan geçmeden) maça yazdığı
+  /// hamle: koltuk -1, yazan 'server', sıra numarası en büyük numaradan sonra.
+  /// Testlerde Cloud Functions'ın yerine (ör. Köylüler ve Gölgeler golgeAct).
+  void adminMove(String matchId, String move, {int seat = -1}) {
+    final d = matches[matchId]!;
+    final n = d.moves.isEmpty ? 0 : d.moves.keys.reduce(math.max) + 1;
+    d.moves[n] = (seat, move, 'server');
+    d.times[n] = clock();
+    d.order.add(n);
+    d.ctl.add(null);
+  }
+
   /// Sunucu tarafında koltuk adına yazma izni (firestore.rules `seatOk`).
   bool seatOk(_MemMatchData d, String uid, int seat) {
     if (seat < 0 || seat >= d.seats.length) return false;
