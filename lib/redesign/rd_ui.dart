@@ -1401,23 +1401,30 @@ class RdHero extends StatelessWidget {
                 // Yazılar kalan yüksekliğe sığar; düğme hep altta görünür.
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // Uzun ad ve büyük yazıda metin kesilmez, sığacak kadar küçülür.
                     Flexible(
-                      child: SizedBox(
-                        width: w * 0.58,
-                        child: Text(title,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: rdTitle(p, 28, italic: d.italic, color: Colors.white)),
+                      flex: 3,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.topStart,
+                        child: SizedBox(
+                          width: w * 0.58,
+                          child: Text(title, maxLines: 3, style: rdTitle(p, 28, italic: d.italic, color: Colors.white)),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
                     Flexible(
-                      child: SizedBox(
-                        width: w * 0.55,
-                        child: Text(subtitle,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600)),
+                      flex: 2,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.topStart,
+                        child: SizedBox(
+                          width: w * 0.55,
+                          child: Text(subtitle,
+                              maxLines: 4,
+                              style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600)),
+                        ),
                       ),
                     ),
                   ]),
