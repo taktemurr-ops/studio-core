@@ -213,7 +213,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   String _giftDay = '';
 
   /// Turnuva kozmetiği: avatar çerçevesi (trophies/{uid}.cosmetics).
-  String? _frame;
+  String? _avatarFrame;
   AppState? _anchor;
 
   HubConfig get hub => widget.hub;
@@ -314,7 +314,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (!await Online.instance.start()) return;
       final c = await TourneyService.instance.api.trophies().timeout(const Duration(seconds: 8));
       final f = [for (final x in c.cosmetics) if (x.startsWith('frame_')) x];
-      if (f.isNotEmpty && mounted) setState(() => _frame = f.first);
+      if (f.isNotEmpty && mounted) setState(() => _avatarFrame = f.first);
     } catch (_) {/* çevrimdışı: varsayılan çerçeve */}
   }
 
@@ -2055,7 +2055,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         colors: p.heroBg,
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          RdAvatar(_playerName, size: 72, frame: _frame),
+          RdAvatar(_playerName, size: 72, frame: _avatarFrame),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
