@@ -189,6 +189,11 @@ void main() {
         await _settle(tester);
         expect(find.byKey(const ValueKey('rd-home')), findsOneWidget);
         expect(find.textContaining('Taktemur'), findsNothing);
+        // İlk açılışta ses eklentisinin (test ortamında olmayan) olay kanalı
+        // hataları birikir; ekran denetimi bundan sonra başlar.
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await _settle(tester);
+        tester.takeException();
         final ctx = tester.element(find.byKey(const ValueKey('rd-shell')));
         for (final screen in ['explore', 'collection', 'profile', 'home']) {
           await rdDebugOpen(ctx, screen);
