@@ -169,9 +169,14 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   @override
   Widget build(BuildContext context) {
     final app = ref.watch(appStateProvider);
-    final colors = Palettes.theme(_spec.mode == GameModeId.campaign
-        ? _spec.theme
-        : Palettes.themeIndex(app.save.activeTheme));
+    final look = StudioLook.of(context);
+    // Yeni tasarım: oyun zemini merkezin renginde ve dokusunda; oyuncu bir
+    // tema seçtiyse (Seçim > Tema) o tema kullanılır.
+    final colors = look.redesign && app.save.activeTheme == 'theme_0'
+        ? look.background
+        : Palettes.theme(_spec.mode == GameModeId.campaign && !look.redesign
+            ? _spec.theme
+            : Palettes.themeIndex(app.save.activeTheme));
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -189,9 +194,9 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
             child: IconButton(
               tooltip: app.t('pause'),
               style: IconButton.styleFrom(
-                backgroundColor: Colors.black.withValues(alpha: 0.30),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                backgroundColor: look.redesign ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.30),
+                side: BorderSide(color: Colors.white.withValues(alpha: look.redesign ? 0.18 : 0.25)),
+                shape: look.redesign ? const CircleBorder() : RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               icon: const Icon(Icons.pause_rounded),
               onPressed: () => _pause(app),
@@ -224,7 +229,16 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         ),
         body: ThemedBackground(
           colors: colors,
-          child: SafeArea(child: _body(app)),
+          child: look.pattern == null
+              ? SafeArea(child: _body(app))
+              : Stack(children: [
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(painter: StudioPatternPainter(look.pattern!, Colors.white.withValues(alpha: 0.05))),
+                    ),
+                  ),
+                  SafeArea(child: _body(app)),
+                ]),
         ),
       ),
     );

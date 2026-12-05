@@ -36,6 +36,10 @@ class StudioLook extends ThemeExtension<StudioLook> {
   final Color? border;
   final bool italic;
 
+  /// Oyun zemininin dokusu (yeni tasarım): 'felt' (çuha), 'grid' (ızgara),
+  /// 'paper' (kâğıt), 'dots' (nokta); null: düz.
+  final String? pattern;
+
   const StudioLook({
     this.background = const [Color(0xFF2A1A6E), Color(0xFF15104A), Color(0xFF0B0A2E)],
     this.accent = const Color(0xFF2FD3F5),
@@ -47,6 +51,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
     this.cardColors,
     this.border,
     this.italic = false,
+    this.pattern,
   });
 
   /// Yeni tasarım paleti etkin mi.
@@ -146,6 +151,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
     cardColors: cardColors,
     border: border,
     italic: italic,
+    pattern: pattern,
   );
 
   @override
@@ -164,6 +170,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
       cardColors: t < 0.5 ? cardColors : other.cardColors,
       border: t < 0.5 ? border : other.border,
       italic: t < 0.5 ? italic : other.italic,
+      pattern: t < 0.5 ? pattern : other.pattern,
     );
   }
 
@@ -177,6 +184,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
       other.onButton == onButton &&
       other.border == border &&
       other.italic == italic &&
+      other.pattern == pattern &&
       _sameList(other.background, background) &&
       _sameList(other.button ?? const [], button ?? const []) &&
       _sameList(other.cardColors ?? const [], cardColors ?? const []);

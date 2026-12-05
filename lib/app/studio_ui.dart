@@ -755,3 +755,57 @@ class StudioSheetTitle extends StatelessWidget {
     );
   }
 }
+
+
+/// Oyun zemininin dokusu (yeni tasarım: çuha, ızgara, kâğıt, nokta).
+class StudioPatternPainter extends CustomPainter {
+  final String pattern;
+  final Color tint;
+  const StudioPatternPainter(this.pattern, this.tint);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()..color = tint;
+    switch (pattern) {
+      case 'felt':
+        // Çuha: ince, sık çapraz lif çizgileri ve ortada hafif ışık.
+        p
+          ..strokeWidth = 1
+          ..color = tint.withValues(alpha: tint.a * 0.6);
+        for (double x = -s.height; x < s.width; x += 6) {
+          canvas.drawLine(Offset(x, 0), Offset(x + s.height, s.height), p);
+        }
+        canvas.drawRect(
+          Offset.zero & s,
+          Paint()
+            ..shader = RadialGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.black.withValues(alpha: 0.25)])
+                .createShader(Offset.zero & s),
+        );
+        break;
+      case 'grid':
+        p.strokeWidth = 1;
+        for (double x = 0; x < s.width; x += 28) {
+          canvas.drawLine(Offset(x, 0), Offset(x, s.height), p);
+        }
+        for (double y = 0; y < s.height; y += 28) {
+          canvas.drawLine(Offset(0, y), Offset(s.width, y), p);
+        }
+        break;
+      case 'paper':
+        p.strokeWidth = 1;
+        for (double y = 34; y < s.height; y += 30) {
+          canvas.drawLine(Offset(0, y), Offset(s.width, y), p);
+        }
+        break;
+      default:
+        for (double y = 12; y < s.height; y += 26) {
+          for (double x = 12; x < s.width; x += 26) {
+            canvas.drawCircle(Offset(x, y), 1.4, p);
+          }
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(StudioPatternPainter o) => o.pattern != pattern || o.tint != tint;
+}

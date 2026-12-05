@@ -227,6 +227,7 @@ class ApprovedHubStyle {
   final List<Color>? rdCard;
   final Color? rdBorder;
   final bool rdItalic;
+  final String? rdPattern;
 
   const ApprovedHubStyle({
     this.background = const [Color(0xFF2A1A6E), Color(0xFF15104A), Color(0xFF0B0A2E)],
@@ -251,6 +252,7 @@ class ApprovedHubStyle {
     this.rdCard,
     this.rdBorder,
     this.rdItalic = false,
+    this.rdPattern,
   });
 }
 
@@ -268,6 +270,7 @@ extension ApprovedLook on ApprovedHubStyle {
         cardColors: rdCard,
         border: rdBorder,
         italic: rdItalic,
+        pattern: rdPattern,
       );
 }
 

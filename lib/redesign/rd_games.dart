@@ -82,8 +82,25 @@ ApprovedHubStyle rdLookStyle(RdDesign d, ApprovedHubStyle base) {
     rdCard: cards,
     rdBorder: p.lightCard ? Colors.white.withValues(alpha: 0.45) : p.border.withValues(alpha: 0.7),
     rdItalic: d.italic,
+    rdPattern: _rdPatterns[d.hubId] ?? 'dots',
   );
 }
+
+/// Oyun zemininin dokusu (tasarımdaki oyun ekranı örneklerine göre).
+const _rdPatterns = {
+  'merkez-kart-oyunlari': 'felt',
+  'merkez-masa-oyunlari': 'felt',
+  'merkez-blok-oyunlari': 'grid',
+  'merkez-arcade-klasikleri': 'grid',
+  'merkez-bulmaca-oyunlari': 'grid',
+  'merkez-eslestirme-oyunlari': 'dots',
+  'merkez-kelime-oyunlari': 'paper',
+  'merkez-egitim-ve-yasam': 'paper',
+  'merkez-ozgun-oyunlar': 'paper',
+  'merkez-verimlilik': 'paper',
+  'merkez-bosta-ve-simulasyon': 'felt',
+  'merkez-strateji-ve-roguelike': 'grid',
+};
 
 /// Giriş (açılış) ekranı: büyük merkez adı, çizim, alt başlık, "Başla".
 class RdSplashPage extends StatelessWidget {
@@ -2795,7 +2812,8 @@ extension _RdDebug on _RdGameShellState {
         unawaited(_push((c) => _specialPage()));
         break;
       case 'play':
-        final st = await widget.services.stateFor(g);
+      case 'play2':
+        final st = await widget.services.stateFor(screen == 'play2' && feat.length > 1 ? feat[1] : g);
         if (!mounted) return;
         unawaited(Navigator.of(context).push(MaterialPageRoute<RoundResult>(
           builder: (_) => ProviderScope(
