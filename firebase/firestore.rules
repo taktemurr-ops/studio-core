@@ -10,7 +10,8 @@ rules_version = '2';
 // lig puanı, hediye sayaçları, satın alma defteri) yalnızca Cloud Functions
 // yazar (firebase/functions; Admin SDK kuralları atlar): istemci bu
 // alanlara doğrudan yazamaz. Sunucu koleksiyonları (limits, flags, mod,
-// results, purchases, mail) istemciye tamamen kapalıdır; config yalnız okunur.
+// results, purchases, mail, tourneyPrivate) istemciye tamamen kapalıdır;
+// config yalnız okunur. Turnuva sonuçları ve ödülleri yalnız sunucuda yazılır.
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
@@ -484,6 +485,43 @@ service cloud.firestore {
                               && optStr(request.resource.data, 'id', 40)
                               && (!('ts' in request.resource.data) || request.resource.data.ts is int);
       }
+    }
+
+    // ------------------------------------------------------- ödüllü turnuva
+    // Ücretsiz giriş; ödüller yalnız oyun içi (rozet, unvan, kozmetik, sezon
+    // puanı), parasal değeri yok. Turnuva belgesi, kayıtlar (puan tablosu),
+    // sayılan maçlar, ödüller ve sezon sıralaması YALNIZ sunucuda yazılır
+    // (tournamentJoin / tournamentReportMatch / tournamentSchedule /
+    // tournamentFinalize). İstemci okur, hiçbir sonucu yazamaz ya da silemez.
+    match /tournaments/{tid} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /entries/{uid} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+      // Sayılan maçlar (çift saymaya karşı): istemciye kapalı.
+      match /games/{matchId} {
+        allow read, write: if false;
+      }
+    }
+    // Rakip sayaçları (aynı rakiple sınır, Buchholz): istemciye kapalı.
+    match /tourneyPrivate/{id} {
+      allow read, write: if false;
+    }
+    // Kazanılan rozet/unvan/kozmetik: özet herkesçe tek tek okunur (profilde
+    // gösterilebilir), ayrıntı yalnız sahibine; yazma yalnız sunucuda.
+    match /trophies/{uid} {
+      allow get: if signedIn();
+      allow list, write: if false;
+      match /items/{tid} {
+        allow read: if me(uid);
+        allow write: if false;
+      }
+    }
+    match /seasons/{board}/standings/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     // Şikâyetler: yalnızca yazılır; Firebase konsolundan okunur.

@@ -524,6 +524,52 @@ describe('aile panosu (family_boards)', () => {
   });
 });
 
+describe('ödüllü turnuva (yalnız sunucu yazar)', () => {
+  const TID = 'd_2026-12-05_oyun-pisti';
+  beforeEach(async () => {
+    await seed(async (f) => {
+      await setDoc(doc(f, 'tournaments', TID), { gameId: 'oyun-pisti', seats: 2, status: 'open', players: 1 });
+      await setDoc(doc(f, 'tournaments', TID, 'entries', A), { uid: A, name: 'A', pts: 4, w: 1, n: 1 });
+      await setDoc(doc(f, 'tournaments', TID, 'games', 'm1'), { credited: { [A]: 4 } });
+      await setDoc(doc(f, 'tourneyPrivate', `${TID}_${A}`), { uid: A, opp: { [B]: 1 } });
+      await setDoc(doc(f, 'trophies', A), { uid: A, badges: { gold: 1 } });
+      await setDoc(doc(f, 'trophies', A, 'items', TID), { badge: 'gold', rank: 1 });
+      await setDoc(doc(f, 'seasons', '2026-12_all', 'standings', A), { uid: A, pts: 30 });
+    });
+  });
+
+  it('turnuvalar ve puan tablosu okunur; istemci hiçbir sonucu yazamaz', async () => {
+    await assertSucceeds(getDoc(doc(db(B), 'tournaments', TID)));
+    await assertSucceeds(getDocs(collection(db(B), 'tournaments', TID, 'entries')));
+    await assertFails(getDoc(doc(anon(), 'tournaments', TID)));
+    await assertFails(setDoc(doc(db(A), 'tournaments', 'd_2026-12-06_oyun-pisti'), { gameId: 'oyun-pisti' }));
+    await assertFails(updateDoc(doc(db(A), 'tournaments', TID), { status: 'done' }));
+    await assertFails(setDoc(doc(db(A), 'tournaments', TID, 'entries', A), { uid: A, pts: 999 }));
+    await assertFails(updateDoc(doc(db(A), 'tournaments', TID, 'entries', A), { pts: increment(10) }));
+    await assertFails(setDoc(doc(db(B), 'tournaments', TID, 'entries', B), { uid: B, pts: 0 }));
+    await assertFails(deleteDoc(doc(db(A), 'tournaments', TID, 'entries', A)));
+  });
+
+  it('sayılan maçlar ve rakip sayaçları istemciye kapalı', async () => {
+    await assertFails(getDoc(doc(db(A), 'tournaments', TID, 'games', 'm1')));
+    await assertFails(setDoc(doc(db(A), 'tournaments', TID, 'games', 'm2'), { credited: { [A]: 4 } }));
+    await assertFails(getDoc(doc(db(A), 'tourneyPrivate', `${TID}_${A}`)));
+    await assertFails(setDoc(doc(db(A), 'tourneyPrivate', `${TID}_${A}`), { opp: {} }));
+  });
+
+  it('ödüller ve sezon: okunur, yazılamaz; ayrıntı yalnız sahibine', async () => {
+    await assertSucceeds(getDoc(doc(db(B), 'trophies', A)));
+    await assertFails(getDocs(collection(db(B), 'trophies')));
+    await assertFails(setDoc(doc(db(A), 'trophies', A), { badges: { gold: 99 } }));
+    await assertFails(updateDoc(doc(db(A), 'trophies', A), { cosmetics: arrayUnion('table_gold') }));
+    await assertSucceeds(getDoc(doc(db(A), 'trophies', A, 'items', TID)));
+    await assertFails(getDoc(doc(db(B), 'trophies', A, 'items', TID)));
+    await assertFails(setDoc(doc(db(A), 'trophies', A, 'items', 'w_2026-W49_oyun-pisti'), { badge: 'gold' }));
+    await assertSucceeds(getDocs(collection(db(B), 'seasons', '2026-12_all', 'standings')));
+    await assertFails(setDoc(doc(db(A), 'seasons', '2026-12_all', 'standings', A), { uid: A, pts: 9999 }));
+  });
+});
+
 describe('tanımsız koleksiyonlar', () => {
   it('varsayılan olarak kapalı', async () => {
     await assertFails(setDoc(doc(db(A), 'admin', 'x'), { a: 1 }));

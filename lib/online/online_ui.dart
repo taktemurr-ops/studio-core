@@ -26,8 +26,13 @@ import 'social.dart';
 import 'social_texts.dart';
 import 'deep_links.dart';
 import 'push.dart';
+import 'server_api.dart';
 import 'firebase_backend.dart';
 import 'social_ui.dart';
+import 'tournament_models.dart';
+import 'tournament_service.dart';
+import 'tournament_texts.dart';
+import 'tournament_ui.dart';
 
 const avatars = ['🦊', '🐼', '🦁', '🐯', '🐻', '🐨', '🐸', '🐵', '🦉', '🦅', '🐬', '🐢', '🦄', '🐝', '🐙', '🦋', '🌟', '🍀', '⚽', '🎲', '♟️', '🃏', '🎯', '🎸'];
 
@@ -258,6 +263,43 @@ Future<void> openOnline(BuildContext context, AppState app) async {
   await Navigator.push(context, MaterialPageRoute(builder: (_) => OnlineLobby(app: app)));
 }
 
+/// Bu oyunun ödüllü turnuvaları (ücretsiz giriş; ödüller yalnız oyun içi).
+/// Çocuk oyunlarında ve çocuk merkezinde yoktur.
+Future<void> openTournaments(BuildContext context, AppState app) async {
+  if (app.config.kidsMode || !tourneyAllowedHere()) return;
+  if (!await _ensureOnline(context, app) || !context.mounted) return;
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TourneyListScreen(
+        gameIds: [app.config.gameId],
+        lang: app.strings.lang,
+        gameTitle: (_) => app.title,
+        onPlay: (c, t) => playTournamentMatch(c, app, t),
+      ),
+    ),
+  );
+}
+
+/// Turnuva maçı: hızlı eşleşme yalnız turnuva havuzunda (sürüm anahtarına
+/// havuz etiketi eklenir). En az iki gerçek oyuncu oturunca boş koltuklara
+/// bot oturur; tek başına bekleyen masa botlarla başlamaz (sayılmaz).
+Future<void> playTournamentMatch(BuildContext context, AppState app, TourneyInfo t) async {
+  if (!await _ensureOnline(context, app) || !context.mounted) return;
+  final b = Online.instance.backend!;
+  final rating = Online.instance.profile?.ratingFor(t.gameId) ?? 1000;
+  TourneyService.instance.remember(t);
+  final OnlineMatch m;
+  try {
+    m = await b.quickMatch(t.gameId, t.seats, rating, version: tourneyVersion(onlineVersionOf(app), t.tag));
+  } on OnlineVersionMismatch {
+    if (context.mounted) showToast(context, netUpdateNeeded(app.strings.lang));
+    return;
+  }
+  if (!context.mounted) return;
+  await Navigator.push(context, MaterialPageRoute(builder: (_) => WaitingRoom(app: app, match: m, quick: true, minHumans: 2)));
+}
+
 class OnlineLobby extends StatefulWidget {
   final AppState app;
   const OnlineLobby({super.key, required this.app});
@@ -419,6 +461,17 @@ class _OnlineLobbyState extends State<OnlineLobby> {
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AsyncGamesScreen(app: app))),
                 ),
               ),
+            if (TourneyService.supports(gameId) && ServerApi.enabled && tourneyAllowedHere())
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('lobby-tournaments'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  icon: const Icon(Icons.emoji_events_rounded),
+                  label: Text('${tnx(app.strings.lang, 'Prize Tournaments')} · ${tnx(app.strings.lang, 'Free entry')}'),
+                  onPressed: _busy ? null : () => openTournaments(context, app),
+                ),
+              ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(app.t('private_table')),
@@ -511,7 +564,10 @@ class WaitingRoom extends StatefulWidget {
   /// Hızlı eşleşme: 15 saniyede kimse gelmezse boş koltuklara bot oturur.
   /// Açılan masalar ise arkadaşlar ve listeden gelenler için bekler.
   final bool quick;
-  const WaitingRoom({super.key, required this.app, required this.match, this.quick = false});
+
+  /// Botla başlamak için masadaki en az gerçek oyuncu (turnuva masası: 2).
+  final int minHumans;
+  const WaitingRoom({super.key, required this.app, required this.match, this.quick = false, this.minHumans = 1});
 
   @override
   State<WaitingRoom> createState() => _WaitingRoomState();
@@ -542,7 +598,8 @@ class _WaitingRoomState extends State<WaitingRoom> {
           DateTime.now().difference(opened).inSeconds >= 15 &&
           m.isHost &&
           m.status == MatchStatus.waiting &&
-          !_private) {
+          !_private &&
+          _humans >= widget.minHumans) {
         unawaited(m.fillWithBotsAndStart().catchError((Object _) {}));
       }
     });
@@ -550,6 +607,9 @@ class _WaitingRoomState extends State<WaitingRoom> {
   }
 
   bool get _private => m.private;
+
+  /// Masadaki gerçek oyuncular (botlar hariç).
+  int get _humans => m.seats.where((s) => !s.bot).length;
 
   void _check() {
     if (!mounted) return;
@@ -651,7 +711,10 @@ class _WaitingRoomState extends State<WaitingRoom> {
             ),
             const SizedBox(height: 8),
           ],
-          if (m.isHost)
+          if (_humans < widget.minHumans)
+            Text(tnx(app.strings.lang, 'Waiting for another player from the tournament…'),
+                key: const ValueKey('tourney-waiting'), textAlign: TextAlign.center),
+          if (m.isHost && _humans >= widget.minHumans)
             OutlinedButton.icon(
               icon: const Icon(Icons.smart_toy),
               label: Text(app.t('start_with_bots')),

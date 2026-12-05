@@ -401,6 +401,114 @@ describe('hesap silme', () => {
   });
 });
 
+describe('ödüllü turnuva (ücretsiz giriş, sonuç sunucuda)', () => {
+  const T = () => require('./lib/tournament.js');
+  let tid, tag;
+  async function pistiMatch(id, { moves = 10, v, createdAgo = 120, winner = 0, seats = [A, B], priv = false } = {}) {
+    const now = Date.now();
+    await db.doc(`matches/${id}`).set({
+      gameId: 'oyun-pisti', size: 2, status: 'done', winner, private: priv, v: v ?? `3.1~t${tag}`,
+      created: Timestamp.fromMillis(now - createdAgo * 1000),
+      seats: seats.map((u) => ({ uid: u.uid })), uids: seats.map((u) => u.uid), beats: {},
+    });
+    for (let n = 0; n < moves; n++) {
+      await db.doc(`matches/${id}/moves/${String(n).padStart(6, '0')}`).set({
+        n, seat: n % 2, move: 'k', by: seats[n % 2].uid, ts: Timestamp.fromMillis(now - (moves - n) * 1000),
+      });
+    }
+  }
+  beforeEach(async () => {
+    const ids = await T().scheduleTournaments();
+    tid = ids.find((x) => x.startsWith('d_') && x.endsWith('_oyun-pisti'));
+    tag = (await db.doc(`tournaments/${tid}`).get()).get('tag');
+  });
+
+  it('zamanlama: günlük/haftalık (bugün + sonraki) turnuvalar bir kez oluşur; liste döner', async () => {
+    const again = await T().scheduleTournaments();
+    assert.equal(again.length, 12);
+    assert.equal((await db.collection('tournaments').get()).size, 12);
+    const r = await call('tournamentList', { gameIds: ['oyun-pisti'] }, A);
+    assert.ok(r.items.some((t) => t.id === tid && t.noCash === true && t.prizes.length === 5));
+    assert.ok(r.items.every((t) => t.gameId === 'oyun-pisti'));
+    assert.equal((await call('tournamentList', { gameIds: ['../x'] }, A)).error, 'INVALID_ARGUMENT');
+  });
+
+  it('kayıt ücretsiz ve bir kez; profilsiz kayıt reddedilir', async () => {
+    assert.deepEqual(await call('tournamentJoin', { tid }, A), { joined: true, tag });
+    assert.deepEqual(await call('tournamentJoin', { tid }, A), { joined: false, tag });
+    assert.equal((await db.doc(`tournaments/${tid}`).get()).get('players'), 1);
+    await db.doc(`users/${C.uid}`).set({ uid: C.uid, name: '', avatar: 0, rating: {}, gifts: {} });
+    assert.equal((await call('tournamentJoin', { tid }, C)).error, 'FAILED_PRECONDITION');
+    assert.equal((await call('tournamentJoin', { tid: 'd_2020-01-01_oyun-pisti' }, A)).error, 'NOT_FOUND');
+  });
+
+  it('maç: havuzdan ve sunucu doğrulamasıyla sayılır, bir kez; kısa/havuz dışı/özel maç sayılmaz', async () => {
+    await call('tournamentJoin', { tid }, A);
+    await call('tournamentJoin', { tid }, B);
+    await pistiMatch('t1');
+    assert.deepEqual(await call('tournamentReportMatch', { tid, matchId: 't1' }, A), { status: 'counted', gained: 4, pts: 4, n: 1 });
+    assert.equal((await call('tournamentReportMatch', { tid, matchId: 't1' }, A)).status, 'done');
+    assert.deepEqual(await call('tournamentReportMatch', { tid, matchId: 't1' }, B), { status: 'counted', gained: 1, pts: 1, n: 1 });
+    const ea = (await db.doc(`tournaments/${tid}/entries/${A.uid}`).get()).data();
+    assert.equal(ea.pts, 4);
+    assert.equal(ea.w, 1);
+    assert.equal((await db.doc(`tournaments/${tid}`).get()).get('games'), 1);
+    // Kayıtsız, havuz dışı, özel masa, kısa maç.
+    assert.equal((await call('tournamentReportMatch', { tid, matchId: 't1' }, C)).status, 'notjoined');
+    await pistiMatch('t2', { v: '3.1' });
+    assert.equal((await call('tournamentReportMatch', { tid, matchId: 't2' }, A)).reason, 'pool');
+    await pistiMatch('t3', { priv: true });
+    assert.equal((await call('tournamentReportMatch', { tid, matchId: 't3' }, A)).reason, 'private');
+    await pistiMatch('t4', { moves: 3 });
+    assert.equal((await call('tournamentReportMatch', { tid, matchId: 't4' }, A)).reason, 'short');
+    assert.ok((await db.collection('flags').where('kind', '==', 'tourney-short').get()).size >= 1);
+  });
+
+  it('aynı rakiple sınır; bitişte sıralama ve ödüller bir kez (idempotent)', async () => {
+    await call('tournamentJoin', { tid }, A);
+    await call('tournamentJoin', { tid }, B);
+    for (const id of ['c1', 'c2', 'c3', 'c4']) {
+      await pistiMatch(id);
+      await call('tournamentReportMatch', { tid, matchId: id }, A);
+      await call('tournamentReportMatch', { tid, matchId: id }, B);
+    }
+    const capped = await call('tournamentReportMatch', { tid, matchId: 'c4' }, A);
+    assert.equal(capped.status, 'done');
+    assert.equal(capped.gained, 0);
+    const ea = (await db.doc(`tournaments/${tid}/entries/${A.uid}`).get()).data();
+    assert.equal(ea.n, 3);
+    assert.equal(ea.pts, 12);
+
+    // Süre doldu: sonuçlandır.
+    const past = Date.now() - 2 * 3600_000;
+    await db.doc(`tournaments/${tid}`).update({ start: Timestamp.fromMillis(past - 86400_000), end: Timestamp.fromMillis(past) });
+    assert.equal(await T().finalizeTournament(tid), true);
+    assert.equal(await T().finalizeTournament(tid), false);
+    const t = (await db.doc(`tournaments/${tid}`).get()).data();
+    assert.equal(t.status, 'done');
+    assert.equal(t.final[0].uid, A.uid);
+    assert.equal(t.final[0].badge, 'gold');
+    const ta = (await db.doc(`trophies/${A.uid}`).get()).data();
+    assert.equal(ta.badges.gold, 1);
+    assert.ok(ta.titles.includes('title_daily_champion'));
+    assert.ok(ta.cosmetics.includes('frame_laurel'));
+    assert.equal((await db.doc(`trophies/${B.uid}`).get()).get('badges').silver, 1);
+    assert.equal((await db.doc(`trophies/${A.uid}/items/${tid}`).get()).get('rank'), 1);
+    const season = t.season;
+    assert.equal((await db.doc(`seasons/${season}_all/standings/${A.uid}`).get()).get('pts'), 30);
+    assert.equal((await db.doc(`seasons/${season}_oyun-pisti/standings/${B.uid}`).get()).get('pts'), 20);
+    // Bitmiş turnuvaya maç sayılmaz.
+    await pistiMatch('c5');
+    assert.equal((await call('tournamentReportMatch', { tid, matchId: 'c5' }, A)).status, 'late');
+    // Hesap silinince turnuva kayıtları ve ödüller gider.
+    const { forgetUser } = require('./lib/common.js');
+    await forgetUser(A.uid);
+    assert.equal((await db.doc(`tournaments/${tid}/entries/${A.uid}`).get()).exists, false);
+    assert.equal((await db.doc(`trophies/${A.uid}`).get()).exists, false);
+    assert.equal((await db.doc(`seasons/${season}_all/standings/${A.uid}`).get()).exists, false);
+  });
+});
+
 describe('feedbackMail', () => {
   it('geri bildirim e-postası: konu, Reply-To; ekran görüntüsü sunucuda tutulmaz', async () => {
     await db.doc('feedback/f1').set({

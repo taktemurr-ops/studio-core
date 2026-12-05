@@ -144,4 +144,7 @@ export async function forgetUser(uid: string): Promise<void> {
   for (const x of p.docs) await x.ref.update({ uid: null });
   const f = await d.collection('flags').where('uid', '==', uid).get();
   for (const x of f.docs) await x.ref.delete();
+  // Turnuva kayıtları, ödüller ve sezon satırları (döngüsel içe aktarma olmasın diye geç yüklenir).
+  const { forgetTournaments } = await import('./tournament');
+  await forgetTournaments(uid);
 }
