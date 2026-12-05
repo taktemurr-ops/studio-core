@@ -433,7 +433,7 @@ async function lastMoveN(tx: Transaction, matchId: string): Promise<number> {
  */
 export async function golgeAct(
   uid: string,
-  data: { matchId: unknown; op: unknown; target?: unknown },
+  data: { matchId: unknown; op: unknown; target?: unknown; seat?: unknown },
   now: () => number = () => Date.now(),
 ): Promise<Record<string, unknown>> {
   const matchId = str(data.matchId, /^[A-Za-z0-9]{1,64}$/, 'matchId');
@@ -457,6 +457,8 @@ export async function golgeAct(
     if (seats.length < 5 || seats.length > DECK) fail('failed-precondition', 'size');
     const me = seats.findIndex((s) => s.uid === uid);
     if (me < 0) fail('permission-denied', 'member');
+    // İstemcinin sandığı koltuk (isteğe bağlı): uyuşmazsa eski masa görüntüsü.
+    if (data.seat !== undefined && data.seat !== me) fail('failed-precondition', 'seat');
     const playing = m.get('status') === 'playing';
     const sec = await tx.get(sref);
     const raw = sec.get('st') as string | undefined;

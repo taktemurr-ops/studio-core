@@ -331,6 +331,8 @@ describe('golgeAct (Köylüler ve Gölgeler: gizli roller sunucuda)', () => {
     assert.equal((await call('golgeAct', { matchId: '../x', op: 'join' }, A)).error, 'INVALID_ARGUMENT');
     assert.equal((await call('golgeAct', { matchId: 'k2', op: 'peek' }, A)).error, 'INVALID_ARGUMENT');
     assert.equal((await call('golgeAct', { matchId: 'k2', op: 'n', target: 99 }, A)).error, 'INVALID_ARGUMENT');
+    assert.equal((await call('golgeAct', { matchId: 'k2', op: 'join', seat: 1 }, A)).error, 'FAILED_PRECONDITION');
+    assert.equal((await call('golgeAct', { matchId: 'k2', op: 'join', seat: 0 }, A)).me.seat, 0);
     assert.equal((await call('golgeAct', { matchId: 'k2', op: 'join' }, null)).error, 'UNAUTHENTICATED');
     assert.equal(typeof (await call('golgeAct', { matchId: 'k2', op: 'state' }, A, { appCheck: false })).me.role, 'number');
     assert.equal((await call('golgeDealRoles', { matchId: 'k2' }, A)).error, 'FAILED_PRECONDITION');
