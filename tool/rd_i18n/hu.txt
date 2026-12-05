@@ -1,0 +1,428 @@
+3 csillag
+3D
+Nyugodtabb játék
+Minden nap új kártyakihívás
+Minden nap új ritmuskihívás
+Minden nap új szókihívás!
+Igazi kihívás
+Névjegy
+Az alkalmazásról
+A játékról
+Eredmények
+Akció
+Aktív napok
+Alkalmazkodó nehézség
+Hozzáadás
+Csapat hozzáadása
+Beállítás
+A számítógép ellen
+Célzás
+Összes
+Stúdiónk összes játék- és alkalmazásközpontja
+Elemzés
+Animált
+Válaszolj egyszerre az ellenfeleddel, és szerezz előnyt!
+Alkalmazásinfó
+Megjelenés
+Alkalmaz
+Művészet
+Automatikus
+Vissza a kezdőlapra
+Hátterek
+Biztonsági mentés
+Jelvények
+Kiegyensúlyozott nehézség
+Csata
+Legjobb pontszám
+Agy
+Eszközök böngészése kategóriánként
+Építés
+Építs, termelj, fejlődj!
+Számítási előzmények
+Kártyajáték-központ
+Kártyák
+Kategóriák
+Bajnok
+Név módosítása
+Változtasd meg eszközöd összképét
+Sakkfeladványok
+Választás
+Kategória választása
+Gyakorlat választása
+Média választása
+Ellenfél választása
+Futam választása
+Téma választása
+Témakör választása
+Edzés választása
+Műhely választása
+Minta választása
+Dallam választása
+Válassz játékmódot
+Válassz és játssz
+Válassz nehézséget
+Válaszd ki a kategóriát, amelyben játszani szeretnél
+Válaszd ki a nehézségi szintet.
+Válaszd ki a témát, amelyet felfedeznél.
+Válaszd ki a műhelyt a játékhoz
+Jutalom átvétele
+Átvéve
+Klasszikus
+Klasszikus játék
+Klasszikus arcade játékok egy alkalmazásban!
+Klasszikus társasjátékok egy alkalmazásban
+Gyűjtemény
+Hamarosan
+Befejezés
+Teljesítsd a napi küldetéseket, és vedd át a jutalmad!
+Teljesíts rendeléseket, és nyerj különleges jutalmakat.
+Végezd el a mai gyakorlatokat
+Teljesítsd napi küldetéseidet, és nyerj jutalmakat!
+Kész!
+Teljesítve
+Teljesített pályák
+Gratulálunk!
+Folytatás
+Kézművesség
+Hozd létre a csapatokat a játékhoz.
+Vágás
+Kultúra
+Napi
+A nap ajánlata
+Napi célok
+Napi küldetések
+Napi program
+Napi haladás
+Napi ritmus
+Napi sorozat
+Adatok és adatvédelem
+Leírás
+Nehézség
+Nehézségi szint
+Fedezd fel az összes kártyajátékot
+Fedezd fel az összes játékot
+Fedezd fel az összes eszközt, adj hozzá kedvenceket
+Fedezd fel az arcade klasszikusokat
+Fedezz fel társasjátékokat, adj hozzá kedvenceket
+Fedezz fel pénzügyi és számolóeszközöket.
+Fedezz fel játékokat, adj hozzá kedvenceket
+Fedezz fel egészség- és fitneszeszközöket
+Fedezz fel zenei és ritmusjátékokat
+Fedezz fel új játékokat
+Fedezz fel termelékenységi eszközöket.
+Kész
+Kész!
+Korábban
+Megszerzett
+Könnyű
+Szerkesztés • Alkotás • Javítás
+Effekt
+Végtelen játék
+Mindennapok
+Mindennapi pénzügyi, számoló- és pénzkezelő eszközök egy helyen.
+Minden, amit elmentettél
+Gyakorlási előzmények
+Gyakorlat eredménye
+Tapasztalat
+Szakértő
+Felfedezés
+Család
+Családi verseny
+Vetélkedés az egész családnak, móka és meglepetésjátékok!
+Gyors
+Gyors tempó
+Kedvenc témák
+Kedvenc eszközök
+Kedvencek
+Kiemelt
+Szűrés
+Keresés
+Találd meg a lépéseket, csiszold a taktikád.
+Fejezz be egy játékot, hogy feloldd a matricáját.
+Fókusz
+Mappa
+Mappák
+Csak tájékoztató jellegű.
+Vicces kérdések
+Vidám társasági játékok családdal és barátokkal
+Játékmenü
+Játékmód
+Játékbeállítások
+Játék beállításai
+Játékok
+Lejátszott játékok
+Általános
+Célkövetés
+Célok
+Remek!
+Találgatás
+Útmutató
+A leosztás eredménye
+Praktikus mindennapi eszközök egy alkalmazásban
+Nehéz
+Nehéz pályák
+Nehéz mód
+Egészség és fitnesz
+Egészség- és fitneszközpont
+Szia!
+Súgó
+Tippek
+Előzmények
+Kezdőlap
+Hogyan kell játszani
+Hogyan kell játszani?
+Ikonok
+Interaktív
+Meghívás
+Tárgyak
+Folytasd az agytornát
+Konyha
+Tudás
+Ranglista
+Tanulás
+Tanulj, játssz, fedezz fel!
+Tanulási terület
+Tanulás • Tervezés • Életvezetési eszközök
+Pálya
+Pálya teljesítve!
+Pályatérkép
+Pályamód
+Pálya teljesítve
+{0}. pálya
+Pályák
+Hallgatás
+Listák
+Zárolva
+Napló
+Logika
+Alacsony töltöttség
+Mahjong
+Kezeld a mai teendőidet.
+Kézi
+Sok téma
+Mester
+Mesterpontok
+Mesterfa
+Párosítás
+Mérkőzés eredménye
+Párosíts és játssz
+Párosíts, rendezz, nyerj!
+Matek
+Labirintus
+Jelentés
+Mechanikák
+Médiaeszközök
+Közepes
+Memória
+Mini
+Küldetések
+Mód
+Több
+További alkalmazásaink
+Lépések
+Zene- és ritmusközpont
+Játékaim
+Céljaim
+Előzményeim
+Projektjeim
+Alkotásaim
+Természet
+Új játék
+Új témák, háttérképek és más
+Következő pálya
+Nincs találat
+Most nem
+Jegyzetek
+Értesítési beállítások
+Értesítések
+Szám
+Online ellenfél
+Megnyitás
+Újra megnyitás
+Megnyitás az áruházban
+Rendelési tábla
+Anatólia ihlette eredeti játékok
+Alkalmazásaink
+Játékaink
+Áttekintés
+Szülői panel
+Minták
+A személyre szabás mestere
+Szabd személyre eszközödet a saját módodon
+Válaszd a célodhoz illő részt
+Válaszd ki az ellenfeled
+Tervezés
+Tervezz, jegyzetelj, kövesd nyomon, és érj el többet.
+Játék
+Újra
+Játékelőzmények
+Élő mérkőzés
+Játék egy baráttal
+Játssz, teljesíts küldetéseket, nyerj jutalmakat.
+Játékos
+Játékosok
+Népszerű
+Praktikus
+Gyakorlás
+Termelés
+Termelés kész
+Termelési összegzés
+Haladás
+Haladási jelentés
+Tedd próbára a tudásod
+Rejtvény
+Rejtvény megoldva!
+Rejtvényjáték-központ
+A nap rejtvénye
+Rejtvények
+Gyors
+Gyors játékok
+Gyors jegyzet
+Gyorsindítás
+Érd el gyorsan a használt eszközöket
+Kvízpárbaj
+Kvíz eredménye
+Érd el gyorsan, amit elmentettél.
+Olvasás
+Nemrég megnyitott
+Nemrég játszott
+Rekordok
+Reflex
+Megerősítés
+Emlékeztetők
+Eredmény
+Jutalom
+Jutalmak
+Ritmus
+Ritmuselőzmények
+Ritmuseredmény
+Ellenfél
+Vetélkedés
+Roguelike
+Szerepek
+Kör teljesítve!
+Kör eredménye
+Körpontszámok
+Körök
+Römi
+Futam
+Futam eredménye
+Ugyanaz az eszköz
+Ments el játékokat a szívvel a részletek képernyőn.
+Ments el eszközöket a szívvel a részletek képernyőn.
+Mentve
+Mentett játékok
+Mentett eszközök
+Mentett témák
+Tudomány
+Pontszám
+Pontszám körönként
+Keresés…
+Összes megtekintése
+Kiválasztás
+Nehézség kiválasztása
+Pálya kiválasztása
+Visszajelzés küldése
+Csapatok összeállítása
+Beállítások
+Bolt
+Egyjátékos
+Ügyesség
+Pasziánsz
+Megoldás
+Oldd meg a nap különleges rejtvényét, és tedd a gyűjteményedbe.
+Rendezés
+Hang
+Hang és zene
+Sebesség
+Sport
+Szakaszok
+Normál
+Csillagok
+Szerzett csillagok
+Indítás
+Gyakorlat indítása
+Játék indítása
+Futam indítása
+Verseny indítása
+Mérkőzés indítása linkkel
+Statisztikák
+Statisztika
+Statisztikai összegzés
+Matricaalbum
+Matricák
+Stratégia
+Stratégia- és roguelike-központ
+Összegzés
+TV-távirányító
+Címke
+Jegyzetelés
+Beszélgetés
+{0}. csapat
+Jó játék volt!
+Téma
+Téma előnézete
+A téma kész
+Témák
+Témák és tárgyak, amelyek tetszettek
+Ezen a héten
+Kövek
+Idő
+Felhasznált idő
+Ma
+A nap kihívása
+Mai feladatok
+Eszközkategóriák
+Eszközök
+Használt eszközök
+Eszközök, tartalmak és útmutatók
+Későbbre mentett témák.
+Összes megnyitás
+Város
+Követés
+Edzd az elméd minden nap
+Kvízrajongó
+Próbáld újra, menni fog jobban is!
+Naprakész
+Fejlesztések
+Használati előzmények
+Használat eredménye
+Használati haladás
+Használj ma {0} különböző eszközt
+Használat
+Megjelenítés
+Háttérkép
+Nézés
+Heti aktivitás
+Heti cél
+Szép munka!
+Tippek nélkül
+Szójáték-központ
+Szómester
+Szócsomag
+Alkotás kész
+Alkotás előnézete
+Alkotások
+Műhely
+Műhelygaléria
+Műhelyek
+Világ
+Tegnap
+Nyertél!
+Még nem nyitottál meg semmit.
+Nyertél!
+Jelvényeid és személyes tárgyaid
+Teljesített tartalmaid és jelvényeid.
+Játékaid és haladásod
+Az előzményeid itt gyűlnek, ahogy használod az alkalmazást.
+Mentett és gyakran használt eszközeid
+Mentett játékaid és tárgyaid
+A csapatod tippel
+{0} / 7 nap
+{0} nap
+{0} játék
+{0} perc
+{0} mp
+{0} kiválasztva
+{0} alkalommal
+{0} eszköz

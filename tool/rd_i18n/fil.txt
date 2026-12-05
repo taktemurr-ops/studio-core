@@ -1,0 +1,428 @@
+3 bituin
+3D
+Mas relaks na laro
+Bagong hamon sa baraha araw-araw
+Bagong hamon sa ritmo araw-araw
+Bagong hamon sa salita araw-araw!
+Tunay na hamon
+Tungkol
+Tungkol sa app
+Tungkol sa laro
+Mga nakamit
+Aksyon
+Mga aktibong araw
+Umaangkop na hirap
+Idagdag
+Magdagdag ng koponan
+Ayusin
+Laban sa computer
+Asintahin
+Lahat
+Lahat ng sentro ng laro at app ng aming studio
+Pagsusuri
+May animasyon
+Sumagot kasabay ng karibal at manguna!
+Impormasyon ng app
+Hitsura
+Ilapat
+Sining
+Awtomatiko
+Bumalik sa Home
+Mga background
+Backup
+Mga badge
+Balanseng hirap
+Laban
+Pinakamataas na iskor
+Utak
+Mag-browse ng mga tool ayon sa kategorya
+Magtayo
+Magtayo, gumawa, lumago!
+Kasaysayan ng kalkulasyon
+Sentro ng mga laro sa baraha
+Mga baraha
+Mga kategorya
+Kampeon
+Palitan ang pangalan
+Baguhin ang kabuuang hitsura ng iyong device
+Mga palaisipan sa chess
+Pagpili
+Pumili ng kategorya
+Pumili ng ehersisyo
+Pumili ng media
+Pumili ng kalaban
+Pumili ng takbo
+Pumili ng tema
+Pumili ng paksa
+Pumili ng workout
+Pumili ng workshop
+Pumili ng disenyo
+Pumili ng himig
+Pumili ng mode ng laro
+Pumili at maglaro
+Pumili ng hirap
+Piliin ang kategoryang gusto mong laruin
+Piliin ang antas ng hirap.
+Piliin ang paksang gusto mong tuklasin.
+Piliin ang workshop na lalaruin
+Kunin ang gantimpala
+Nakuha na
+Klasiko
+Klasikong laro
+Mga klasikong arcade sa iisang app!
+Mga klasikong board game sa iisang app
+Koleksiyon
+Malapit na
+Tapusin
+Tapusin ang mga pang-araw-araw na misyon at kunin ang gantimpala!
+Tapusin ang mga order at manalo ng espesyal na gantimpala.
+Tapusin ang mga ehersisyo ngayong araw
+Tapusin ang iyong mga pang-araw-araw na misyon at manalo ng gantimpala!
+Tapos na!
+Natapos
+Mga natapos na level
+Binabati kita!
+Magpatuloy
+Gawang-kamay
+Buuin ang mga koponan para sa laro.
+I-crop
+Kultura
+Araw-araw
+Alok ngayong araw
+Mga layunin ngayong araw
+Mga pang-araw-araw na misyon
+Programa ngayong araw
+Progreso ngayong araw
+Ritmo ng araw
+Sunod-sunod na araw
+Data at privacy
+Ilarawan
+Hirap
+Antas ng hirap
+Tuklasin ang lahat ng laro sa baraha
+Tuklasin ang lahat ng laro
+Tuklasin ang lahat ng tool, magdagdag ng paborito
+Tuklasin ang mga klasikong arcade
+Tuklasin ang mga board game, magdagdag ng paborito
+Tuklasin ang mga tool sa pananalapi at kalkulasyon.
+Tuklasin ang mga laro, magdagdag ng paborito
+Tuklasin ang mga tool sa kalusugan at fitness
+Tuklasin ang mga laro sa musika at ritmo
+Tuklasin ang mga bagong laro
+Tuklasin ang mga tool sa pagiging produktibo.
+Tapos
+Tapos na!
+Mas maaga
+Nakuha
+Madali
+I-edit • Gumawa • Pagandahin
+Epekto
+Walang katapusang laro
+Pang-araw-araw
+Mga pang-araw-araw na tool sa pananalapi, kalkulasyon at pera sa iisang lugar.
+Lahat ng iyong na-save
+Kasaysayan ng ehersisyo
+Resulta ng ehersisyo
+Karanasan
+Eksperto
+Tuklasin
+Pamilya
+Torneo ng pamilya
+Paligsahan para sa buong pamilya, saya at sorpresang laro!
+Mabilis
+Mabilis na takbo
+Mga paboritong tema
+Mga paboritong tool
+Mga paborito
+Tampok
+I-filter
+Hanapin
+Hanapin ang mga tira, hasain ang taktika.
+Tapusin ang isang laro para ma-unlock ang sticker nito.
+Pokus
+Folder
+Mga folder
+Para sa impormasyon lamang.
+Masasayang tanong
+Masasayang party game kasama ang pamilya at mga kaibigan
+Menu ng laro
+Mode ng laro
+Mga opsyon ng laro
+Mga setting ng laro
+Mga laro
+Mga nalarong laro
+Pangkalahatan
+Pagsubaybay sa layunin
+Mga layunin
+Ang galing!
+Hulaan
+Gabay
+Resulta ng kamay
+Mga praktikal na pang-araw-araw na tool sa iisang app
+Mahirap
+Mahihirap na level
+Mahirap na mode
+Kalusugan at fitness
+Sentro ng kalusugan at fitness
+Kumusta!
+Tulong
+Mga pahiwatig
+Kasaysayan
+Home
+Paano laruin
+Paano laruin?
+Mga icon
+Interactive
+Mag-imbita
+Mga item
+Ituloy ang pagsasanay ng utak
+Kusina
+Kaalaman
+Leaderboard
+Matuto
+Matuto, maglaro, tumuklas!
+Lugar ng pag-aaral
+Pag-aaral • Pagpaplano • Mga tool sa buhay
+Level
+Tapos ang level!
+Mapa ng mga level
+Level mode
+Natapos ang level
+Level {0}
+Mga level
+Makinig
+Mga listahan
+Naka-lock
+Log
+Lohika
+Mahina ang baterya
+Mahjong
+Pamahalaan ang mga gagawin ngayon.
+Manwal
+Maraming paksa
+Maestro
+Mga puntos ng kahusayan
+Puno ng kahusayan
+Itugma
+Resulta ng laban
+Itugma at maglaro
+Itugma, ayusin, manalo!
+Matematika
+Maze
+Kahulugan
+Mekanika
+Mga tool sa media
+Katamtaman
+Memorya
+Mini
+Mga misyon
+Mode
+Higit pa
+Higit pa sa aming mga app
+Mga tira
+Sentro ng musika at ritmo
+Aking mga laro
+Aking mga layunin
+Aking kasaysayan
+Aking mga proyekto
+Aking mga likha
+Kalikasan
+Bagong laro
+Mga bagong tema, wallpaper at higit pa
+Susunod na level
+Walang resulta
+Hindi ngayon
+Mga tala
+Mga setting ng notification
+Mga notification
+Numero
+Online na kalaban
+Buksan
+Buksan muli
+Buksan sa store
+Board ng mga order
+Mga orihinal na larong hango sa Anatolia
+Aming mga app
+Aming mga laro
+Pangkalahatang-tanaw
+Panel ng magulang
+Mga disenyo
+Maestro ng personalisasyon
+I-personalize ang iyong device sa sarili mong paraan
+Piliin ang seksiyong akma sa iyong layunin
+Piliin ang iyong kalaban
+Magplano
+Magplano, magtala, subaybayan at makamit ang higit pa.
+Maglaro
+Maglaro muli
+Kasaysayan ng paglalaro
+Maglaro ng live na laban
+Makipaglaro sa kaibigan
+Maglaro, tapusin ang mga misyon, manalo ng gantimpala.
+Manlalaro
+Mga manlalaro
+Sikat
+Praktikal
+Magsanay
+Produksiyon
+Tapos ang produksiyon
+Buod ng produksiyon
+Progreso
+Ulat ng progreso
+Subukin ang iyong kaalaman
+Palaisipan
+Nalutas ang palaisipan!
+Sentro ng mga palaisipan
+Palaisipan ng araw
+Mga palaisipan
+Mabilis
+Mabibilis na laro
+Mabilis na tala
+Mabilis na simula
+Mabilis na abutin ang mga tool na ginamit mo
+Tagisan ng quiz
+Resulta ng quiz
+Mabilis na abutin ang iyong na-save.
+Pagbabasa
+Kamakailang binuksan
+Kamakailang nilaro
+Mga rekord
+Reflex
+Patibayin
+Mga paalala
+Resulta
+Gantimpala
+Mga gantimpala
+Ritmo
+Kasaysayan ng ritmo
+Resulta ng ritmo
+Karibal
+Tagisan
+Roguelike
+Mga papel
+Tapos ang round!
+Resulta ng round
+Mga iskor ng round
+Mga round
+Rummy
+Takbo
+Resulta ng takbo
+Iisang device
+I-save ang mga laro gamit ang puso sa detail screen.
+I-save ang mga tool gamit ang puso sa detail screen.
+Naka-save
+Mga naka-save na laro
+Mga naka-save na tool
+Mga naka-save na paksa
+Agham
+Iskor
+Iskor kada round
+Maghanap…
+Tingnan lahat
+Piliin
+Piliin ang hirap
+Piliin ang level
+Magpadala ng feedback
+Bumuo ng mga koponan
+Mga setting
+Tindahan
+Isang manlalaro
+Kasanayan
+Solitaire
+Lutasin
+Lutasin ang espesyal na palaisipan ngayong araw at idagdag sa iyong koleksiyon.
+Ayusin
+Tunog
+Tunog at musika
+Bilis
+Palakasan
+Mga yugto
+Karaniwan
+Mga bituin
+Mga nakuhang bituin
+Simulan
+Simulan ang ehersisyo
+Simulan ang paglalaro
+Simulan ang takbo
+Simulan ang torneo
+Magsimula ng laban gamit ang link
+Mga istatistika
+Istatistika
+Buod ng istatistika
+Album ng sticker
+Mga sticker
+Estratehiya
+Sentro ng estratehiya at roguelike
+Buod
+Remote ng TV
+Tag
+Magtala
+Makipag-usap
+Koponan {0}
+Magandang laro iyon!
+Tema
+Preview ng tema
+Handa na ang tema
+Mga tema
+Mga tema at item na nagustuhan mo
+Ngayong linggo
+Mga tile
+Oras
+Nagamit na oras
+Ngayon
+Hamon ngayong araw
+Mga gawain ngayong araw
+Mga kategorya ng tool
+Mga tool
+Mga nagamit na tool
+Mga tool, nilalaman at gabay
+Mga paksang na-save mo para mamaya.
+Kabuuang pagbukas
+Bayan
+Subaybayan
+Sanayin ang isip araw-araw
+Mahilig sa quiz
+Subukang muli, kaya mo pang gumaling!
+Napapanahon
+Mga upgrade
+Kasaysayan ng paggamit
+Resulta ng paggamit
+Progreso ng paggamit
+Gumamit ng {0} iba't ibang tool ngayon
+Mga paggamit
+Isalarawan
+Wallpaper
+Panoorin
+Lingguhang aktibidad
+Lingguhang layunin
+Magaling!
+Walang pahiwatig
+Sentro ng mga laro sa salita
+Maestro ng salita
+Pakete ng salita
+Tapos ang likha
+Preview ng likha
+Mga likha
+Workshop
+Galeriya ng workshop
+Mga workshop
+Mundo
+Kahapon
+Nanalo ka!
+Wala ka pang binubuksan.
+Nanalo ka!
+Ang iyong mga badge at personal na item
+Ang iyong mga natapos na nilalaman at badge.
+Ang iyong mga laro at progreso
+Dito naiipon ang iyong kasaysayan habang ginagamit mo ang app.
+Ang iyong mga naka-save at madalas gamiting tool
+Ang iyong mga naka-save na laro at item
+Hula ng iyong koponan
+{0} / 7 araw
+{0} araw
+{0} laro
+{0} min
+{0} s
+{0} ang napili
+{0} beses
+{0} tool

@@ -1,0 +1,428 @@
+3 tähteä
+3D
+Rennompi peli
+Uusi korttihaaste joka päivä
+Uusi rytmihaaste joka päivä
+Uusi sanahaaste joka päivä!
+Todellinen haaste
+Tietoja
+Tietoa sovelluksesta
+Tietoa pelistä
+Saavutukset
+Toiminta
+Aktiiviset päivät
+Mukautuva vaikeustaso
+Lisää
+Lisää joukkue
+Säädä
+Tietokonetta vastaan
+Tähtää
+Kaikki
+Kaikki studiomme peli- ja sovelluskeskukset
+Analyysi
+Animoitu
+Vastaa samaan aikaan kuin vastustajasi ja ota johto!
+Sovelluksen tiedot
+Ulkoasu
+Käytä
+Taide
+Automaattinen
+Takaisin alkuun
+Taustat
+Varmuuskopio
+Merkit
+Tasapainoinen vaikeustaso
+Taistelu
+Paras tulos
+Aivot
+Selaa työkaluja luokittain
+Rakenna
+Rakenna, tuota, kasva!
+Laskuhistoria
+Korttipelikeskus
+Kortit
+Luokat
+Mestari
+Vaihda nimi
+Muuta laitteesi yleisilmettä
+Shakkitehtävät
+Valinta
+Valitse luokka
+Valitse harjoitus
+Valitse media
+Valitse vastustaja
+Valitse kierros
+Valitse teema
+Valitse aihe
+Valitse treeni
+Valitse paja
+Valitse kuvio
+Valitse sävelmä
+Valitse pelitila
+Valitse ja pelaa
+Valitse vaikeustaso
+Valitse luokka, jota haluat pelata
+Valitse vaikeustaso.
+Valitse aihe, jota haluat tutkia.
+Valitse paja, jossa pelaat
+Lunasta palkinto
+Lunastettu
+Klassinen
+Klassinen peli
+Arcade-klassikot yhdessä sovelluksessa!
+Klassiset lautapelit yhdessä sovelluksessa
+Kokoelma
+Tulossa pian
+Suorita
+Suorita päivän tehtävät ja lunasta palkintosi!
+Täytä tilauksia ja voita erikoispalkintoja.
+Suorita tämän päivän harjoitukset
+Suorita päivittäiset tehtäväsi ja voita palkintoja!
+Valmis!
+Suoritettu
+Suoritetut tasot
+Onnittelut!
+Jatka
+Käsityöt
+Luo joukkueet peliä varten.
+Rajaa
+Kulttuuri
+Päivittäinen
+Päivän tarjous
+Päivän tavoitteet
+Päivittäiset tehtävät
+Päivän ohjelma
+Päivän edistyminen
+Päivän rytmi
+Päivittäinen putki
+Tiedot ja yksityisyys
+Kuvaile
+Vaikeustaso
+Vaikeustaso
+Löydä kaikki korttipelit
+Löydä kaikki pelit
+Löydä kaikki työkalut, lisää suosikkeja
+Löydä arcade-klassikot
+Löydä lautapelejä, lisää suosikkeja
+Löydä talous- ja laskutyökaluja.
+Löydä pelejä, lisää suosikkeja
+Löydä terveys- ja kuntotyökaluja
+Löydä musiikki- ja rytmipelejä
+Löydä uusia pelejä
+Löydä tuottavuustyökaluja.
+Valmis
+Valmista!
+Aiemmin
+Ansaittu
+Helppo
+Muokkaa • Luo • Paranna
+Tehoste
+Loputon peli
+Arki
+Arjen talous-, laskenta- ja rahatyökalut yhdessä paikassa.
+Kaikki tallentamasi
+Harjoitushistoria
+Harjoituksen tulos
+Kokemus
+Asiantuntija
+Tutki
+Perhe
+Perheturnaus
+Kisailua koko perheelle, hauskaa ja yllätyspelejä!
+Nopea
+Nopea tahti
+Suosikkiteemat
+Suosikkityökalut
+Suosikit
+Esittelyssä
+Suodata
+Etsi
+Löydä siirrot, hio taktiikkaasi.
+Pelaa peli loppuun avataksesi sen tarran.
+Keskittyminen
+Kansio
+Kansiot
+Vain tiedoksi.
+Hauskoja kysymyksiä
+Hauskoja seurapelejä perheen ja ystävien kanssa
+Pelivalikko
+Pelitila
+Pelin asetukset
+Peliasetukset
+Pelit
+Pelatut pelit
+Yleiset
+Tavoitteiden seuranta
+Tavoitteet
+Hienoa!
+Arvaa
+Opas
+Jaon tulos
+Käteviä arjen työkaluja yhdessä sovelluksessa
+Vaikea
+Vaikeat tasot
+Vaikea tila
+Terveys ja kunto
+Terveys- ja kuntokeskus
+Hei!
+Ohje
+Vihjeet
+Historia
+Alku
+Näin pelaat
+Miten pelataan?
+Kuvakkeet
+Interaktiivinen
+Kutsu
+Esineet
+Jatka aivojumppaa
+Keittiö
+Tieto
+Tulostaulu
+Opi
+Opi, pelaa, löydä!
+Oppimisalue
+Oppiminen • Suunnittelu • Arjen työkalut
+Taso
+Taso suoritettu!
+Tasokartta
+Tasotila
+Taso suoritettu
+Taso {0}
+Tasot
+Kuuntele
+Listat
+Lukittu
+Loki
+Logiikka
+Akku vähissä
+Mahjong
+Hallitse tämän päivän tehtäviä.
+Manuaalinen
+Monta aihetta
+Mestari
+Mestaruuspisteet
+Mestaruuspuu
+Yhdistä
+Ottelun tulos
+Yhdistä ja pelaa
+Yhdistä, lajittele, voita!
+Matematiikka
+Labyrintti
+Merkitys
+Mekaniikat
+Mediatyökalut
+Keskitaso
+Muisti
+Mini
+Tehtävät
+Tila
+Lisää
+Lisää sovelluksiamme
+Siirrot
+Musiikki- ja rytmikeskus
+Omat pelit
+Omat tavoitteet
+Oma historia
+Omat projektit
+Omat teokset
+Luonto
+Uusi peli
+Uusia teemoja, taustakuvia ja muuta
+Seuraava taso
+Ei tuloksia
+Ei tällä kertaa
+Muistiinpanot
+Ilmoitusasetukset
+Ilmoitukset
+Numero
+Verkkovastustaja
+Avaa
+Avaa uudelleen
+Avaa kaupassa
+Tilaustaulu
+Anatolian innoittamia omaperäisiä pelejä
+Sovelluksemme
+Pelimme
+Yleiskatsaus
+Vanhempien paneeli
+Kuviot
+Mukauttamisen mestari
+Mukauta laitettasi omalla tavallasi
+Valitse tavoitteeseesi sopiva osio
+Valitse vastustajasi
+Suunnittele
+Suunnittele, tee muistiinpanoja, seuraa ja saavuta enemmän.
+Pelaa
+Pelaa uudelleen
+Pelihistoria
+Pelaa live-ottelu
+Pelaa ystävän kanssa
+Pelaa, suorita tehtäviä, voita palkintoja.
+Pelaaja
+Pelaajat
+Suositut
+Käytännöllinen
+Harjoittele
+Tuotanto
+Tuotanto valmis
+Tuotannon yhteenveto
+Edistyminen
+Edistymisraportti
+Laita tietosi koetukselle
+Pulma
+Pulma ratkaistu!
+Pulmapelikeskus
+Päivän pulma
+Pulmat
+Nopea
+Nopeat pelit
+Pikamuistiinpano
+Pikaaloitus
+Pääse nopeasti käyttämiisi työkaluihin
+Tietokilpailukaksintaistelu
+Tietovisan tulos
+Pääse nopeasti tallentamiisi kohteisiin.
+Lukeminen
+Äskettäin avatut
+Äskettäin pelatut
+Ennätykset
+Refleksit
+Vahvista
+Muistutukset
+Tulos
+Palkinto
+Palkinnot
+Rytmi
+Rytmihistoria
+Rytmitulos
+Vastustaja
+Kilpailu
+Roguelike
+Roolit
+Kierros valmis!
+Kierroksen tulos
+Kierrospisteet
+Kierrokset
+Rummy
+Kierros
+Kierroksen tulos
+Sama laite
+Tallenna pelejä sydämellä tietonäkymässä.
+Tallenna työkaluja sydämellä tietonäkymässä.
+Tallennetut
+Tallennetut pelit
+Tallennetut työkalut
+Tallennetut aiheet
+Tiede
+Pisteet
+Pisteet kierroksittain
+Hae…
+Näytä kaikki
+Valitse
+Valitse vaikeustaso
+Valitse taso
+Lähetä palautetta
+Muodosta joukkueet
+Asetukset
+Kauppa
+Yksinpeli
+Taito
+Pasianssi
+Ratkaise
+Ratkaise päivän erikoispulma ja lisää se kokoelmaasi.
+Lajittele
+Ääni
+Ääni ja musiikki
+Nopeus
+Urheilu
+Vaiheet
+Vakio
+Tähdet
+Ansaitut tähdet
+Aloita
+Aloita harjoitus
+Aloita pelaaminen
+Aloita kierros
+Aloita turnaus
+Aloita ottelu linkillä
+Tilastot
+Tilastot
+Tilastojen yhteenveto
+Tarra-albumi
+Tarrat
+Strategia
+Strategia- ja roguelike-keskus
+Yhteenveto
+TV-kaukosäädin
+Tunniste
+Tee muistiinpanoja
+Puhu
+Joukkue {0}
+Se oli hyvä peli!
+Teema
+Teeman esikatselu
+Teema valmis
+Teemat
+Teemat ja esineet, joista pidit
+Tällä viikolla
+Laatat
+Aika
+Käytetty aika
+Tänään
+Päivän haaste
+Päivän tehtävät
+Työkaluluokat
+Työkalut
+Käytetyt työkalut
+Työkaluja, sisältöä ja oppaita
+Myöhemmäksi tallentamasi aiheet.
+Avauksia yhteensä
+Kaupunki
+Seuraa
+Treenaa mieltäsi joka päivä
+Tietovisafani
+Yritä uudelleen, pystyt parempaan!
+Ajan tasalla
+Parannukset
+Käyttöhistoria
+Käytön tulos
+Käytön edistyminen
+Käytä tänään {0} eri työkalua
+Käyttökerrat
+Havainnollista
+Taustakuva
+Katso
+Viikon aktiivisuus
+Viikkotavoite
+Hyvin tehty!
+Ilman vihjeitä
+Sanapelikeskus
+Sanamestari
+Sanapaketti
+Teos valmis
+Teoksen esikatselu
+Teokset
+Paja
+Pajan galleria
+Pajat
+Maailma
+Eilen
+Voitit!
+Et ole vielä avannut mitään.
+Voitit!
+Merkkisi ja henkilökohtaiset esineesi
+Suorittamasi sisältö ja merkit.
+Pelisi ja edistymisesi
+Historiasi kertyy tähän, kun käytät sovellusta.
+Tallennetut ja usein käyttämäsi työkalut
+Tallennetut pelisi ja esineesi
+Joukkueesi arvaa
+{0} / 7 päivää
+{0} päivää
+{0} peliä
+{0} min
+{0} s
+{0} valittu
+{0} kertaa
+{0} työkalua

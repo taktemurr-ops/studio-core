@@ -11,14 +11,27 @@ library;
 import 'package:flutter/material.dart';
 
 import '../core/strings.dart';
+import 'rd_i18n.dart';
 
-/// Türkçe + İngilizce metin; diğer 31 dil [Strings.tx] ifade tablosundan
-/// (yoksa İngilizce).
+/// Türkçe + İngilizce metin; diğer 31 dil üretilmiş [kRdI18n] tablosundan
+/// (tool/rd_i18n/gen.py). Eksik çeviriyi test/rd_i18n_test.dart yakalar.
 class T {
   final String tr;
   final String en;
   const T(this.tr, this.en);
-  String of(String lang) => Strings.tx(lang, tr, en);
+
+  static const _alias = {'no': 'nb', 'iw': 'he', 'tl': 'fil'};
+
+  /// tr ve en doğrudan; diğer 31 dil [kRdI18n] tablosundan (tool/rd_i18n),
+  /// tabloda yoksa [Strings.tx] ifade tablosundan.
+  String of(String lang) {
+    if (lang == 'tr') return tr;
+    if (lang == 'en') return en;
+    final i = kRdI18nLangs.indexOf(_alias[lang] ?? lang);
+    final row = kRdI18n[en];
+    if (i >= 0 && row != null && i < row.length && row[i].isNotEmpty) return row[i];
+    return Strings.tx(lang, tr, en);
+  }
 }
 
 /// Merkezin renkleri (tasarım PNG'lerinden piksel örneklemesiyle).

@@ -1,0 +1,428 @@
+3 stjärnor
+3D
+Ett lugnare spel
+En ny kortutmaning varje dag
+En ny rytmutmaning varje dag
+En ny ordutmaning varje dag!
+En riktig utmaning
+Om
+Om appen
+Om spelet
+Prestationer
+Action
+Aktiva dagar
+Anpassad svårighet
+Lägg till
+Lägg till lag
+Justera
+Mot datorn
+Sikta
+Alla
+Alla spel- och appcenter från vår studio
+Analys
+Animerad
+Svara samtidigt som din rival och dra ifrån!
+Appinfo
+Utseende
+Använd
+Konst
+Automatiskt
+Tillbaka till start
+Bakgrunder
+Säkerhetskopia
+Märken
+Balanserad svårighet
+Strid
+Bästa poäng
+Hjärna
+Bläddra bland verktyg per kategori
+Bygg
+Bygg, producera, väx!
+Beräkningshistorik
+Kortspelscenter
+Kort
+Kategorier
+Mästare
+Byt namn
+Ändra enhetens helhetsutseende
+Schackproblem
+Val
+Välj kategori
+Välj övning
+Välj media
+Välj motståndare
+Välj runda
+Välj tema
+Välj ämne
+Välj träningspass
+Välj verkstad
+Välj ett mönster
+Välj en melodi
+Välj ett spelläge
+Välj och spela
+Välj svårighet
+Välj kategorin du vill spela
+Välj svårighetsnivå.
+Välj ämnet du vill utforska.
+Välj verkstaden att spela i
+Hämta belöning
+Hämtad
+Klassiskt
+Klassiskt spel
+Arkadklassiker i en app!
+Klassiska brädspel i en app
+Samling
+Kommer snart
+Slutför
+Klara dagliga uppdrag och hämta din belöning!
+Slutför beställningar och vinn särskilda belöningar.
+Slutför dagens övningar
+Klara dina dagliga uppdrag och vinn belöningar!
+Klart!
+Slutförd
+Slutförda nivåer
+Grattis!
+Fortsätt
+Hantverk
+Skapa lagen för spelet.
+Beskär
+Kultur
+Dagligen
+Dagens erbjudande
+Dagliga mål
+Dagliga uppdrag
+Dagsprogram
+Daglig framsteg
+Daglig rytm
+Daglig svit
+Data och integritet
+Beskriv
+Svårighet
+Svårighetsnivå
+Upptäck alla kortspel
+Upptäck alla spel
+Upptäck alla verktyg, lägg till favoriter
+Upptäck arkadklassiker
+Upptäck brädspel, lägg till favoriter
+Upptäck verktyg för ekonomi och beräkning.
+Upptäck spel, lägg till favoriter
+Upptäck verktyg för hälsa och träning
+Upptäck musik- och rytmspel
+Upptäck nya spel
+Upptäck produktivitetsverktyg.
+Klar
+Klart!
+Tidigare
+Intjänat
+Lätt
+Redigera • Skapa • Förbättra
+Effekt
+Oändligt spel
+Vardag
+Vardagsverktyg för ekonomi, beräkning och pengar på ett ställe.
+Allt du har sparat
+Övningshistorik
+Övningsresultat
+Erfarenhet
+Expert
+Utforska
+Familj
+Familjeturnering
+Tävling för hela familjen, kul och överraskningsspel!
+Snabb
+Högt tempo
+Favoritteman
+Favoritverktyg
+Favoriter
+Utvalda
+Filtrera
+Hitta
+Hitta dragen, vässa din taktik.
+Avsluta ett spel för att låsa upp dess klistermärke.
+Fokus
+Mapp
+Mappar
+Endast för information.
+Roliga frågor
+Roliga sällskapsspel med familj och vänner
+Spelmeny
+Spelläge
+Spelalternativ
+Spelinställningar
+Spel
+Spelade spel
+Allmänt
+Målföljning
+Mål
+Toppen!
+Gissa
+Guide
+Resultat för given
+Praktiska vardagsverktyg i en app
+Svår
+Svåra nivåer
+Svårt läge
+Hälsa och träning
+Hälso- och träningscenter
+Hej!
+Hjälp
+Ledtrådar
+Historik
+Start
+Så spelar du
+Hur spelar man?
+Ikoner
+Interaktiv
+Bjud in
+Föremål
+Fortsätt träna hjärnan
+Kök
+Kunskap
+Topplista
+Lär dig
+Lär dig, spela, upptäck!
+Lärområde
+Lärande • Planering • Vardagsverktyg
+Nivå
+Nivå klar!
+Nivåkarta
+Nivåläge
+Nivå slutförd
+Nivå {0}
+Nivåer
+Lyssna
+Listor
+Låst
+Logg
+Logik
+Låg batterinivå
+Mahjong
+Hantera dagens att göra.
+Manuellt
+Många ämnen
+Mästare
+Mästarpoäng
+Mästarträd
+Para ihop
+Matchresultat
+Para ihop och spela
+Para ihop, sortera, vinn!
+Matte
+Labyrint
+Betydelse
+Mekanik
+Medieverktyg
+Medel
+Minne
+Mini
+Uppdrag
+Läge
+Mer
+Fler appar från oss
+Drag
+Musik- och rytmcenter
+Mina spel
+Mina mål
+Min historik
+Mina projekt
+Mina verk
+Natur
+Nytt spel
+Nya teman, bakgrunder och mer
+Nästa nivå
+Inga resultat
+Inte den här gången
+Anteckningar
+Aviseringsinställningar
+Aviseringar
+Tal
+Motståndare online
+Öppna
+Öppna igen
+Öppna i butiken
+Beställningstavla
+Originella spel inspirerade av Anatolien
+Våra appar
+Våra spel
+Översikt
+Föräldrapanel
+Mönster
+Mästare på anpassning
+Anpassa din enhet på ditt sätt
+Välj den del som passar ditt mål
+Välj din motståndare
+Planera
+Planera, anteckna, följ upp och nå mer.
+Spela
+Spela igen
+Spelhistorik
+Spela en livematch
+Spela med en vän
+Spela, klara uppdrag, vinn belöningar.
+Spelare
+Spelare
+Populärt
+Praktiskt
+Öva
+Produktion
+Produktion klar
+Produktionsöversikt
+Framsteg
+Framstegsrapport
+Testa dina kunskaper
+Pussel
+Pussel klart!
+Pusselspelscenter
+Dagens pussel
+Pussel
+Snabb
+Snabba spel
+Snabb anteckning
+Snabbstart
+Nå snabbt verktygen du använt
+Frågeduell
+Quizresultat
+Nå snabbt det du sparat.
+Läsning
+Nyligen öppnade
+Nyligen spelade
+Rekord
+Reflex
+Befäst
+Påminnelser
+Resultat
+Belöning
+Belöningar
+Rytm
+Rytmhistorik
+Rytmresultat
+Rival
+Rivalitet
+Roguelike
+Roller
+Runda klar!
+Rundresultat
+Rundpoäng
+Rundor
+Rummy
+Runda
+Rundresultat
+Samma enhet
+Spara spel med hjärtat på detaljskärmen.
+Spara verktyg med hjärtat på detaljskärmen.
+Sparade
+Sparade spel
+Sparade verktyg
+Sparade ämnen
+Vetenskap
+Poäng
+Poäng i rundor
+Sök…
+Visa alla
+Välj
+Välj svårighet
+Välj nivå
+Skicka feedback
+Sätt ihop lag
+Inställningar
+Butik
+En spelare
+Skicklighet
+Patiens
+Lös
+Lös dagens specialpussel och lägg till det i din samling.
+Sortera
+Ljud
+Ljud och musik
+Hastighet
+Sport
+Etapper
+Standard
+Stjärnor
+Intjänade stjärnor
+Starta
+Starta övning
+Börja spela
+Starta runda
+Starta turnering
+Starta en match med en länk
+Statistik
+Statistik
+Statistiköversikt
+Klistermärkesalbum
+Klistermärken
+Strategi
+Strategi- och roguelikecenter
+Sammanfattning
+TV-fjärrkontroll
+Tagg
+Anteckna
+Prata
+Lag {0}
+Det var ett bra spel!
+Tema
+Förhandsvisning av tema
+Temat är klart
+Teman
+Teman och föremål du gillade
+Den här veckan
+Brickor
+Tid
+Använd tid
+I dag
+Dagens utmaning
+Dagens uppgifter
+Verktygskategorier
+Verktyg
+Använda verktyg
+Verktyg, innehåll och guider
+Ämnen du sparat till senare.
+Totalt öppnade
+Stad
+Följ
+Träna hjärnan varje dag
+Quizfantast
+Försök igen, du kan bättre!
+Uppdaterad
+Uppgraderingar
+Användningshistorik
+Användningsresultat
+Användningsframsteg
+Använd {0} olika verktyg i dag
+Användningar
+Visualisera
+Bakgrundsbild
+Titta
+Veckoaktivitet
+Veckomål
+Bra jobbat!
+Utan ledtrådar
+Ordspelscenter
+Ordmästare
+Ordpaket
+Verket klart
+Förhandsvisning av verk
+Verk
+Verkstad
+Verkstadsgalleri
+Verkstäder
+Värld
+I går
+Du vann!
+Du har inte öppnat något än.
+Du vann!
+Dina märken och personliga föremål
+Ditt slutförda innehåll och dina märken.
+Dina spel och framsteg
+Din historik byggs upp här när du använder appen.
+Dina sparade och ofta använda verktyg
+Dina sparade spel och föremål
+Ditt lag gissar
+{0} / 7 dagar
+{0} dagar
+{0} spel
+{0} min
+{0} s
+{0} valda
+{0} gånger
+{0} verktyg
