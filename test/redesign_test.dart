@@ -2,6 +2,7 @@
 // (Ana Sayfa, Keşfet, Detay, Seçim, Sonuç, merkeze özel ekran, Koleksiyon,
 // Profil; uygulamalarda araç ekranı da) hatasız ve taşmadan açılır.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studio_core/app/approved_hub.dart';
@@ -119,6 +120,14 @@ Future<void> _settle(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final ch in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(MethodChannel(ch), (call) async => null);
+    }
+  });
+
   test('22 merkezin tasarımı tanımlı, Taktemurr yazısı yok', () {
     expect(rdDesigns.length, 22);
     for (final id in [..._gameHubs, ..._appHubs]) {

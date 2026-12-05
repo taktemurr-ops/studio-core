@@ -1912,10 +1912,16 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Row(children: [
-                Text(rx.t('progress'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                Flexible(
+                  child: Text(rx.t('progress'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 6),
                 const Spacer(),
-                Text(a == null ? '%${(prog * 100).round()}' : rx.t('player_level', [a.session.playerLevel]),
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                Flexible(
+                  child: Text(a == null ? '%${(prog * 100).round()}' : rx.t('player_level', [a.session.playerLevel]),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                ),
               ]),
               const SizedBox(height: 4),
               RdBar(prog, color: const Color(0xFF3BE07A)),

@@ -1105,7 +1105,11 @@ class _RdAppShellState extends State<AppHubShell> {
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Row(children: [
-                Text(rx.t('progress'), style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                Flexible(
+                  child: Text(rx.t('progress'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 6),
                 const Spacer(),
                 Text('$_distinct / $total', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
               ]),
