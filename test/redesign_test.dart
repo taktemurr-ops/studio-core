@@ -113,6 +113,13 @@ const _appHubs = [
   'merkez-egitim-ve-yasam', 'merkez-finans-ve-hesaplama', 'merkez-fotograf-video-ve-ses',
 ];
 
+/// Ses eklentisinin test ortamındaki olay kanalı hatası sayılmaz.
+void _noError(WidgetTester tester, String screen) {
+  final e = tester.takeException();
+  if (e is MissingPluginException) return;
+  expect(e, isNull, reason: screen);
+}
+
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 120));
@@ -187,13 +194,13 @@ void main() {
           await rdDebugOpen(ctx, screen);
           await _settle(tester);
           expect(find.byKey(ValueKey('rd-$screen')), findsOneWidget, reason: screen);
-          expect(tester.takeException(), isNull, reason: screen);
+          _noError(tester, screen);
         }
         for (final screen in ['detail', 'select', 'result', 'special']) {
           await tester.runAsync(() => rdDebugOpen(ctx, screen));
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
           await _settle(tester);
-          expect(tester.takeException(), isNull, reason: screen);
+          _noError(tester, screen);
           await rdDebugOpen(ctx, 'home');
           await _settle(tester);
         }
@@ -219,12 +226,12 @@ void main() {
           await rdAppDebugOpen(ctx, screen);
           await _settle(tester);
           expect(find.byKey(ValueKey('rd-$screen')), findsOneWidget, reason: screen);
-          expect(tester.takeException(), isNull, reason: screen);
+          _noError(tester, screen);
         }
         for (final screen in ['detail', 'select', 'tool', 'result', 'special']) {
           await rdAppDebugOpen(ctx, screen);
           await _settle(tester);
-          expect(tester.takeException(), isNull, reason: screen);
+          _noError(tester, screen);
           if (screen == 'tool') expect(find.text('body-hesap'), findsOneWidget);
           await rdAppDebugOpen(ctx, 'home');
           await _settle(tester);
