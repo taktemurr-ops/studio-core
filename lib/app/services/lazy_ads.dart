@@ -48,11 +48,24 @@ class LazyAdsService implements AdsService {
   /// Testte değiştirilebilir: ilk kare + [startDelay] beklemesi.
   final Future<void> Function(Duration delay) idle;
 
+  /// Başlatma başarısız olunca (ör. çevrimdışı, izin alınamadı) SDK ve
+  /// izin isteği bu süre dolmadan kendiliğinden yeniden denenmez: merkezde
+  /// her oyun açılışı ve her geçiş reklamı fırsatı yeniden izin isteği ve
+  /// reklam WebView'i başlatmasın. Kullanıcının istediği ödüllü reklam
+  /// beklemeden yeniden dener.
+  final Duration retryAfter;
+
+  /// Testte değiştirilebilir saat.
+  final DateTime Function() now;
+
   LazyAdsService(this.inner,
       {this.startDelay = const Duration(seconds: 3),
       this.rewardedWait = const Duration(seconds: 8),
+      this.retryAfter = const Duration(minutes: 10),
+      DateTime Function()? now,
       Future<void> Function(Duration delay)? idle})
-      : idle = idle ?? _afterFirstFrame;
+      : idle = idle ?? _afterFirstFrame,
+        now = now ?? DateTime.now;
 
   /// Gerçek reklam hizmetini sarar; reklamsız (web, masaüstü, test) ve
   /// portal hizmetleri olduğu gibi kalır.
@@ -85,6 +98,13 @@ class LazyAdsService implements AdsService {
   Future<bool>? _applying;
   bool _scheduled = false;
   bool _gaveUp = false;
+  DateTime? _failedAt;
+
+  /// Son başarısız denemeden beri [retryAfter] geçmedi mi.
+  bool get _backingOff {
+    final f = _failedAt;
+    return f != null && now().difference(f) < retryAfter;
+  }
 
   /// SDK başlatıldı mı (test ve tanılama için).
   bool get started => _applied != null;
@@ -127,7 +147,7 @@ class LazyAdsService implements AdsService {
       unawaited(idle(startDelay).then((_) {
         _scheduled = false;
         final w = _wanted;
-        if (w != null && !w.child && _applied != w) return _apply();
+        if (w != null && !w.child && _applied != w && !_backingOff) return _apply();
         return false;
       }));
     }
@@ -152,6 +172,7 @@ class LazyAdsService implements AdsService {
       // Başarısızlıkta çocuk dışı ayarlar bir sonraki istekte yeniden denenir;
       // çocuk modunda reklam bir daha önerilmez.
       _applied = (ok || p.child) ? p : null;
+      _failedAt = ok ? null : now();
       if (!ok && p.child) _gaveUp = true;
       return ok;
     }();
@@ -164,7 +185,7 @@ class LazyAdsService implements AdsService {
     final w = _wanted;
     if (w == null || w.child) return false;
     if (!_current) {
-      unawaited(_apply());
+      if (!_backingOff) unawaited(_apply());
       return false;
     }
     return inner.showInterstitial();

@@ -269,4 +269,35 @@ void main() {
       expect(session.predictNextAfterWin(session.planner.daily('2026-11-29')), isNull);
     });
   });
+
+  group('LazyAdsService geri çekilme', () {
+    test('başlatma başarısızsa her oyun açılışında ve geçiş reklamında yeniden denenmez; süre dolunca ya da ödüllü istekte denenir', () async {
+      final fake = _FakeAds()..initOk = false;
+      var t = DateTime(2026, 12, 5, 12);
+      final ads = LazyAdsService(fake, idle: (_) async {}, now: () => t, rewardedWait: Duration.zero);
+      await ads.init(underAge: false, personalized: true);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(fake.inits.length, 1);
+      // Merkezde başka oyunlar açılıyor, geçiş reklamı fırsatları geliyor.
+      for (var i = 0; i < 5; i++) {
+        await ads.init(underAge: false, personalized: true);
+        expect(await ads.showInterstitial(), isFalse);
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(fake.inits.length, 1);
+      // Kullanıcı ödüllü reklam isterse hemen yeniden denenir.
+      expect(await ads.showRewarded(), isFalse);
+      expect(fake.inits.length, 2);
+      // Süre dolunca bir sonraki açılışta yeniden denenir; başarı geri çekilmeyi kaldırır.
+      t = t.add(const Duration(minutes: 11));
+      fake.initOk = true;
+      await ads.init(underAge: false, personalized: true);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(fake.inits.length, 3);
+      expect(ads.started, isTrue);
+      await ads.init(underAge: false, personalized: true);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(fake.inits.length, 3);
+    });
+  });
 }
