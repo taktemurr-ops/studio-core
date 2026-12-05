@@ -36,6 +36,7 @@ import 'app_shortcuts.dart';
 import 'app_tx.dart';
 import 'app_widgets.dart';
 import '../redesign/rd_design.dart';
+import '../redesign/rd_legal.dart';
 import '../redesign/rd_ui.dart';
 
 part '../redesign/rd_apps.dart';
@@ -82,6 +83,21 @@ class _AppHubAppState extends State<AppHubApp> {
   /// Yeni tasarımın Giriş ekranı geçildi mi.
   bool _started = false;
 
+  /// Kullanım ve Gizlilik Koşulları kabul gerekiyor mu (null: okunuyor).
+  bool? _terms;
+
+  @override
+  void initState() {
+    super.initState();
+    if (rdHasTerms(rdDesignFor(widget.config.hubId))) {
+      RdTermsRecord.needed(widget.services.backend).then((v) {
+        if (mounted) setState(() => _terms = v);
+      });
+    } else {
+      _terms = false;
+    }
+  }
+
   List<AppTool> _splashTools() {
     final c = widget.config;
     final out = <AppTool>[
@@ -127,7 +143,23 @@ class _AppHubAppState extends State<AppHubApp> {
               navigatorKey: _navKey,
               child: AppLook(style: style, child: child ?? const SizedBox()),
             ),
-            home: design != null && !_started
+            home: _terms == null
+                ? AppBackdrop(child: const SizedBox.expand())
+                : _terms! && design != null
+                ? RdScope(
+                    design: design,
+                    lang: lang,
+                    child: RdTermsPage(
+                      hubId: widget.config.hubId,
+                      appName: widget.config.localized(widget.config.title, lang),
+                      privacyUrl: widget.config.privacyUrl ?? '',
+                      onAccept: () async {
+                        await RdTermsRecord.accept(s.backend, rdPackageOf(widget.config.hubId));
+                        if (mounted) setState(() => _terms = false);
+                      },
+                    ),
+                  )
+                : design != null && !_started
                 ? RdScope(
                     design: design,
                     lang: lang,

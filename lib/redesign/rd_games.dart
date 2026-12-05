@@ -684,6 +684,28 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => LeaderboardScreen(app: a)));
   }
 
+  /// Yasal Bilgiler: koşullar (kabul edilen sürüm), gizlilik politikası, KVKK
+  /// aydınlatma metni, hesap silme (çevrimiçi hesap varsa hesap ekranı, yoksa
+  /// ayarlardaki veri silme; çocuk merkezinde ebeveyn kapısı arkasında).
+  Future<void> _openLegal() async {
+    final rec = await RdTermsRecord.read(_b);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (c) => _scoped(RdLegalPage(
+        hubId: hub.hubId,
+        privacyUrl: hubPrivacyUrl,
+        accepted: rec,
+        onDeleteAccount: () async {
+          if (!kids && Online.instance.available) {
+            await Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => AccountScreen(lang: lang)));
+          } else {
+            await _openSettings();
+          }
+        },
+      )),
+    ));
+  }
+
   Future<void> _openMoreApps() => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _scoped(RdMoreAppsPage(hubId: hub.hubId)),
       ));
@@ -2056,6 +2078,12 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ParentDashboard(lang: lang, gameTitle: _gameTitle(hub, lang))));
           },
         ),
+      RdRow(
+        rowKey: const ValueKey('rd-legal-row'),
+        art: Icon(Icons.gavel_rounded, color: p.button.first),
+        title: rdLegalTx('legal', lang),
+        onTap: _openLegal,
+      ),
       if (rdMoreAppsAvailable(d))
         RdRow(
           rowKey: const ValueKey('rd-more-apps-row'),
@@ -2747,6 +2775,21 @@ extension _RdDebug on _RdGameShellState {
         break;
       case 'moreapps':
         unawaited(_openMoreApps());
+        break;
+      case 'legalinfo':
+        unawaited(_openLegal());
+        break;
+      case 'terms':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => _scoped(RdTermsPage(
+              hubId: hub.hubId, appName: hub.localized(hub.title, lang), privacyUrl: hubPrivacyUrl, kids: kids, onAccept: () async {})),
+        )));
+        break;
+      case 'termstext':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _scoped(RdTermsTextPage(hubId: hub.hubId)))));
+        break;
+      case 'kvkk':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _scoped(RdTermsTextPage(hubId: hub.hubId, kvkk: true)))));
         break;
       case 'tournament':
         unawaited(_openTournament());

@@ -50,6 +50,14 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
       : db = db ?? FirebaseFirestore.instance,
         auth = auth ?? FirebaseAuth.instance {
     socialQuickSignIn = quickSignIn;
+    socialRecordConsent = recordConsent;
+  }
+
+  /// Koşul kabulünü kullanıcının kendi belgesine yazar (yalnız bağlı hesap).
+  Future<void> recordConsent(String app, String version, int atMs) async {
+    final u = auth.currentUser;
+    if (u == null || u.isAnonymous) return;
+    await db.collection('users').doc(u.uid).collection('consents').doc(app).set({'app': app, 'version': version, 'at': atMs});
   }
 
   String get uid => auth.currentUser!.uid;

@@ -66,6 +66,16 @@ service cloud.firestore {
                               && nowStamp(request.resource.data.at);
         allow delete: if me(uid) || me(fuid);
       }
+      // Kullanım ve Gizlilik Koşulları kabul kaydı: yalnız kullanıcının kendisi.
+      match /consents/{app} {
+        allow read: if me(uid);
+        allow create, update: if me(uid)
+                              && request.resource.data.keys().hasOnly(['app', 'version', 'at'])
+                              && request.resource.data.app == app
+                              && request.resource.data.version is string
+                              && request.resource.data.at is int;
+        allow delete: if me(uid);
+      }
       // Masa daveti: yalnızca arkadaş listesindekiler gönderebilir.
       match /invites/{i} {
         allow read, delete: if me(uid);

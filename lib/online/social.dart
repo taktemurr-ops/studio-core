@@ -370,6 +370,11 @@ int nextHumanSeat(List<Seat> seats, int from) {
 /// sorulmadan (ya da tek dokunuşluk hesap seçiciyle) dener.
 Future<LinkResult> Function({bool silent})? socialQuickSignIn;
 
+/// Kullanım ve Gizlilik Koşulları kabul kaydını giriş yapmış kullanıcının
+/// kendi belgesi altına yazar (`users/{uid}/consents/{app}`); anonim ya da
+/// çevrimdışıysa yazmaz. Firebase arka ucu kurulunca atanır.
+Future<void> Function(String app, String version, int atMs)? socialRecordConsent;
+
 /// Hesap, bulut, sıra bekletmeli maç ve izleyici için arka uç. [OnlineBackend]
 /// uygulayıcıları bunu da uygular ([Online.social] ile erişilir).
 abstract class SocialBackend {

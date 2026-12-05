@@ -63,6 +63,7 @@ import '../experience/house_rules.dart';
 import '../experience/prefs.dart';
 import '../experience/xp_texts.dart';
 import '../redesign/rd_design.dart';
+import '../redesign/rd_legal.dart';
 import '../redesign/rd_ui.dart';
 import 'screens/achievements.dart';
 import 'screens/collection.dart';
@@ -369,6 +370,9 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   /// Yeni tasarımın Giriş ekranı geçildi mi.
   bool _started = false;
 
+  /// Kullanım ve Gizlilik Koşulları kabul gerekiyor mu (null: okunuyor).
+  bool? _terms;
+
   @override
   void initState() {
     super.initState();
@@ -376,8 +380,18 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
     SocialPrefs.backend = widget.services.backend;
     StoreIds.deriveFrom(widget.hub.hubId);
     LegalConsent.needed().then((v) {
-      if (mounted) setState(() => _legal = v);
+      // Yeni tasarımda koşullar kendi kabul ekranında ([RdTermsPage]) alınır.
+      if (mounted) setState(() => _legal = rdHasTerms(rdDesignFor(widget.hub.hubId)) ? false : v);
     });
+    if (rdHasTerms(rdDesignFor(widget.hub.hubId))) {
+      RdTermsRecord.needed(widget.services.backend).then((v) async {
+        if (mounted) setState(() => _terms = v);
+        // Önceki kabul, sonradan giriş yapılmışsa buluta da yazılır.
+        if (!v) await (await RdTermsRecord.read(widget.services.backend))?.sync();
+      });
+    } else {
+      _terms = false;
+    }
   }
 
   @override
@@ -474,7 +488,25 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
         // DeepLinks okur (Navigator kökü hep ana sayfa).
         initialRoute: '/',
         onGenerateRoute: DeepLinks.onGenerateRoute,
-        home: design != null && !_started
+        home: _terms == null
+            ? _Backdrop(style: style, child: const SizedBox.expand())
+            : _terms! && design != null
+            ? RdScope(
+                design: design,
+                lang: lang,
+                child: RdTermsPage(
+                  hubId: widget.hub.hubId,
+                  appName: widget.hub.localized(widget.hub.title, lang),
+                  privacyUrl: hubPrivacyUrl,
+                  kids: _kidsHub(widget.hub),
+                  onAccept: () async {
+                    await RdTermsRecord.accept(widget.services.backend, rdPackageOf(widget.hub.hubId));
+                    await LegalConsent.accept();
+                    if (mounted) setState(() => _terms = false);
+                  },
+                ),
+              )
+            : design != null && !_started
             ? RdScope(
                 design: design,
                 lang: lang,

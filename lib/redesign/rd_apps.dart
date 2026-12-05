@@ -1058,6 +1058,19 @@ class _RdAppShellState extends State<AppHubShell> {
     }
   }
 
+  /// Yasal Bilgiler: koşullar (kabul edilen sürüm), gizlilik politikası, KVKK
+  /// aydınlatma metni, verileri silme.
+  Future<void> _openLegal() async {
+    final rec = await RdTermsRecord.read(services.backend);
+    if (!mounted) return;
+    await _push((c) => _scoped(RdLegalPage(
+          hubId: config.hubId,
+          privacyUrl: config.privacyUrl ?? '',
+          accepted: rec,
+          onDeleteAccount: () => _confirmDelete(c),
+        )));
+  }
+
   Future<void> _editName() async {
     final ctl = TextEditingController(text: _name);
     final v = await showDialog<String>(
@@ -1132,6 +1145,12 @@ class _RdAppShellState extends State<AppHubShell> {
       RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage())),
       RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
       RdRow(art: Icon(Icons.grid_view_rounded, color: p.button.first), title: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),
+      RdRow(
+        rowKey: const ValueKey('rd-legal-row'),
+        art: Icon(Icons.gavel_rounded, color: p.button.first),
+        title: rdLegalTx('legal', lang),
+        onTap: _openLegal,
+      ),
       if (rdMoreAppsAvailable(d))
         RdRow(
           rowKey: const ValueKey('rd-more-apps-row'),
@@ -1308,6 +1327,19 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
       break;
     case 'feedback':
       unawaited(openFeedback(s.context, lang: s.lang, appName: s.config.localized(s.config.title, 'tr'), backend: s.services.backend));
+      break;
+    case 'legalinfo':
+      unawaited(s._openLegal());
+      break;
+    case 'terms':
+      unawaited(s._push((c) => s._scoped(RdTermsPage(
+          hubId: s.config.hubId, appName: s.config.localized(s.config.title, s.lang), privacyUrl: s.config.privacyUrl ?? '', onAccept: () async {}))));
+      break;
+    case 'termstext':
+      unawaited(s._push((c) => s._scoped(RdTermsTextPage(hubId: s.config.hubId))));
+      break;
+    case 'kvkk':
+      unawaited(s._push((c) => s._scoped(RdTermsTextPage(hubId: s.config.hubId, kvkk: true))));
       break;
     case 'moreapps':
       unawaited(s._push((c) => s._scoped(RdMoreAppsPage(hubId: s.config.hubId))));

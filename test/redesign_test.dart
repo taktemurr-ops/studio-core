@@ -16,6 +16,8 @@ import 'package:studio_core/apps/apps.dart';
 import 'package:studio_core/core/save_store.dart';
 import 'package:studio_core/core/telemetry.dart';
 import 'package:studio_core/redesign/rd_design.dart';
+import 'package:studio_core/redesign/rd_legal.dart';
+import 'package:studio_core/redesign/rd_terms.dart';
 import 'package:studio_core/redesign/rd_ui.dart';
 
 import 'sample_rules.dart';
@@ -175,6 +177,70 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  test('koşullar ve KVKK metni 22 merkezde; kabul kaydı sürüme bağlı', () async {
+    for (final id in [..._gameHubs, ..._appHubs]) {
+      expect(rdTerms[id], contains('Kullanım ve Gizlilik Koşulları'), reason: id);
+      expect(rdKvkk[id], isNotNull, reason: id);
+    }
+    final b = MemoryBackend();
+    expect(await RdTermsRecord.needed(b), isTrue);
+    await RdTermsRecord.accept(b, rdPackageOf('merkez-blok-oyunlari'));
+    expect(await RdTermsRecord.needed(b), isFalse);
+    final r = (await RdTermsRecord.read(b))!;
+    expect(r.app, 'com.gamestudio100.merkez_blok_oyunlari');
+    expect(r.version, rdTermsVersion);
+    await b.write(RdTermsRecord.key, '${r.app}|0.9|1');
+    expect(await RdTermsRecord.needed(b), isTrue);
+    for (final e in kRdLegalTx.entries) {
+      expect(e.value.length, 33, reason: e.key);
+    }
+  });
+
+  testWidgets('kabul ekranı: yalnız düğmeyle kabul, geri tuşu kaydetmez, tam metin açılır', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    var accepted = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: RdScope(
+        design: rdDesignFor('merkez-kart-oyunlari')!,
+        lang: 'en',
+        child: RdTermsPage(hubId: 'merkez-kart-oyunlari', appName: 'Kart', privacyUrl: 'https://example.org', onAccept: () async => accepted++),
+      ),
+    ));
+    await tester.pump();
+    expect(find.text('Accept and Continue'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(accepted, 0);
+    expect(find.byKey(const ValueKey('rd-terms')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('rd-terms-open')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('rd-terms-text')), findsOneWidget);
+    expect(find.text('The Turkish text is binding.'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('rd-terms-accept')));
+    await tester.pump();
+    expect(accepted, 1);
+  });
+
+  testWidgets('çocuk merkezinde kabul ekranı ebeveyn kapısının arkasında', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: RdScope(
+        design: rdDesignFor('merkez-egitici-ve-cocuk')!,
+        lang: 'tr',
+        child: RdTermsPage(hubId: 'merkez-egitici-ve-cocuk', appName: 'Eğitici', privacyUrl: '', kids: true, onAccept: () async {}),
+      ),
+    ));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('rd-terms-accept')), findsNothing);
+    expect(find.byKey(const ValueKey('rd-terms-parent')), findsOneWidget);
+  });
 
   testWidgets('Diğer uygulamalarımız: 21 merkez, iki bölüm, Yakında rozeti', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
