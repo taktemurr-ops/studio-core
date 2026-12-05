@@ -28,13 +28,32 @@ class StudioLook extends ThemeExtension<StudioLook> {
   /// Büyük sayıların ("N Oyun", puan) rengi.
   final Color number;
 
+  /// Yeni merkez tasarımı (redesign): ana düğme degradesi ve üstündeki yazı,
+  /// kart degradesi, kart çerçevesi ve italik başlık. Null ise eski görünüm.
+  final List<Color>? button;
+  final Color? onButton;
+  final List<Color>? cardColors;
+  final Color? border;
+  final bool italic;
+
   const StudioLook({
     this.background = const [Color(0xFF2A1A6E), Color(0xFF15104A), Color(0xFF0B0A2E)],
     this.accent = const Color(0xFF2FD3F5),
     this.card = const Color(0xFF3A2290),
     this.play = const Color(0xFF1FA2F2),
     this.number = Colors.white,
+    this.button,
+    this.onButton,
+    this.cardColors,
+    this.border,
+    this.italic = false,
   });
+
+  /// Yeni tasarım paleti etkin mi.
+  bool get redesign => button != null;
+
+  /// Kart ve diyalog çerçevesi.
+  Color get edge => border ?? accent.withValues(alpha: 0.45);
 
   /// Oyunun kendi renginden koyu, canlı bir palet (merkez paleti yoksa).
   factory StudioLook.fromSeed(Color seed) {
@@ -66,13 +85,15 @@ class StudioLook extends ThemeExtension<StudioLook> {
   /// Oyna rengi üstündeki yazı rengi.
   /// Kalın, büyük düğme yazısı için beyaz tercih edilir (tasarımdaki gibi);
   /// beyazın karşıtlığı 3:1'in altına düşerse siyah.
-  Color get onPlay => 1.05 / (play.computeLuminance() + 0.05) >= 3 ? Colors.white : Colors.black;
+  Color get onPlay => onButton ?? (1.05 / (play.computeLuminance() + 0.05) >= 3 ? Colors.white : Colors.black);
 
   /// En koyu zemin (sayfa ve alt çubuk).
   Color get base => background.last;
 
   /// Diyalog, alt sayfa ve açılır menü zemini.
-  Color get sheet => Color.lerp(Color.lerp(card, base, 0.55)!, Colors.black, 0.18)!;
+  Color get sheet => redesign
+      ? Color.lerp(cardColors?.last ?? card, base, 0.25)!
+      : Color.lerp(Color.lerp(card, base, 0.55)!, Colors.black, 0.18)!;
 
   /// Sayfa zemini.
   LinearGradient get backdrop =>
@@ -82,11 +103,13 @@ class StudioLook extends ThemeExtension<StudioLook> {
   LinearGradient get tile => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color.lerp(card, Colors.white, 0.10)!, Color.lerp(card, Colors.black, 0.35)!],
+    colors: cardColors ?? [Color.lerp(card, Colors.white, 0.10)!, Color.lerp(card, Colors.black, 0.35)!],
   );
 
   /// Oyna düğmesi degradesi.
-  LinearGradient get playGradient => LinearGradient(colors: [play, Color.lerp(play, Colors.white, 0.25)!]);
+  LinearGradient get playGradient => button != null
+      ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: button!)
+      : LinearGradient(colors: [play, Color.lerp(play, Colors.white, 0.25)!]);
 
   /// "Hemen Oyna" turuncusu (tasarımdaki büyük eylem düğmesi).
   static const hot = [Color(0xFFFFB21F), Color(0xFFFF7A1A)];
@@ -118,6 +141,11 @@ class StudioLook extends ThemeExtension<StudioLook> {
     card: card ?? this.card,
     play: play ?? this.play,
     number: number ?? this.number,
+    button: button,
+    onButton: onButton,
+    cardColors: cardColors,
+    border: border,
+    italic: italic,
   );
 
   @override
@@ -131,6 +159,11 @@ class StudioLook extends ThemeExtension<StudioLook> {
       card: Color.lerp(card, other.card, t)!,
       play: Color.lerp(play, other.play, t)!,
       number: Color.lerp(number, other.number, t)!,
+      button: t < 0.5 ? button : other.button,
+      onButton: t < 0.5 ? onButton : other.onButton,
+      cardColors: t < 0.5 ? cardColors : other.cardColors,
+      border: t < 0.5 ? border : other.border,
+      italic: t < 0.5 ? italic : other.italic,
     );
   }
 
@@ -141,10 +174,16 @@ class StudioLook extends ThemeExtension<StudioLook> {
       other.card == card &&
       other.play == play &&
       other.number == number &&
-      _sameList(other.background, background);
+      other.onButton == onButton &&
+      other.border == border &&
+      other.italic == italic &&
+      _sameList(other.background, background) &&
+      _sameList(other.button ?? const [], button ?? const []) &&
+      _sameList(other.cardColors ?? const [], cardColors ?? const []);
 
   @override
-  int get hashCode => Object.hash(accent, card, play, number, Object.hashAll(background));
+  int get hashCode => Object.hash(accent, card, play, number, onButton, border, italic, Object.hashAll(background),
+      Object.hashAll(button ?? const []), Object.hashAll(cardColors ?? const []));
 
   static bool _sameList(List<Color> a, List<Color> b) {
     if (a.length != b.length) return false;
@@ -215,7 +254,22 @@ ThemeData buildStudioTheme(StudioLook look) {
       )
       .apply(bodyColor: Colors.white, displayColor: Colors.white);
   final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(28));
-  final sheetSide = BorderSide(color: look.accent.withValues(alpha: 0.45), width: 1.2);
+  final sheetSide = BorderSide(color: look.edge, width: 1.2);
+  // Yeni tasarım: düğmeler merkezin degradesiyle, kartlar ve diyaloglar
+  // merkezin kart rengiyle çizilir.
+  final rd = look.redesign;
+  final sheet = look.sheet;
+  Widget gradientBg(BuildContext context, Set<WidgetState> states, Widget? child) {
+    final off = states.contains(WidgetState.disabled);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: off ? null : look.playGradient,
+        color: off ? Colors.white.withValues(alpha: 0.10) : null,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: child,
+    );
+  }
   return ThemeData(
     colorScheme: scheme,
     brightness: Brightness.dark,
@@ -223,7 +277,7 @@ ThemeData buildStudioTheme(StudioLook look) {
     visualDensity: VisualDensity.standard,
     textTheme: text,
     scaffoldBackgroundColor: look.base,
-    canvasColor: look.sheet,
+    canvasColor: sheet,
     splashColor: look.accent.withValues(alpha: 0.12),
     highlightColor: look.accent.withValues(alpha: 0.08),
     iconTheme: const IconThemeData(color: Colors.white),
@@ -236,16 +290,20 @@ ThemeData buildStudioTheme(StudioLook look) {
       centerTitle: true,
       elevation: 0,
       iconTheme: const IconThemeData(color: Colors.white),
-      titleTextStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
+      titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: rd ? FontWeight.w900 : FontWeight.w800,
+          fontStyle: look.italic ? FontStyle.italic : FontStyle.normal,
+          color: Colors.white),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
-      color: Color.lerp(look.base, card, 0.42)!.withValues(alpha: 0.88),
+      color: rd ? (look.cardColors?.first ?? card) : Color.lerp(look.base, card, 0.42)!.withValues(alpha: 0.88),
       surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(vertical: 5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: look.accent.withValues(alpha: 0.40)),
+        side: BorderSide(color: rd ? look.edge : look.accent.withValues(alpha: 0.40)),
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -257,7 +315,7 @@ ThemeData buildStudioTheme(StudioLook look) {
       minVerticalPadding: 10,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: look.sheet,
+      backgroundColor: sheet,
       surfaceTintColor: Colors.transparent,
       iconColor: look.accent,
       titleTextStyle: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Colors.white),
@@ -265,8 +323,8 @@ ThemeData buildStudioTheme(StudioLook look) {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26), side: sheetSide),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: look.sheet,
-      modalBackgroundColor: look.sheet,
+      backgroundColor: sheet,
+      modalBackgroundColor: sheet,
       surfaceTintColor: Colors.transparent,
       dragHandleColor: Colors.white54,
       shape: RoundedRectangleBorder(
@@ -277,13 +335,13 @@ ThemeData buildStudioTheme(StudioLook look) {
     ),
     drawerTheme: DrawerThemeData(backgroundColor: look.base, surfaceTintColor: Colors.transparent),
     popupMenuTheme: PopupMenuThemeData(
-      color: look.sheet,
+      color: sheet,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: sheetSide),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: look.sheet,
+      backgroundColor: sheet,
       contentTextStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
       actionTextColor: look.accent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: sheetSide),
@@ -291,18 +349,19 @@ ThemeData buildStudioTheme(StudioLook look) {
     dividerTheme: DividerThemeData(color: Colors.white.withValues(alpha: 0.12), space: 1),
     chipTheme: ChipThemeData(
       backgroundColor: Colors.white.withValues(alpha: 0.08),
-      selectedColor: look.accent,
+      selectedColor: rd ? look.button!.first : look.accent,
       disabledColor: Colors.white.withValues(alpha: 0.04),
       labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-      secondaryLabelStyle: TextStyle(color: look.onAccent, fontWeight: FontWeight.w800),
+      secondaryLabelStyle: TextStyle(color: rd ? look.onPlay : look.onAccent, fontWeight: FontWeight.w800),
       side: BorderSide(color: Colors.white.withValues(alpha: 0.30)),
       shape: const StadiumBorder(),
-      checkmarkColor: look.onAccent,
+      checkmarkColor: rd ? look.onPlay : look.onAccent,
       iconTheme: IconThemeData(color: look.accent, size: 18),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: look.play,
+        backgroundColor: rd ? Colors.transparent : look.play,
+        backgroundBuilder: rd ? gradientBg : null,
         foregroundColor: look.onPlay,
         disabledBackgroundColor: Colors.white.withValues(alpha: 0.10),
         disabledForegroundColor: Colors.white54,
@@ -314,7 +373,8 @@ ThemeData buildStudioTheme(StudioLook look) {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: look.play,
+        backgroundColor: rd ? Colors.transparent : look.play,
+        backgroundBuilder: rd ? gradientBg : null,
         foregroundColor: look.onPlay,
         minimumSize: const Size(64, 50),
         textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
@@ -372,7 +432,7 @@ ThemeData buildStudioTheme(StudioLook look) {
         (s) => s.contains(WidgetState.selected) ? Colors.white : const Color(0xFFB9BCD6),
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? look.accent : Colors.white.withValues(alpha: 0.14),
+        (s) => s.contains(WidgetState.selected) ? (rd ? look.button!.last : look.accent) : Colors.white.withValues(alpha: 0.14),
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? look.accent : Colors.white.withValues(alpha: 0.35),

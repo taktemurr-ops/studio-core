@@ -215,6 +215,14 @@ class ApprovedHubStyle {
   final String? challengeGameId;
   final int questTarget;
 
+  /// Yeni tasarım paleti ([rdLookStyle] doldurur): düğme degradesi, düğme
+  /// yazısı, kart degradesi, çerçeve, italik başlık.
+  final List<Color>? rdButton;
+  final Color? rdOnButton;
+  final List<Color>? rdCard;
+  final Color? rdBorder;
+  final bool rdItalic;
+
   const ApprovedHubStyle({
     this.background = const [Color(0xFF2A1A6E), Color(0xFF15104A), Color(0xFF0B0A2E)],
     this.accent = const Color(0xFF2FD3F5),
@@ -233,13 +241,29 @@ class ApprovedHubStyle {
     this.categoryTiles = const [],
     this.challengeGameId,
     this.questTarget = 3,
+    this.rdButton,
+    this.rdOnButton,
+    this.rdCard,
+    this.rdBorder,
+    this.rdItalic = false,
   });
 }
 
 /// Merkez paletinin ortak görünüme ([StudioLook]) çevrilmesi: merkezden
 /// açılan oyunlar ve araçlar aynı renklerle çizilir.
 extension ApprovedLook on ApprovedHubStyle {
-  StudioLook get look => StudioLook(background: background, accent: accent, card: card, play: play, number: number);
+  StudioLook get look => StudioLook(
+        background: background,
+        accent: accent,
+        card: card,
+        play: play,
+        number: number,
+        button: rdButton,
+        onButton: rdOnButton,
+        cardColors: rdCard,
+        border: rdBorder,
+        italic: rdItalic,
+      );
 }
 
 String _tx(String key, String lang, [Map<String, Object> p = const {}]) {

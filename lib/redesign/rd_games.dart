@@ -54,6 +54,11 @@ ApprovedHubStyle rdLookStyle(RdDesign d, ApprovedHubStyle base) {
   final p = d.p;
   final bg = p.lightBg ? (p.splash ?? p.heroBg) : p.bg;
   final card = p.lightCard ? Color.lerp(bg.first, Colors.white, 0.12)! : p.card.first;
+  // Oyun içi ve ayar ekranları koyu zeminli: açık kartlı merkezlerde kart
+  // degradesi koyu zeminden türetilir.
+  final cards = p.lightCard
+      ? [Color.lerp(bg.first, Colors.white, 0.16)!, Color.lerp(bg.last, Colors.white, 0.06)!]
+      : p.card;
   return ApprovedHubStyle(
     background: bg.length >= 2 ? bg : [bg.first, bg.first],
     accent: p.active,
@@ -72,6 +77,11 @@ ApprovedHubStyle rdLookStyle(RdDesign d, ApprovedHubStyle base) {
     categoryTiles: base.categoryTiles,
     challengeGameId: base.challengeGameId,
     questTarget: base.questTarget,
+    rdButton: p.button,
+    rdOnButton: p.onButton,
+    rdCard: cards,
+    rdBorder: p.lightCard ? Colors.white.withValues(alpha: 0.45) : p.border.withValues(alpha: 0.7),
+    rdItalic: d.italic,
   );
 }
 
@@ -2691,6 +2701,62 @@ extension _RdDebug on _RdGameShellState {
             child: PlayScreen(spec: st.session.nextCampaignSpec, external: true),
           ),
         )));
+        break;
+      // Tasarımda karşılığı olmayan ekranlar (aynı tasarım diliyle çizilir).
+      case 'shop':
+        unawaited(_openShop());
+        break;
+      case 'settings':
+        final a = _anchor ?? await widget.services.stateFor(g);
+        if (!mounted) return;
+        unawaited(_gamePage(a, const SettingsScreen()));
+        break;
+      case 'achievements':
+        unawaited(_gameScreen(g, const AchievementsScreen()));
+        break;
+      case 'stats':
+        unawaited(_gameScreen(g, const ProfileScreen()));
+        break;
+      case 'daily':
+        unawaited(_gameScreen(g, const DailyScreen()));
+        break;
+      case 'items':
+        unawaited(_gameScreen(g, const CollectionScreen()));
+        break;
+      case 'gamehome':
+        unawaited(_open(g));
+        break;
+      case 'missions':
+        unawaited(_push((c) => _missionsPage()));
+        break;
+      case 'history':
+        unawaited(_push((c) => _historyPage()));
+        break;
+      case 'tournament':
+        unawaited(_openTournament());
+        break;
+      case 'globaldaily':
+        unawaited(_openGlobalDaily());
+        break;
+      case 'parents':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ParentDashboard(lang: lang, gameTitle: _gameTitle(hub, lang)))));
+        break;
+      case 'gate':
+        unawaited(parentalGateFor(context, lang));
+        break;
+      case 'tv':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TvRemotePadScreen(lang: lang))));
+        break;
+      case 'feedback':
+        unawaited(openFeedback(context, lang: lang, appName: hub.localized(hub.title, 'tr'), backend: _b, kids: kids));
+        break;
+      case 'consent':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => _ConsentPage(hub: hub, style: style, lang: lang, onChoice: (_) async {}))));
+        break;
+      case 'legal':
+        unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => LegalScreen(lang: lang, kids: kids, background: style.background, onAccept: () async {}))));
         break;
       case 'result':
         final st = await widget.services.stateFor(g);

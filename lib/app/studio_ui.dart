@@ -60,7 +60,7 @@ class StudioTitle extends StatelessWidget {
           art!,
           const SizedBox(width: 8),
         ] else if (icon != null) ...[
-          Icon(icon, color: look.accent, size: 26),
+          Icon(icon, color: look.redesign ? look.button!.first : look.accent, size: 26),
           const SizedBox(width: 8),
         ],
         Flexible(
@@ -68,7 +68,12 @@ class StudioTitle extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: look.redesign ? 22 : 20,
+              fontWeight: look.redesign ? FontWeight.w900 : FontWeight.w800,
+              fontStyle: look.italic ? FontStyle.italic : FontStyle.normal,
+            ),
           ),
         ),
       ],
@@ -176,9 +181,10 @@ class StudioPanel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: r,
-        color: gradient == null ? Colors.white.withValues(alpha: 0.07) : null,
-        gradient: gradient,
-        border: Border.all(color: borderColor ?? look.accent.withValues(alpha: 0.45), width: 1.2),
+        color: gradient == null && !look.redesign ? Colors.white.withValues(alpha: 0.07) : null,
+        gradient: gradient ?? (look.redesign ? look.tile : null),
+        border: Border.all(color: borderColor ?? look.edge, width: 1.2),
+        boxShadow: look.redesign ? [BoxShadow(color: look.edge.withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 3))] : null,
       ),
       child: child,
     );
@@ -214,7 +220,7 @@ class StudioSectionHeader extends StatelessWidget {
       padding: padding,
       child: Row(
         children: [
-          Icon(icon, color: iconColor ?? look.accent, size: 22),
+          Icon(icon, color: iconColor ?? (look.redesign ? look.button!.first : look.accent), size: 22),
           const SizedBox(width: 8),
           Expanded(
             child: Semantics(
@@ -223,7 +229,7 @@ class StudioSectionHeader extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: look.redesign ? FontWeight.w900 : FontWeight.w800),
               ),
             ),
           ),
@@ -245,7 +251,7 @@ class StudioPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = StudioLook.of(context);
-    final fg = selected ? look.onAccent : Colors.white;
+    final fg = selected ? (look.redesign ? look.onPlay : look.onAccent) : Colors.white;
     return Semantics(
       button: true,
       selected: selected,
@@ -258,8 +264,11 @@ class StudioPill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              color: selected ? look.accent : Colors.white.withValues(alpha: 0.06),
-              border: Border.all(color: selected ? look.accent : Colors.white.withValues(alpha: 0.35)),
+              color: selected && !look.redesign ? look.accent : (selected ? null : Colors.white.withValues(alpha: 0.06)),
+              gradient: selected && look.redesign ? look.playGradient : null,
+              border: Border.all(
+                  color: selected ? (look.redesign ? Color.lerp(look.button!.first, Colors.white, 0.5)! : look.accent) : Colors.white.withValues(alpha: 0.35),
+                  width: selected && look.redesign ? 2 : 1),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -325,13 +334,15 @@ class StudioButton extends StatelessWidget {
     final enabled = onPressed != null;
     final (Gradient? g, Color? fill, Color fg, Color? glow, BoxBorder? border) = switch (tone) {
       StudioButtonTone.play => (look.playGradient, null, look.onPlay, look.play, null),
-      StudioButtonTone.hot => (
-        const LinearGradient(colors: StudioLook.hot),
-        null,
-        Colors.white,
-        StudioLook.hot.last,
-        null,
-      ),
+      StudioButtonTone.hot => look.redesign
+          ? (look.playGradient, null, look.onPlay, look.button!.last, null)
+          : (
+              const LinearGradient(colors: StudioLook.hot),
+              null,
+              Colors.white,
+              StudioLook.hot.last,
+              null,
+            ),
       StudioButtonTone.gold => (
         const LinearGradient(colors: [Color(0xFFFFE08A), Color(0xFFFFC14A)]),
         null,
@@ -579,12 +590,23 @@ class StudioNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = StudioLook.of(context);
+    final rd = look.redesign;
     return Container(
-      padding: EdgeInsets.fromLTRB(10, 8, 10, 8 + MediaQuery.paddingOf(context).bottom),
-      decoration: BoxDecoration(
-        color: Color.lerp(look.base, Colors.black, 0.25),
-        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.10))),
-      ),
+      margin: rd ? EdgeInsets.fromLTRB(10, 0, 10, 8 + MediaQuery.paddingOf(context).bottom) : null,
+      padding: rd
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+          : EdgeInsets.fromLTRB(10, 8, 10, 8 + MediaQuery.paddingOf(context).bottom),
+      decoration: rd
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              color: Color.lerp(look.base, Colors.black, 0.35)!.withValues(alpha: 0.92),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 14)],
+            )
+          : BoxDecoration(
+              color: Color.lerp(look.base, Colors.black, 0.25),
+              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.10))),
+            ),
       child: Row(
         children: [
           for (var i = 0; i < items.length; i++)
@@ -600,7 +622,7 @@ class StudioNavBar extends StatelessWidget {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 52),
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: selected == i
+                    decoration: selected == i && !rd
                         ? BoxDecoration(
                             borderRadius: BorderRadius.circular(18),
                             gradient: LinearGradient(
@@ -616,7 +638,7 @@ class StudioNavBar extends StatelessWidget {
                         Badge(
                           isLabelVisible: items[i].badge,
                           smallSize: 9,
-                          child: Icon(items[i].icon, color: Colors.white, size: 26),
+                          child: Icon(items[i].icon, color: rd && selected == i ? look.button!.first : Colors.white, size: 26),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -624,7 +646,7 @@ class StudioNavBar extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: rd && selected == i ? look.button!.first : Colors.white,
                             fontSize: 12,
                             fontWeight: selected == i ? FontWeight.w800 : FontWeight.w500,
                           ),

@@ -1286,5 +1286,25 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
     case 'result':
       unawaited(s._push((c) => s._resultPage(t, 754)));
       break;
+    // Tasarımda karşılığı olmayan ekranlar (aynı tasarım diliyle çizilir).
+    case 'settings':
+      unawaited(s._push((c) => s._settingsPage()));
+      break;
+    case 'history':
+      unawaited(s._push((c) => s._historyPage()));
+      break;
+    case 'language':
+      unawaited(s._pickLanguage());
+      break;
+    case 'delete':
+      unawaited(s._confirmDelete(s.context));
+      break;
+    case 'feedback':
+      unawaited(openFeedback(s.context, lang: s.lang, appName: s.config.localized(s.config.title, 'tr'), backend: s.services.backend));
+      break;
+    case 'consent':
+      unawaited(Navigator.of(s.context).push(MaterialPageRoute<void>(
+          builder: (_) => AppConsentPage(config: s.config, lang: s.lang, onChoice: (_) async {}))));
+      break;
   }
 }

@@ -60,9 +60,10 @@ class AppPanel extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color.lerp(s.card, Colors.white, 0.06)!, Color.lerp(s.card, Colors.black, 0.30)!],
+          colors: s.rdCard ?? [Color.lerp(s.card, Colors.white, 0.06)!, Color.lerp(s.card, Colors.black, 0.30)!],
         ),
-        border: Border.all(color: s.accent.withValues(alpha: 0.35)),
+        border: Border.all(color: s.rdBorder ?? s.accent.withValues(alpha: 0.35), width: s.rdBorder == null ? 1 : 1.2),
+        boxShadow: s.rdBorder == null ? null : [BoxShadow(color: s.rdBorder!.withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 3))],
       ),
       child: child,
     );
@@ -81,10 +82,11 @@ class AppHeading extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Row(children: [
-        if (icon != null) ...[Icon(icon, color: s.accent, size: 20), const SizedBox(width: 8)],
+        if (icon != null) ...[Icon(icon, color: s.rdButton?.first ?? s.accent, size: 20), const SizedBox(width: 8)],
         Expanded(
           child: Text(text,
-              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+              style: TextStyle(
+                  color: Colors.white, fontSize: 17, fontWeight: s.rdButton == null ? FontWeight.w800 : FontWeight.w900)),
         ),
       ]),
     );
@@ -296,11 +298,24 @@ class AppButton extends StatelessWidget {
         width: double.infinity,
         child: FilledButton.icon(
           style: FilledButton.styleFrom(
-            backgroundColor: s.play,
-            foregroundColor: 1.05 / (s.play.computeLuminance() + 0.05) >= 3 ? Colors.white : Colors.black,
+            backgroundColor: s.rdButton == null ? s.play : Colors.transparent,
+            // Yeni tasarım: merkezin düğme degradesi.
+            backgroundBuilder: s.rdButton == null
+                ? null
+                : (c, states, child) => DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        gradient: states.contains(WidgetState.disabled)
+                            ? null
+                            : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: s.rdButton!),
+                        color: states.contains(WidgetState.disabled) ? Colors.white.withValues(alpha: 0.10) : null,
+                      ),
+                      child: child,
+                    ),
+            foregroundColor: s.rdOnButton ?? (1.05 / (s.play.computeLuminance() + 0.05) >= 3 ? Colors.white : Colors.black),
             padding: const EdgeInsets.symmetric(vertical: 14),
             minimumSize: const Size.fromHeight(52),
-            elevation: 4,
+            elevation: s.rdButton == null ? 4 : 0,
             shadowColor: s.play.withValues(alpha: 0.6),
             shape: const StadiumBorder(),
           ),
