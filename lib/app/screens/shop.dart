@@ -20,6 +20,15 @@ class ShopScreen extends ConsumerWidget {
     Products.hintPack,
   ];
 
+  /// Çocuk modunda yalnız reklam kaldırma satılır. Mağaza fiyatları
+  /// yüklendiyse yalnız mağazada tanımlı ürünler gösterilir; böylece bu
+  /// uygulamada satılmayan paketler tıklanamaz buton olarak görünmez.
+  static List<String> _visible(bool kids, bool storeReady, Set<String> priced) {
+    final base = kids ? const [Products.removeAds] : _order;
+    if (!storeReady || priced.isEmpty) return base;
+    return [for (final id in base) if (priced.contains(id)) id];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final app = ref.watch(appStateProvider);
@@ -40,7 +49,7 @@ class ShopScreen extends ConsumerWidget {
                 Expanded(child: Text(app.t('store_unavailable'), style: const TextStyle(color: Colors.white70))),
               ]),
             ),
-          for (final id in _order)
+          for (final id in _visible(app.config.kidsMode, ps.available && !disabled, prices.keys.toSet()))
             if (!(id == Products.starterPack && app.save.starterBought))
               StudioPanel(
                 gradient: id == Products.premium
