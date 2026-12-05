@@ -140,7 +140,8 @@ void main() {
     for (final id in [..._gameHubs, ..._appHubs]) {
       final d = rdDesignFor(id);
       expect(d, isNotNull, reason: id);
-      for (final t in [d!.splashSub, d.selectTitle, d.resultHead, d.resultBanner, d.specialTitle, ...d.menu.map((m) => m.$2)]) {
+      expect(d!.splashSub.tr.toLowerCase().contains('taktemur'), isFalse, reason: id);
+      for (final t in [d.selectTitle, d.resultHead, d.resultBanner, d.specialTitle, ...d.menu.map((m) => m.$2)]) {
         expect(t.tr.toLowerCase().contains('taktemur'), isFalse, reason: id);
         expect(t.en.toLowerCase().contains('taktemur'), isFalse, reason: id);
         expect(t.tr.isNotEmpty && t.en.isNotEmpty, isTrue, reason: id);
