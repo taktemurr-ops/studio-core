@@ -1261,7 +1261,11 @@ class _RibbonPainter extends CustomPainter {
 class RdAvatar extends StatelessWidget {
   final String name;
   final double size;
-  const RdAvatar(this.name, {super.key, this.size = 64});
+
+  /// Turnuva kozmetiği: avatar çerçevesi ('frame_laurel', 'frame_silver',
+  /// 'frame_bronze'); null: merkezin düğme rengi.
+  final String? frame;
+  const RdAvatar(this.name, {super.key, this.size = 64, this.frame});
 
   @override
   Widget build(BuildContext context) {
@@ -1272,12 +1276,21 @@ class RdAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(colors: [Color.lerp(d.iconColor, Colors.white, 0.3)!, Color.lerp(d.iconColor, Colors.black, 0.3)!]),
-        border: Border.all(color: d.p.button.first, width: 3),
-        boxShadow: [BoxShadow(color: d.p.button.first.withValues(alpha: 0.4), blurRadius: 12)],
+        border: Border.all(color: _frameColor ?? d.p.button.first, width: frame == null ? 3 : 5),
+        boxShadow: [BoxShadow(color: (_frameColor ?? d.p.button.first).withValues(alpha: 0.5), blurRadius: frame == null ? 12 : 18)],
       ),
       child: Icon(d.icon, color: Colors.white, size: size * 0.55),
     );
   }
+}
+
+extension on RdAvatar {
+  Color? get _frameColor => switch (frame) {
+        'frame_laurel' => const Color(0xFFFFC83A),
+        'frame_silver' => const Color(0xFFD9DEE8),
+        'frame_bronze' => const Color(0xFFCD8A4A),
+        _ => null,
+      };
 }
 
 /// Boş liste yazısı.

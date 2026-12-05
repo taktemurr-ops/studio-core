@@ -194,6 +194,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   final List<_RdLog> _log = [];
   String _name = '';
   String _giftDay = '';
+
+  /// Turnuva kozmetiği: avatar çerçevesi (trophies/{uid}.cosmetics).
+  String? _frame;
   AppState? _anchor;
 
   HubConfig get hub => widget.hub;
@@ -277,6 +280,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       }
     } catch (_) {}
     _name = await _b.read('rd.name') ?? '';
+    if (!kids && Online.instance.available) unawaited(_loadCosmetics());
     _giftDay = await _b.read('hub.gift') ?? '';
     final last = await _b.read('hub.last');
     final feat = _featured();
@@ -286,6 +290,15 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (mounted) _anchor = st;
     }
     if (mounted) setState(() {});
+  }
+
+  Future<void> _loadCosmetics() async {
+    try {
+      if (!await Online.instance.start()) return;
+      final c = await TourneyService.instance.api.trophies().timeout(const Duration(seconds: 8));
+      final f = [for (final x in c.cosmetics) if (x.startsWith('frame_')) x];
+      if (f.isNotEmpty && mounted) setState(() => _frame = f.first);
+    } catch (_) {/* çevrimdışı: varsayılan çerçeve */}
   }
 
   Future<void> _saveLists() async {
@@ -706,6 +719,45 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     ));
   }
 
+  /// Ödüllü turnuvalar (yalnız Kart ve Masa merkezleri, çocuk merkezinde yok).
+  bool get _tourneys =>
+      !kids && Online.instance.available && const {'merkez-kart-oyunlari', 'merkez-masa-oyunlari'}.contains(hub.hubId);
+
+  Future<void> _openTourneys() async {
+    final ids = [for (final g in hub.allGames) g.gameId];
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TourneyListScreen(
+        gameIds: ids,
+        lang: lang,
+        gameTitle: (id) => _game(id) == null ? id : _title(_game(id)!),
+        // Maç oyunun kendi ekranında açılır (çevrimiçi katman orada).
+        onPlay: (c, t) async {
+          await _openFor(t.gameId, (c2, st) => playTournamentMatch(c2, st, t));
+        },
+      ),
+    ));
+  }
+
+  Widget _tourneyCard() {
+    return RdCard(
+      key: const ValueKey('rd-tourney-card'),
+      onTap: _openTourneys,
+      semantics: tnx(lang, 'Prize Tournaments'),
+      colors: [Color.lerp(p.button.first, p.card.first, 0.55)!, p.card.last],
+      child: Row(children: [
+        const Icon(Icons.emoji_events_rounded, color: Color(0xFFFFC83A), size: 40),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tnx(lang, 'Prize Tournaments'), style: TextStyle(color: p.cardText, fontSize: 18, fontWeight: FontWeight.w900)),
+            Text(tnx(lang, 'Free entry'), style: TextStyle(color: p.cardText.withValues(alpha: 0.8), fontSize: 13, fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        Icon(Icons.chevron_right_rounded, color: p.cardText),
+      ]),
+    );
+  }
+
   Future<void> _openMoreApps() => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _scoped(RdMoreAppsPage(hubId: hub.hubId)),
       ));
@@ -795,6 +847,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       RdTopBar(leading: leading, title: title, size: 21, actions: [for (final t in d.top) _topIcon(t)]),
       if (hero.isNotEmpty) _heroPager(hero),
       ..._homeGrid(rest),
+      if (_tourneys) _tourneyCard(),
     ]);
   }
 
@@ -1985,7 +2038,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         colors: p.heroBg,
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          RdAvatar(_playerName, size: 72),
+          RdAvatar(_playerName, size: 72, frame: _frame),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -2077,6 +2130,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             if (!await parentalGateFor(context, lang) || !mounted) return;
             await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ParentDashboard(lang: lang, gameTitle: _gameTitle(hub, lang))));
           },
+        ),
+      if (_tourneys)
+        RdRow(
+          rowKey: const ValueKey('rd-tourney-row'),
+          art: Icon(Icons.emoji_events_rounded, color: p.button.first),
+          title: tnx(lang, 'Prize Tournaments'),
+          sub: tnx(lang, 'Free entry'),
+          onTap: _openTourneys,
         ),
       RdRow(
         rowKey: const ValueKey('rd-legal-row'),
@@ -2775,6 +2836,9 @@ extension _RdDebug on _RdGameShellState {
         break;
       case 'moreapps':
         unawaited(_openMoreApps());
+        break;
+      case 'tourneys':
+        unawaited(_openTourneys());
         break;
       case 'legalinfo':
         unawaited(_openLegal());
