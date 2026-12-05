@@ -32,6 +32,7 @@ void main() {
     final sub = b.moves.listen(got.add);
     await a.send('x');
     t.serverMove('G{"ph":"day"}');
+    await Future<void>.delayed(Duration.zero);
     await b.send('y');
     await Future<void>.delayed(Duration.zero);
     expect(got, [(0, 'x'), (-1, 'G{"ph":"day"}')]);
