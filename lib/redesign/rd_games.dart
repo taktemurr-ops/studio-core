@@ -90,7 +90,10 @@ class RdSplashPage extends StatelessWidget {
   final String title;
   final List<Widget Function(double)> arts;
   final VoidCallback onStart;
-  const RdSplashPage({super.key, required this.title, required this.arts, required this.onStart});
+
+  /// "Başla"nın altındaki ek düğmeler (ör. Google ile devam et).
+  final List<Widget> Function(BuildContext)? extra;
+  const RdSplashPage({super.key, required this.title, required this.arts, required this.onStart, this.extra});
 
   @override
   Widget build(BuildContext context) {
@@ -147,6 +150,7 @@ class RdSplashPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     Column(children: [
                       RdButton(rx.t('start'), onTap: onStart, height: 60, fontSize: 24, buttonKey: const ValueKey('rd-start')),
+                      if (extra != null) ...extra!(context),
                       if (d.splashBoxes.isNotEmpty) ...[
                         const SizedBox(height: 14),
                         Row(children: [
@@ -209,8 +213,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (!mounted) return;
       // Giriş ekranı karşılamayı üstlenir; eski tanıtım bir daha açılmaz.
       unawaited(_b.write('hub.guide.v1', '1'));
-      unawaited(maybeOfferSignIn(context, lang, kids: kids));
       if (kids) return;
+      unawaited(_quickSignIn());
       unawaited(OnlineHost.attach(context, Strings(lang), (id) {
         final g = _game(id);
         return g == null ? id : hub.localized(g.title, lang);
@@ -222,6 +226,21 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   void dispose() {
     _pager.dispose();
     super.dispose();
+  }
+
+  /// Açılışta sessiz / tek dokunuşla giriş (Android: Credential Manager,
+  /// telefondaki Google hesabı). Hesap yoksa ya da vazgeçilirse misafir
+  /// sürer ve bir daha sessiz denenmez; bir kez giriş önerisi gösterilir.
+  Future<void> _quickSignIn() async {
+    final quick = socialQuickSignIn;
+    if (quick != null && Online.instance.available && await SocialPrefs.read('signin.quick.off') == null) {
+      if (await Online.instance.start()) {
+        final r = await quick(silent: true);
+        if (r == LinkResult.linked || r == LinkResult.switched) return;
+        if (r == LinkResult.cancelled) await SocialPrefs.write('signin.quick.off', '1');
+      }
+    }
+    if (mounted) await maybeOfferSignIn(context, lang, kids: kids);
   }
 
   // ---------------------------------------------------------------- veri

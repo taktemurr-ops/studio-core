@@ -30,7 +30,8 @@ import '../online/online_service.dart';
 import '../online/deep_links.dart';
 import '../online/legal.dart';
 import '../online/online_ui.dart';
-import '../online/social.dart' show StoreIds;
+import '../online/social.dart' show StoreIds, LinkKind, LinkResult, socialQuickSignIn;
+import '../online/social_texts.dart' show sx;
 import '../online/social_ui.dart';
 import 'adaptive.dart';
 import 'app_state.dart';
@@ -388,6 +389,41 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   @override
   void didChangeMetrics() => Adaptive.applyOrientationPolicy();
 
+  /// Giriş ekranında "Google/Apple/HUAWEI ID ile devam et" (çocuk merkezinde
+  /// hesap girişi yok; e-posta girişi burada sunulmaz). Başla = misafir.
+  List<Widget> Function(BuildContext)? _splashSignIn(String lang) {
+    if (_kidsHub(widget.hub) || !Online.instance.available) return null;
+    final kinds = [for (final k in visibleLinkKinds()) if (k != LinkKind.email) k];
+    if (kinds.isEmpty) return null;
+    return (c) => [
+          for (final k in kinds)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: RdButton(
+                sx(lang, switch (k) {
+                  LinkKind.google => 'Continue with Google',
+                  LinkKind.apple => 'Continue with Apple',
+                  LinkKind.huawei => 'Continue with HUAWEI ID',
+                  LinkKind.email => 'Continue with e-mail',
+                }),
+                buttonKey: ValueKey('rd-signin-${k.name}'),
+                icon: switch (k) {
+                  LinkKind.google => Icons.g_mobiledata_rounded,
+                  LinkKind.apple => Icons.apple,
+                  _ => Icons.account_circle_rounded,
+                },
+                secondary: true,
+                height: 50,
+                fontSize: 17,
+                onTap: () async {
+                  await linkAccount(c, lang, k);
+                  if (mounted) setState(() => _started = true);
+                },
+              ),
+            ),
+        ];
+  }
+
   /// Giriş çizimindeki üç kapak: öne çıkanlar, sonra başlangıç oyunları.
   List<GameConfig> _splashGames() {
     final out = <GameConfig>[];
@@ -443,6 +479,7 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
                 design: design,
                 lang: lang,
                 child: RdSplashPage(
+                  extra: _splashSignIn(lang),
                   title: widget.hub.localized(widget.hub.title, lang),
                   arts: [
                     for (final g in _splashGames())

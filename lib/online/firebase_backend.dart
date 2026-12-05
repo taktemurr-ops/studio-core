@@ -24,7 +24,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:convert' show utf8;
+
+import 'package:cryptography/cryptography.dart' as cg;
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../app/services/store_backend.dart';
 import 'live_ring.dart';
@@ -42,7 +48,9 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   FirebaseBackend({FirebaseFirestore? db, FirebaseAuth? auth})
       : db = db ?? FirebaseFirestore.instance,
-        auth = auth ?? FirebaseAuth.instance;
+        auth = auth ?? FirebaseAuth.instance {
+    socialQuickSignIn = quickSignIn;
+  }
 
   String get uid => auth.currentUser!.uid;
 
@@ -511,6 +519,100 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   AuthProvider _provider(LinkKind k) => k == LinkKind.google ? GoogleAuthProvider() : AppleAuthProvider();
 
+  // ---- Yerel (tek dokunuşla) giriş -------------------------------------------
+
+  /// Sunucu (web) istemci kimliği: Android'de boşsa google-services.json'daki
+  /// default_web_client_id kullanılır.
+  static const _serverClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static bool _googleReady = false;
+
+  /// Yalnız Google Play ve App Store derlemelerinde (AppGallery: HUAWEI ID,
+  /// Amazon/diğer mağazalar: Google hizmeti yoksa misafir).
+  bool get _nativeGoogle =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS) &&
+      (StoreFlavor.current == StoreKind.google || StoreFlavor.current == StoreKind.apple);
+  bool get _nativeApple => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// Google ID belirteci: Android'de Credential Manager (tek dokunuş /
+  /// otomatik seçim), iOS'ta Google oturumu. Vazgeçilirse null.
+  Future<AuthCredential?> _googleCredential({required bool silent}) async {
+    final g = GoogleSignIn.instance;
+    if (!_googleReady) {
+      await g.initialize(serverClientId: _serverClientId.isEmpty ? null : _serverClientId);
+      _googleReady = true;
+    }
+    final GoogleSignInAccount? a = silent ? await g.attemptLightweightAuthentication() : await g.authenticate();
+    final id = a?.authentication.idToken;
+    if (id == null) return null;
+    return GoogleAuthProvider.credential(idToken: id);
+  }
+
+  /// Sign in with Apple (iOS, yerel sayfa); belirteç Firebase'e nonce ile gider.
+  Future<AuthCredential?> _appleCredential() async {
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final raw = List.generate(32, (_) => chars[_r.nextInt(chars.length)]).join();
+    final hash = await cg.Sha256().hash(utf8.encode(raw));
+    final hex = hash.bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    final c = await SignInWithApple.getAppleIDCredential(scopes: const [], nonce: hex);
+    final t = c.identityToken;
+    if (t == null) return null;
+    return OAuthProvider('apple.com').credential(idToken: t, rawNonce: raw, accessToken: c.authorizationCode);
+  }
+
+  /// Belirteci anonim hesaba bağlar (ilerleme korunur). [switchIfUsed]: hesap
+  /// başka bir kullanıcıya bağlıysa o hesaba geçer (yeniden kurulumda geri
+  /// dönüş); cihazdaki yerel kayıtlar kalır.
+  Future<LinkResult> _linkCredential(AuthCredential cred, {required bool switchIfUsed}) async {
+    final u = auth.currentUser;
+    try {
+      if (u == null) {
+        await auth.signInWithCredential(cred);
+        _me = null;
+        await signIn();
+        return LinkResult.switched;
+      }
+      await u.linkWithCredential(cred);
+      return LinkResult.linked;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'provider-already-linked') return LinkResult.linked;
+      if (switchIfUsed && e.code == 'credential-already-in-use') {
+        await auth.signInWithCredential(e.credential ?? cred);
+        _me = null;
+        await signIn();
+        return LinkResult.switched;
+      }
+      return _why(e);
+    }
+  }
+
+  /// Tek dokunuşla Google girişi ([socialQuickSignIn]).
+  Future<LinkResult> quickSignIn({bool silent = true}) async {
+    if (!_nativeGoogle) return LinkResult.unavailable;
+    final l = linked;
+    if (l.contains(LinkKind.google) || l.contains(LinkKind.apple)) return LinkResult.linked;
+    try {
+      final cred = await _googleCredential(silent: silent);
+      if (cred == null) return LinkResult.cancelled;
+      return await _linkCredential(cred, switchIfUsed: true);
+    } on GoogleSignInException catch (e) {
+      return e.code == GoogleSignInExceptionCode.canceled ? LinkResult.cancelled : LinkResult.unavailable;
+    } on SignInWithAppleAuthorizationException {
+      return LinkResult.cancelled;
+    } catch (_) {
+      return LinkResult.failed;
+    }
+  }
+
+  /// Yerel giriş sayfasıyla belirteç (Google: Android/iOS, Apple: iOS); yoksa null.
+  Future<AuthCredential?> _nativeCredential(LinkKind kind) async {
+    if (kind == LinkKind.google && _nativeGoogle) return _googleCredential(silent: false);
+    if (kind == LinkKind.apple && _nativeApple) return _appleCredential();
+    throw UnsupportedError('web');
+  }
+
+  bool _hasNative(LinkKind kind) => (kind == LinkKind.google && _nativeGoogle) || (kind == LinkKind.apple && _nativeApple);
+
   @override
   Future<LinkResult> link(LinkKind kind, {String email = '', String password = ''}) async {
     final u = auth.currentUser;
@@ -519,12 +621,20 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
     try {
       if (kind == LinkKind.email) {
         await u.linkWithCredential(EmailAuthProvider.credential(email: email.trim(), password: password));
+      } else if (_hasNative(kind)) {
+        final cred = await _nativeCredential(kind);
+        if (cred == null) return LinkResult.cancelled;
+        return await _linkCredential(cred, switchIfUsed: false);
       } else {
         await u.linkWithProvider(_provider(kind));
       }
       return LinkResult.linked;
     } on FirebaseAuthException catch (e) {
       return _why(e);
+    } on GoogleSignInException catch (e) {
+      return e.code == GoogleSignInExceptionCode.canceled ? LinkResult.cancelled : LinkResult.unavailable;
+    } on SignInWithAppleAuthorizationException {
+      return LinkResult.cancelled;
     } catch (_) {
       return LinkResult.failed;
     }
@@ -536,6 +646,10 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
     try {
       if (kind == LinkKind.email) {
         await auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+      } else if (_hasNative(kind)) {
+        final cred = await _nativeCredential(kind);
+        if (cred == null) return LinkResult.cancelled;
+        await auth.signInWithCredential(cred);
       } else {
         await auth.signInWithProvider(_provider(kind));
       }
@@ -544,6 +658,10 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
       return LinkResult.switched;
     } on FirebaseAuthException catch (e) {
       return _why(e);
+    } on GoogleSignInException catch (e) {
+      return e.code == GoogleSignInExceptionCode.canceled ? LinkResult.cancelled : LinkResult.unavailable;
+    } on SignInWithAppleAuthorizationException {
+      return LinkResult.cancelled;
     } catch (_) {
       return LinkResult.failed;
     }

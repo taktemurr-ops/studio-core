@@ -364,6 +364,12 @@ int nextHumanSeat(List<Seat> seats, int from) {
   return from;
 }
 
+/// Tek dokunuşla / sessiz giriş (Android: Credential Manager ile Google ID;
+/// iOS: Google). Firebase arka ucu kurulunca atanır; anonim hesabın
+/// ilerlemesi linkWithCredential ile korunur. [silent]: açılışta kullanıcıya
+/// sorulmadan (ya da tek dokunuşluk hesap seçiciyle) dener.
+Future<LinkResult> Function({bool silent})? socialQuickSignIn;
+
 /// Hesap, bulut, sıra bekletmeli maç ve izleyici için arka uç. [OnlineBackend]
 /// uygulayıcıları bunu da uygular ([Online.social] ile erişilir).
 abstract class SocialBackend {
