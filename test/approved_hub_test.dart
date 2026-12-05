@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studio_core/app/approved_hub.dart';
@@ -107,4 +108,50 @@ void main() {
       });
     }
   }
+
+  testWidgets('oyun karosunda iki satırlık ad oynat düğmesinin üstünde kalır (telefon)', (tester) async {
+    tester.view.physicalSize = const Size(1081, 2343);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final services = await tester.runAsync(_services);
+    const long = ['Hayvanat Bahçesi Kur', 'Kervansaray İşletmesi', 'Klondike · Grup Taşıma'];
+    final games = [
+      for (var i = 0; i < long.length; i++) _game('oyun-u$i', long[i], Colors.primaries[i]),
+    ];
+    final hub = HubConfig(
+      hubId: 'merkez-deneme',
+      title: const ['Deneme', 'Test'],
+      tagline: const ['Kısa', 'Short'],
+      seedColor: Colors.indigo,
+      icon: Icons.extension,
+      games: games,
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: ApprovedHubShell(
+          hub: hub, style: const ApprovedHubStyle(blocks: [ApprovedBlock.search]), services: services!, lang: 'tr'),
+    ));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byIcon(Icons.sports_esports_rounded).last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    var checked = 0;
+    for (final t in long) {
+      for (final e in find.text(t).evaluate()) {
+        final tile = find.ancestor(of: find.byWidget(e.widget), matching: find.byType(InkWell)).first;
+        final play = find.descendant(of: tile, matching: find.byIcon(Icons.play_arrow_rounded));
+        if (play.evaluate().isEmpty) continue;
+        final rp = e.renderObject! as RenderParagraph;
+        // Paragraf kendi doğal yüksekliğinde çizilir (kırpılıp taşmaz) ...
+        expect(rp.size.height, greaterThanOrEqualTo(rp.getMinIntrinsicHeight(rp.size.width) - 0.5), reason: t);
+        // ... ve ekrandaki alt kenarı oynat düğmesinin üst kenarını geçmez.
+        final textRect = tester.getRect(find.byWidget(e.widget));
+        final btnRect = tester.getRect(find.ancestor(of: play, matching: find.byType(Container)).first);
+        expect(textRect.bottom, lessThanOrEqualTo(btnRect.top + 1), reason: t);
+        checked++;
+      }
+    }
+    expect(checked, greaterThan(0));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
 }
