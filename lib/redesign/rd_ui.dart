@@ -1359,22 +1359,31 @@ class RdHero extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(
-                  width: w * 0.58,
-                  child: Text(title,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: rdTitle(p, 28, italic: d.italic, color: Colors.white)),
+                // Yazılar kalan yüksekliğe sığar; düğme hep altta görünür.
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Flexible(
+                      child: SizedBox(
+                        width: w * 0.58,
+                        child: Text(title,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: rdTitle(p, 28, italic: d.italic, color: Colors.white)),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Flexible(
+                      child: SizedBox(
+                        width: w * 0.55,
+                        child: Text(subtitle,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ]),
                 ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: w * 0.55,
-                  child: Text(subtitle,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600)),
-                ),
-                SizedBox(height: math.max(10, artSize * 0.18)),
+                const SizedBox(height: 8),
                 if (wideButton)
                   SizedBox(width: double.infinity, child: RdButton(button, onTap: onTap, height: 48, fontSize: 18))
                 else
