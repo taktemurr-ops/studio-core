@@ -129,8 +129,8 @@ class _RdAppShellState extends State<AppHubShell> {
   Widget _scoped(Widget c) => RdScope(design: d, lang: lang, child: c);
   List<String> get _navLabels => [rx.t('home'), rx.t('explore'), core('collection'), core('profile')];
 
-  Future<T?> _push<T>(Widget Function(BuildContext) page) =>
-      Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: page));
+  Future<R?> _push<R>(Widget Function(BuildContext) page) =>
+      Navigator.of(context).push<R>(MaterialPageRoute<R>(builder: page));
 
   Widget _back(BuildContext c) => RdIconBtn(Icons.arrow_back_rounded,
       tooltip: MaterialLocalizations.of(c).backButtonTooltip, onTap: () => Navigator.of(c).maybePop());
@@ -885,7 +885,9 @@ class _RdAppShellState extends State<AppHubShell> {
         final cats = _cats;
         body.add(_gridCats(cats));
         body.add(RdHeader(rx.t('favorites'), icon: Icons.favorite_rounded));
-        if (favs.isEmpty) body.add(RdEmpty(rx.t('empty_saved_tools'), icon: Icons.favorite_border_rounded)) else body.add(_gridOf(favs, cols: 3, aspect: 0.8, hearts: true));
+        body.add(favs.isEmpty
+            ? RdEmpty(rx.t('empty_saved_tools'), icon: Icons.favorite_border_rounded)
+            : _gridOf(favs, cols: 3, aspect: 0.8, hearts: true));
         body.add(RdHeader(const T('Son Açılanlar', 'Recently Opened').of(lang), icon: Icons.history_rounded));
         for (final t in recents.take(5)) {
           body.add(RdRow(art: _art(t, 44), title: _title(t), trailing: const RdPlayDot(), onTap: () => _open(t)));

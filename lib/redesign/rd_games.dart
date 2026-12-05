@@ -418,8 +418,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   List<String> get _navLabels => [rx.t('home'), rx.t('explore'), rx.core('collection'), rx.core('profile')];
 
-  Future<T?> _push<T>(Widget Function(BuildContext) page) =>
-      Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: page));
+  Future<R?> _push<R>(Widget Function(BuildContext) page) =>
+      Navigator.of(context).push<R>(MaterialPageRoute<R>(builder: page));
 
   Widget _back(BuildContext c) => RdIconBtn(Icons.arrow_back_rounded,
       tooltip: MaterialLocalizations.of(c).backButtonTooltip, onTap: () => Navigator.of(c).maybePop());
@@ -510,12 +510,12 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     } finally {
       if (mounted) setState(() => _opening = null);
     }
-    if (r == null || spec == null || !mounted || !from.mounted) return;
+    if (r == null || !mounted || !from.mounted) return;
     final out = _RdOutcome(g, r, spec, plan);
     final next = await Navigator.of(from).push<String>(MaterialPageRoute<String>(builder: (_) => _resultPage(out)));
     // Oyun arası reklam (çocuk oyunlarında hiç yok; kurallar AppState'te).
-    final o = st?.lastOutcome;
-    if (o != null && st != null) await st.maybeInterstitial(o);
+    final o = st.lastOutcome;
+    if (o != null) await st.maybeInterstitial(o);
     if (!mounted || !from.mounted) return;
     switch (next) {
       case 'next':
