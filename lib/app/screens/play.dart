@@ -298,6 +298,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
           prefs: prefs,
           child: MomentCapture(
             recorder: _moment,
+            enabled: false,
             child: ColorFiltered(colorFilter: kCalmColors, child: app.config.buildPlay(ctx)),
           ),
         ),
