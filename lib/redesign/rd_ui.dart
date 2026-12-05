@@ -1,0 +1,1389 @@
+/// Yeni merkez tasarımının ortak yapı taşları: zemin, üst çubuk, düğmeler,
+/// çipler, kartlar, kutular, satırlar, alt gezinme, kupa ve şerit çizimleri.
+/// Renkler [RdDesign.p] paletinden gelir; boyutlar tasarım PNG'lerindeki
+/// oranlara göre (259×623 telefon çerçevesi → 360 dp genişlik) seçildi.
+library;
+
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../app/covers.dart';
+import '../core/strings.dart';
+import 'rd_design.dart';
+
+/// Ortak metinler (33 dil: çekirdek anahtarı varsa onu, yoksa tr/en +
+/// ifade tablosu).
+class RdTx {
+  final String lang;
+  const RdTx(this.lang);
+
+  static const _t = <String, T>{
+    'start': T('Başla', 'Start'),
+    'explore': T('Keşfet', 'Explore'),
+    'home': T('Ana Sayfa', 'Home'),
+    'hello': T('Merhaba!', 'Hello!'),
+    'all': T('Tümü', 'All'),
+    'see_all': T('Tümünü Gör', 'See All'),
+    'featured': T('Öne Çıkanlar', 'Featured'),
+    'popular': T('Popüler', 'Popular'),
+    'categories': T('Kategoriler', 'Categories'),
+    'search': T('Ara…', 'Search…'),
+    'no_results': T('Sonuç bulunamadı', 'No results'),
+    'how_to': T('Nasıl Oynanır?', 'How to Play?'),
+    'about_game': T('Oyun Hakkında', 'About the Game'),
+    'game_menu': T('Oyun Menüsü', 'Game Menu'),
+    'options': T('Oyun Seçenekleri', 'Game Options'),
+    'difficulty': T('Zorluk', 'Difficulty'),
+    'difficulty_level': T('Zorluk Seviyesi', 'Difficulty Level'),
+    'mode': T('Oyun Modu', 'Game Mode'),
+    'theme': T('Tema', 'Theme'),
+    'easy': T('Kolay', 'Easy'),
+    'medium': T('Orta', 'Medium'),
+    'hard': T('Zor', 'Hard'),
+    'expert': T('Uzman', 'Expert'),
+    'master': T('Usta', 'Master'),
+    'standard': T('Standart', 'Standard'),
+    'easy_d': T('Daha rahat oyun', 'A more relaxed game'),
+    'medium_d': T('Dengeli zorluk', 'Balanced difficulty'),
+    'hard_d': T('Gerçek meydan okuma', 'A real challenge'),
+    'standard_d': T('Uyarlanır zorluk', 'Adaptive difficulty'),
+    'levels': T('Bölümler', 'Levels'),
+    'hard_mode': T('Zor Mod', 'Hard Mode'),
+    'level_n': T('Bölüm {0}', 'Level {0}'),
+    'opp_online': T('Çevrimiçi Rakip', 'Online Opponent'),
+    'opp_online_d': T('Anlık maç yap', 'Play a live match'),
+    'opp_ai': T('Bilgisayara Karşı', 'Against Computer'),
+    'opp_ai_d': T('Zorluk seç', 'Choose difficulty'),
+    'opp_local': T('Aynı Cihazda', 'Same Device'),
+    'opp_local_d': T('Arkadaşınla oyna', 'Play with a friend'),
+    'opp_invite': T('Davet Et', 'Invite'),
+    'opp_invite_d': T('Bağlantı ile maç başlat', 'Start a match with a link'),
+    'players': T('Oyuncu Sayısı', 'Players'),
+    'team_n': T('{0}. Takım', 'Team {0}'),
+    'add_team': T('Takım Ekle', 'Add Team'),
+    'auto': T('Otomatik', 'Automatic'),
+    'manual': T('Manuel', 'Manual'),
+    'new_game': T('Yeni Oyun', 'New Game'),
+    'play_again': T('Tekrar Oyna', 'Play Again'),
+    'next_level': T('Sonraki Bölüm', 'Next Level'),
+    'continue': T('Devam Et', 'Continue'),
+    'back_home': T('Ana Sayfaya Dön', 'Back to Home'),
+    'level_done': T('Bölüm tamamlandı', 'Level completed'),
+    'no_hint_used': T('İpucu kullanmadan', 'Without hints'),
+    'three_stars': T('3 yıldız', '3 stars'),
+    'won': T('Kazandın!', 'You won!'),
+    'lost': T('Bu sefer olmadı', 'Not this time'),
+    'try_again_d': T('Bir daha dene, daha iyisini yaparsın!', 'Try again, you can do better!'),
+    'good_game': T('Güzel bir oyundu!', 'That was a good game!'),
+    'stars_earned': T('Kazanılan Yıldız', 'Stars Earned'),
+    'time': T('Süre', 'Time'),
+    'moves': T('Hamle', 'Moves'),
+    'score': T('Puan', 'Score'),
+    'hints': T('İpucu', 'Hints'),
+    'today': T('Bugün', 'Today'),
+    'yesterday': T('Dün', 'Yesterday'),
+    'this_week': T('Bu Hafta', 'This Week'),
+    'earlier': T('Daha Önce', 'Earlier'),
+    'daily_streak': T('Günlük Seri', 'Daily Streak'),
+    'today_challenge': T('Bugünün Meydan Okuması', "Today's Challenge"),
+    'solve': T('Çöz', 'Solve'),
+    'claim': T('Ödülü Al', 'Claim Reward'),
+    'claimed': T('Alındı', 'Claimed'),
+    'progress': T('İlerleme', 'Progress'),
+    'player': T('Oyuncu', 'Player'),
+    'edit_name': T('Adını değiştir', 'Change name'),
+    'more': T('Diğer', 'More'),
+    'shop': T('Mağaza', 'Shop'),
+    'feedback': T('Geri bildirim gönder', 'Send feedback'),
+    'other_apps': T('Diğer uygulamalarımız', 'More of our apps'),
+    'parents': T('Ebeveyn paneli', 'Parent panel'),
+    'tournament': T('Aile Turnuvası', 'Family Tournament'),
+    'leaderboard': T('Sıralama', 'Leaderboard'),
+    'tv_remote': T('TV kumandası', 'TV remote'),
+    'empty_saved': T('Detay ekranındaki kalple oyunları kaydet.', 'Save games with the heart on the detail screen.'),
+    'empty_saved_tools': T('Detay ekranındaki kalple araçları kaydet.', 'Save tools with the heart on the detail screen.'),
+    'empty_recent': T('Henüz bir şey açmadın.', "You haven't opened anything yet."),
+    'empty_history': T('Geçmiş, kullandıkça burada birikir.', 'Your history builds up here as you use the app.'),
+    'played_n': T('{0} kez', '{0} times'),
+    'games_played': T('Oynanan Oyunlar', 'Games Played'),
+    'completed': T('Tamamlanan', 'Completed'),
+    'stars': T('Yıldız', 'Stars'),
+    'streak_days': T('{0} gün', '{0} days'),
+    'player_level': T('Seviye {0}', 'Level {0}'),
+    'best_score': T('En Yüksek Puan', 'Best Score'),
+    'favorites': T('Favoriler', 'Favourites'),
+    'uses': T('Kullanım', 'Uses'),
+    'tools_used': T('Kullanılan Araç', 'Tools Used'),
+    'active_days': T('Aktif Gün', 'Active Days'),
+    'xp': T('Deneyim', 'Experience'),
+    'achievements_n': T('Başarım', 'Achievements'),
+    'tools_n': T('{0} araç', '{0} tools'),
+    'games_n': T('{0} oyun', '{0} games'),
+    'locked': T('Kilitli', 'Locked'),
+    'tree_points': T('Ustalık Puanı', 'Mastery Points'),
+    'week_goal': T('Haftalık Hedef', 'Weekly Goal'),
+    'days_of_7': T('{0} / 7 gün', '{0} / 7 days'),
+    'daily_goal': T('Günlük İlerleme', 'Daily Progress'),
+    'goal_tools': T('Bugün {0} farklı araç kullan', 'Use {0} different tools today'),
+    'usage_time': T('Kullanım süresi', 'Time used'),
+    'opened_n': T('Toplam açılış', 'Total opens'),
+    'reopen': T('Yeniden Aç', 'Open Again'),
+    'select_n': T('{0} seçildi', '{0} selected'),
+    'tools': T('Araçlar', 'Tools'),
+    'stickers': T('Çıkartmalar', 'Stickers'),
+    'sticker_hint': T('Bir oyunu bitirince çıkartması açılır.', 'Finish a game to unlock its sticker.'),
+    'program_hint': T('Bugünkü egzersizleri tamamla', "Complete today's exercises"),
+    'rounds': T('Turlar', 'Rounds'),
+    'champion': T('Şampiyon', 'Champion'),
+    'start_tournament': T('Turnuvayı Başlat', 'Start Tournament'),
+    'duel_play': T('Eşleş ve Oyna', 'Match and Play'),
+    'mins': T('{0} dk', '{0} min'),
+    'secs': T('{0} sn', '{0} s'),
+    'mode_select': T('Mod', 'Mode'),
+    'apply': T('Uygula', 'Apply'),
+    'disclaimer_note': T('Bilgilendirme amaçlıdır.', 'For information only.'),
+  };
+
+  String t(String key, [List<Object?> args = const []]) {
+    final v = _t[key];
+    if (v == null) return key;
+    var s = v.of(lang);
+    for (var i = 0; i < args.length; i++) {
+      s = s.replaceAll('{$i}', '${args[i]}');
+    }
+    return s;
+  }
+
+  /// Çekirdek metin (33 dil).
+  String core(String key, [Map<String, Object> p = const {}]) => Strings(lang).t(key, p);
+}
+
+/// Tasarım ve dil kapsamı.
+class RdScope extends InheritedWidget {
+  final RdDesign design;
+  final String lang;
+  const RdScope({super.key, required this.design, required this.lang, required super.child});
+
+  static RdScope of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<RdScope>()!;
+  static RdDesign d(BuildContext c) => of(c).design;
+  static RdPalette p(BuildContext c) => of(c).design.p;
+
+  @override
+  bool updateShouldNotify(RdScope old) => old.design != design || old.lang != lang;
+}
+
+TextStyle rdTitle(RdPalette p, double size, {bool italic = false, Color? color, FontWeight w = FontWeight.w900}) =>
+    TextStyle(
+      color: color ?? p.text,
+      fontSize: size,
+      height: 1.1,
+      fontWeight: w,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+      shadows: (color ?? p.text).computeLuminance() > 0.5
+          ? const [Shadow(blurRadius: 6, color: Color(0x66000000), offset: Offset(0, 2))]
+          : null,
+    );
+
+/// Zemin: degrade + yumuşak parıltı.
+class RdBackdrop extends StatelessWidget {
+  final List<Color> colors;
+  final Widget child;
+  const RdBackdrop({super.key, required this.colors, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -0.75),
+            radius: 1.1,
+            colors: [Colors.white.withValues(alpha: colors.first.computeLuminance() > 0.45 ? 0.0 : 0.07), Colors.transparent],
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Yuvarlak, yarı saydam simge düğmesi (geri, bildirim, arama, kalp, paylaş).
+class RdIconBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String tooltip;
+  final Color? color;
+  final Color? fill;
+  final double size;
+  const RdIconBtn(this.icon, {super.key, this.onTap, required this.tooltip, this.color, this.fill, this.size = 40});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final light = p.lightBg;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: InkResponse(
+          onTap: onTap,
+          radius: size * 0.7,
+          child: Container(
+            width: math.max(size, 44),
+            height: math.max(size, 44),
+            alignment: Alignment.center,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill ?? (light ? Colors.white : Colors.white.withValues(alpha: 0.10)),
+                border: Border.all(color: light ? p.border : Colors.white.withValues(alpha: 0.18)),
+                boxShadow: light ? [BoxShadow(color: p.text.withValues(alpha: 0.10), blurRadius: 6)] : null,
+              ),
+              child: Icon(icon, color: color ?? p.text, size: size * 0.55),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Üst çubuk: sol öğe (geri ya da merkez simgesi), başlık, alt başlık, sağ düğmeler.
+class RdTopBar extends StatelessWidget {
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final bool center;
+  final double size;
+  const RdTopBar(
+      {super.key, this.leading, required this.title, this.subtitle, this.actions = const [], this.center = false, this.size = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = RdScope.d(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
+      child: Row(children: [
+        if (leading != null) leading!,
+        if (leading != null) const SizedBox(width: 6),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: center ? TextAlign.center : TextAlign.start,
+                  style: rdTitle(d.p, size, italic: d.italic)),
+              if (subtitle != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: center ? TextAlign.center : TextAlign.start,
+                      style: TextStyle(color: d.p.sub, fontSize: 13, fontWeight: FontWeight.w600)),
+                ),
+            ],
+          ),
+        ),
+        ...actions,
+      ]),
+    );
+  }
+}
+
+/// Merkez simgesi rozeti (Taktemurr logosu yerine).
+class RdHubBadge extends StatelessWidget {
+  final double size;
+  const RdHubBadge({super.key, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = RdScope.d(context);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(d.iconColor, Colors.white, 0.25)!, Color.lerp(d.iconColor, Colors.black, 0.25)!],
+        ),
+        boxShadow: [BoxShadow(color: d.iconColor.withValues(alpha: 0.45), blurRadius: size * 0.3)],
+      ),
+      child: Icon(d.icon, color: Colors.white, size: size * 0.66),
+    );
+  }
+}
+
+/// Ana düğme (sarı/turuncu/yeşil degrade, büyük yuvarlak).
+class RdButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool secondary;
+  final double height;
+  final double fontSize;
+  final Key? buttonKey;
+  const RdButton(this.label,
+      {super.key, this.icon = Icons.play_arrow_rounded, this.onTap, this.secondary = false, this.height = 54, this.fontSize = 20, this.buttonKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final fg = secondary ? (p.lightBg ? p.text : Colors.white) : p.onButton;
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        key: buttonKey,
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(height / 2),
+          onTap: onTap,
+          child: Ink(
+            height: height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(height / 2),
+              gradient: secondary
+                  ? null
+                  : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.button),
+              color: secondary ? (p.lightBg ? Colors.white : Colors.white.withValues(alpha: 0.08)) : null,
+              border: Border.all(
+                  color: secondary ? (p.lightBg ? p.border : Colors.white.withValues(alpha: 0.25)) : Color.lerp(p.button.first, Colors.white, 0.4)!,
+                  width: 1.5),
+              boxShadow: secondary ? null : [BoxShadow(color: p.button.last.withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 4))],
+            ),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (icon != null) Icon(icon, color: fg, size: fontSize * 1.3),
+                    if (icon != null) const SizedBox(width: 8),
+                    Text(label, style: TextStyle(color: fg, fontSize: fontSize, fontWeight: FontWeight.w900)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Küçük "Oyna" hapı (kahraman kartında).
+class RdPill extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  final IconData icon;
+  const RdPill(this.label, {super.key, this.onTap, this.icon = Icons.play_arrow_rounded});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.button),
+            boxShadow: [BoxShadow(color: p.button.last.withValues(alpha: 0.5), blurRadius: 10)],
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, color: p.onButton, size: 22),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: p.onButton, fontSize: 17, fontWeight: FontWeight.w900)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Çip sırası (yatay kaydırmalı).
+class RdChips extends StatelessWidget {
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  const RdChips({super.key, required this.labels, required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        itemCount: labels.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (c, i) {
+          final on = i == selected;
+          return Semantics(
+            button: true,
+            selected: on,
+            label: labels[i],
+            child: GestureDetector(
+              onTap: () => onSelect(i),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: on ? LinearGradient(colors: p.button) : null,
+                  color: on ? null : (p.lightBg ? Colors.white : Colors.white.withValues(alpha: 0.08)),
+                  border: Border.all(
+                      color: on ? Color.lerp(p.button.first, Colors.white, 0.5)! : (p.lightBg ? p.border : Colors.white.withValues(alpha: 0.22)),
+                      width: on ? 2 : 1),
+                ),
+                child: Text(labels[i],
+                    style: TextStyle(
+                        color: on ? p.onButton : (p.lightBg ? p.text : Colors.white),
+                        fontSize: 13,
+                        fontWeight: on ? FontWeight.w900 : FontWeight.w700)),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Sekme hapları (Koleksiyon: Oyunlarım / Son Oynananlar …).
+class RdTabs extends StatelessWidget {
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  const RdTabs({super.key, required this.labels, required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Row(children: [
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              label: labels[i],
+              child: GestureDetector(
+                onTap: () => onSelect(i),
+                child: Container(
+                  height: 40,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: i == selected ? LinearGradient(colors: p.button) : null,
+                    color: i == selected ? null : (p.lightBg ? Colors.white : Colors.white.withValues(alpha: 0.08)),
+                    border: Border.all(color: p.lightBg ? p.border : Colors.white.withValues(alpha: 0.2)),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(labels[i],
+                        style: TextStyle(
+                            color: i == selected ? p.onButton : (p.lightBg ? p.text : Colors.white),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Kart zemini (degrade + ince parlak çerçeve).
+class RdCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
+  final List<Color>? colors;
+  final double radius;
+  final bool selected;
+  final String? semantics;
+  const RdCard(
+      {super.key,
+      required this.child,
+      this.onTap,
+      this.padding = const EdgeInsets.all(12),
+      this.margin = const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      this.colors,
+      this.radius = 18,
+      this.selected = false,
+      this.semantics});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final c = colors ?? p.card;
+    final deco = BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c),
+        border: Border.all(
+            color: selected ? p.button.first : (p.lightCard ? p.border : p.border.withValues(alpha: 0.55)),
+            width: selected ? 2.5 : 1.2),
+        boxShadow: [
+          if (selected) BoxShadow(color: p.button.first.withValues(alpha: 0.5), blurRadius: 14),
+          if (!selected) BoxShadow(color: (p.lightCard ? p.text : p.border).withValues(alpha: p.lightCard ? 0.08 : 0.18), blurRadius: 10, offset: const Offset(0, 3)),
+        ],
+      );
+    Widget box;
+    if (onTap != null) {
+      box = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(radius),
+          onTap: onTap,
+          child: Ink(padding: padding, decoration: deco, child: child),
+        ),
+      );
+    } else {
+      box = Container(padding: padding, decoration: deco, child: child);
+    }
+    if (semantics != null) box = Semantics(button: onTap != null, label: semantics, child: box);
+    return Padding(padding: margin, child: box);
+  }
+}
+
+/// Oyun/araç görseli: çekirdek kapağı (CoverArt) ya da degrade simge.
+class RdArt extends StatelessWidget {
+  final GameCover? cover;
+  final Color color;
+  final IconData icon;
+  final double size;
+  final double radius;
+  const RdArt({super.key, this.cover, required this.color, required this.icon, required this.size, this.radius = 14});
+
+  @override
+  Widget build(BuildContext context) {
+    if (cover != null) return CoverArt(cover: cover!, color: color, size: size, radius: radius);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(color, Colors.white, 0.18)!, Color.lerp(color, Colors.black, 0.35)!],
+        ),
+      ),
+      child: Stack(children: [
+        Positioned(
+          right: -size * 0.12,
+          top: -size * 0.12,
+          child: Container(
+            width: size * 0.6,
+            height: size * 0.6,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.12)),
+          ),
+        ),
+        Center(child: Icon(icon, color: Colors.white, size: size * 0.55)),
+      ]),
+    );
+  }
+}
+
+/// Izgara kutusu: büyük görsel, altında ad; isteğe bağlı kalp.
+class RdTile extends StatelessWidget {
+  final Widget Function(double size) art;
+  final String title;
+  final VoidCallback onTap;
+  final bool? fav;
+  final bool busy;
+  final bool textOnArt;
+  final Key? tileKey;
+  const RdTile(
+      {super.key, required this.art, required this.title, required this.onTap, this.fav, this.busy = false, this.textOnArt = false, this.tileKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Semantics(
+      button: true,
+      label: title,
+      child: Material(
+        key: tileKey,
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.card),
+              border: Border.all(color: p.lightCard ? p.border : p.border.withValues(alpha: 0.6), width: 1.3),
+              boxShadow: [BoxShadow(color: (p.lightCard ? p.text : p.border).withValues(alpha: p.lightCard ? 0.08 : 0.22), blurRadius: 10)],
+            ),
+            child: LayoutBuilder(builder: (c, box) {
+              final w = box.maxWidth;
+              final artSize = math.max(24.0, math.min(w - 16, box.maxHeight - 40));
+              return Stack(children: [
+                Column(children: [
+                  const SizedBox(height: 8),
+                  Center(child: Stack(alignment: Alignment.center, children: [
+                    art(artSize),
+                    if (busy) const CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                  ])),
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: w - 12,
+                            child: Text(title,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: p.cardText, fontSize: 15, height: 1.1, fontWeight: FontWeight.w900)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
+                if (fav != null)
+                  Positioned(
+                    right: 6,
+                    top: 6,
+                    child: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                        color: fav! ? const Color(0xFFFF4F7A) : p.cardText.withValues(alpha: 0.8), size: 20),
+                  ),
+              ]);
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Liste satırı: görsel, ad, alt yazı, sağ öğe.
+class RdRow extends StatelessWidget {
+  final Widget? art;
+  final String title;
+  final String? sub;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool selected;
+  final Key? rowKey;
+  const RdRow({super.key, this.art, required this.title, this.sub, this.trailing, this.onTap, this.selected = false, this.rowKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return RdCard(
+      key: rowKey,
+      onTap: onTap,
+      selected: selected,
+      semantics: title,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Row(children: [
+        if (art != null) art!,
+        if (art != null) const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: p.cardText, fontSize: 16, fontWeight: FontWeight.w900)),
+            if (sub != null && sub!.isNotEmpty)
+              Text(sub!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: p.cardText.withValues(alpha: 0.78), fontSize: 13, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+        if (trailing != null) const SizedBox(width: 8),
+        trailing ?? Icon(Icons.chevron_right_rounded, color: p.cardText.withValues(alpha: 0.85), size: 28),
+      ]),
+    );
+  }
+}
+
+/// Sarı yuvarlak oynat düğmesi (liste satırı sağında).
+class RdPlayDot extends StatelessWidget {
+  final double size;
+  const RdPlayDot({super.key, this.size = 34});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: p.button)),
+      child: Icon(Icons.play_arrow_rounded, color: p.onButton, size: size * 0.7),
+    );
+  }
+}
+
+/// Radyo düğmesi (seçili: sarı dolu + onay).
+class RdRadio extends StatelessWidget {
+  final bool on;
+  const RdRadio(this.on, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: on ? LinearGradient(colors: p.button) : null,
+        border: Border.all(color: on ? Colors.white : p.cardText.withValues(alpha: 0.7), width: 2),
+      ),
+      child: on ? Icon(Icons.check_rounded, color: p.onButton, size: 18) : null,
+    );
+  }
+}
+
+/// İstatistik / eylem kutusu: simge, etiket, (isteğe bağlı) değer.
+class RdBoxTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? value;
+  final VoidCallback? onTap;
+  final Color? iconColor;
+  const RdBoxTile({super.key, required this.icon, required this.label, this.value, this.onTap, this.iconColor});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return RdCard(
+      onTap: onTap,
+      semantics: value == null ? label : '$label: $value',
+      margin: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      radius: 16,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: iconColor ?? p.accent, size: 28),
+        const SizedBox(height: 4),
+        Text(label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: p.cardText.withValues(alpha: 0.9), fontSize: 12, height: 1.1, fontWeight: FontWeight.w700)),
+        if (value != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value!, style: TextStyle(color: p.cardText, fontSize: 18, fontWeight: FontWeight.w900)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Kutu sırası (eşit genişlik).
+class RdBoxRow extends StatelessWidget {
+  final List<Widget> children;
+  const RdBoxRow(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(child: children[i]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// İlerleme çubuğu.
+class RdBar extends StatelessWidget {
+  final double value;
+  final Color? color;
+  final double height;
+  const RdBar(this.value, {super.key, this.color, this.height = 12});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final v = value.isNaN ? 0.0 : value.clamp(0.0, 1.0);
+    return Semantics(
+      value: '${(v * 100).round()}%',
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(height),
+          color: p.lightCard ? const Color(0x1A000000) : Colors.black.withValues(alpha: 0.35),
+        ),
+        child: FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: v,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(height),
+              gradient: LinearGradient(colors: [color ?? p.accent, Color.lerp(color ?? p.accent, Colors.white, 0.3)!]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sayfa noktaları.
+class RdDots extends StatelessWidget {
+  final int count;
+  final int index;
+  const RdDots(this.count, this.index, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      for (var i = 0; i < count; i++)
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: i == index ? p.button.first : (p.lightBg ? p.sub.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.35)),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// Bölüm başlığı (simge, yazı, "Tümü >").
+class RdHeader extends StatelessWidget {
+  final String title;
+  final IconData? icon;
+  final String? action;
+  final VoidCallback? onAction;
+  const RdHeader(this.title, {super.key, this.icon, this.action, this.onAction});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
+      child: Row(children: [
+        if (icon != null) Icon(icon, color: p.button.first, size: 22),
+        if (icon != null) const SizedBox(width: 6),
+        Expanded(
+          child: Text(title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w900)),
+        ),
+        if (onAction != null)
+          TextButton(
+            onPressed: onAction,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(action ?? '', style: TextStyle(color: p.text, fontSize: 13, fontWeight: FontWeight.w700)),
+              Icon(Icons.chevron_right_rounded, color: p.text, size: 20),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Alt gezinme: Ana Sayfa · Keşfet · Koleksiyon · Profil.
+class RdNavBar extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onTap;
+  final List<String> labels;
+  const RdNavBar({super.key, required this.index, required this.onTap, required this.labels});
+
+  static const _icons = [Icons.home_rounded, Icons.explore_rounded, Icons.layers_rounded, Icons.person_rounded];
+  static const _outline = [Icons.home_outlined, Icons.explore_outlined, Icons.layers_outlined, Icons.person_outline_rounded];
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final light = p.lightBg;
+    return Container(
+      margin: EdgeInsets.fromLTRB(10, 0, 10, 8 + MediaQuery.paddingOf(context).bottom),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: light ? Colors.white : Color.lerp(p.bg.last, Colors.black, 0.35)!.withValues(alpha: 0.92),
+        border: Border.all(color: light ? p.border : Colors.white.withValues(alpha: 0.12)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: light ? 0.08 : 0.35), blurRadius: 14)],
+      ),
+      child: Row(children: [
+        for (var i = 0; i < 4; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == index,
+              label: labels[i],
+              child: InkWell(
+                key: ValueKey('rd-nav-$i'),
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => onTap(i),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(i == index ? _icons[i] : _outline[i],
+                        color: i == index ? p.active : (light ? p.sub : Colors.white.withValues(alpha: 0.85)), size: 26),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(labels[i],
+                          maxLines: 1,
+                          style: TextStyle(
+                              color: i == index ? p.active : (light ? p.sub : Colors.white.withValues(alpha: 0.85)),
+                              fontSize: 12,
+                              fontWeight: i == index ? FontWeight.w900 : FontWeight.w600)),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Segmentli seçici (Kolay · Orta · Zor).
+class RdSegmented extends StatelessWidget {
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  const RdSegmented({super.key, required this.labels, required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: p.lightBg ? Colors.white : Colors.white.withValues(alpha: 0.06),
+        border: Border.all(color: p.lightBg ? p.border : Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Row(children: [
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              label: labels[i],
+              child: GestureDetector(
+                onTap: () => onSelect(i),
+                child: Container(
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: i == selected ? LinearGradient(colors: p.button) : null,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(labels[i],
+                        style: TextStyle(
+                            color: i == selected ? p.onButton : (p.lightBg ? p.text : Colors.white),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Seri noktaları (7 gün; tamamlanan günler onaylı).
+class RdStreak extends StatelessWidget {
+  final List<bool> days;
+  const RdStreak(this.days, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      for (final on in days)
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on ? const Color(0xFF2FC45A) : Colors.transparent,
+            border: Border.all(color: on ? Colors.white : p.cardText.withValues(alpha: 0.5), width: 2),
+          ),
+          child: on ? const Icon(Icons.check_rounded, color: Colors.white, size: 18) : null,
+        ),
+    ]);
+  }
+}
+
+/// Kupa / yıldız + defne dalları + konfeti (sonuç ve özel ekranlar).
+class RdTrophy extends StatelessWidget {
+  final IconData icon;
+  final double size;
+  final Color? color;
+  const RdTrophy({super.key, this.icon = Icons.emoji_events_rounded, this.size = 150, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final c = color ?? const Color(0xFFFFC83A);
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: size * 1.5,
+        height: size,
+        child: CustomPaint(
+          painter: _LaurelPainter(c, p.button.last),
+          child: Center(
+            child: Stack(alignment: Alignment.center, children: [
+              Container(
+                width: size * 0.75,
+                height: size * 0.75,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [c.withValues(alpha: 0.55), Colors.transparent]),
+                ),
+              ),
+              ShaderMask(
+                shaderCallback: (r) => LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color.lerp(c, Colors.white, 0.45)!, c, Color.lerp(c, const Color(0xFFB0600A), 0.55)!],
+                ).createShader(r),
+                child: Icon(icon, size: size * 0.68, color: Colors.white),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LaurelPainter extends CustomPainter {
+  final Color c;
+  final Color confetti;
+  _LaurelPainter(this.c, this.confetti);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final leaf = Paint()..color = Color.lerp(c, const Color(0xFFB07A10), 0.3)!;
+    for (final side in [-1.0, 1.0]) {
+      for (var i = 0; i < 6; i++) {
+        final t = i / 5;
+        final a = math.pi * (0.62 + 0.55 * t);
+        final cx = s.width / 2 + side * math.cos(a) * s.height * -0.42;
+        final cy = s.height * 0.52 - math.sin(a) * s.height * 0.36 + t * s.height * 0.08;
+        canvas.save();
+        canvas.translate(cx, cy);
+        canvas.rotate(side * (0.6 - t * 1.1));
+        canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: s.height * 0.075, height: s.height * 0.16), leaf);
+        canvas.restore();
+      }
+    }
+    final rnd = math.Random(7);
+    final colors = [c, confetti, const Color(0xFF3BC4FF), const Color(0xFFFF4F9A), const Color(0xFF6AE04A)];
+    for (var i = 0; i < 18; i++) {
+      final paint = Paint()..color = colors[i % colors.length];
+      final x = rnd.nextDouble() * s.width;
+      final y = rnd.nextDouble() * s.height * 0.6;
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(rnd.nextDouble() * math.pi);
+      canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-4, -2, 8, 4), const Radius.circular(1)), paint);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LaurelPainter o) => o.c != c;
+}
+
+/// Şerit başlık ("Harika!", "Tebrikler!", "Bölüm Tamamlandı!").
+class RdRibbon extends StatelessWidget {
+  final String text;
+  const RdRibbon(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final base = p.lightBg ? const Color(0xFF7A3CF0) : Color.lerp(p.border, const Color(0xFFB0207A), 0.45)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: CustomPaint(
+        painter: _RibbonPainter(base),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 10),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w900,
+                  fontStyle: FontStyle.italic,
+                  shadows: [Shadow(blurRadius: 6, color: Color(0x88000000), offset: Offset(0, 2))],
+                )),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RibbonPainter extends CustomPainter {
+  final Color c;
+  _RibbonPainter(this.c);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final dark = Paint()..color = Color.lerp(c, Colors.black, 0.35)!;
+    final h = s.height;
+    for (final side in [0.0, 1.0]) {
+      final x = side == 0 ? 0.0 : s.width;
+      final dir = side == 0 ? 1.0 : -1.0;
+      final path = Path()
+        ..moveTo(x, h * 0.25)
+        ..lineTo(x + dir * 30, h * 0.25)
+        ..lineTo(x + dir * 30, h * 1.05)
+        ..lineTo(x, h * 1.05)
+        ..lineTo(x + dir * 12, h * 0.65)
+        ..close();
+      canvas.drawPath(path, dark);
+    }
+    final r = RRect.fromRectAndRadius(Rect.fromLTWH(14, 0, s.width - 28, h * 0.92), const Radius.circular(10));
+    canvas.drawRRect(
+        r,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(c, Colors.white, 0.25)!, c],
+          ).createShader(r.outerRect));
+    canvas.drawRRect(
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = const Color(0xFFFFD86A));
+  }
+
+  @override
+  bool shouldRepaint(_RibbonPainter o) => o.c != c;
+}
+
+/// Yuvarlak ad baş harfi avatarı.
+class RdAvatar extends StatelessWidget {
+  final String name;
+  final double size;
+  const RdAvatar(this.name, {super.key, this.size = 64});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = RdScope.d(context);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(colors: [Color.lerp(d.iconColor, Colors.white, 0.3)!, Color.lerp(d.iconColor, Colors.black, 0.3)!]),
+        border: Border.all(color: d.p.button.first, width: 3),
+        boxShadow: [BoxShadow(color: d.p.button.first.withValues(alpha: 0.4), blurRadius: 12)],
+      ),
+      child: Icon(d.icon, color: Colors.white, size: size * 0.55),
+    );
+  }
+}
+
+/// Boş liste yazısı.
+class RdEmpty extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  const RdEmpty(this.text, {super.key, this.icon = Icons.inbox_rounded});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(children: [
+        Icon(icon, color: p.sub, size: 40),
+        const SizedBox(height: 8),
+        Text(text, textAlign: TextAlign.center, style: TextStyle(color: p.sub, fontSize: 14, fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
+}
+
+/// Giriş ekranı çizimi: merkez simgesi parıltılı rozet içinde, çevresinde
+/// öne çıkan oyun/araç kapakları ve yıldızlar.
+class RdSplashArt extends StatelessWidget {
+  final List<Widget Function(double)> arts;
+  final double size;
+  const RdSplashArt({super.key, required this.arts, this.size = 240});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = RdScope.d(context);
+    final s = size;
+    final pos = [const Offset(-0.36, 0.22), const Offset(0.36, 0.18), const Offset(0.0, 0.40)];
+    return ExcludeSemantics(
+      child: SizedBox(
+        width: s * 1.3,
+        height: s,
+        child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+          Container(
+            width: s * 0.95,
+            height: s * 0.95,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(colors: [d.iconColor.withValues(alpha: 0.45), d.iconColor.withValues(alpha: 0.0)]),
+            ),
+          ),
+          for (var i = 0; i < arts.length && i < 3; i++)
+            Align(
+              alignment: Alignment(pos[i].dx * 2.2, pos[i].dy * 2.0),
+              child: Transform.rotate(
+                angle: (i - 1) * 0.16,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(s * 0.07),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 6))],
+                  ),
+                  child: arts[i](s * 0.34),
+                ),
+              ),
+            ),
+          Align(
+            alignment: const Alignment(0, -0.55),
+            child: Container(
+              width: s * 0.44,
+              height: s * 0.44,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(s * 0.12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.lerp(d.iconColor, Colors.white, 0.3)!, Color.lerp(d.iconColor, Colors.black, 0.3)!],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 2),
+                boxShadow: [BoxShadow(color: d.iconColor.withValues(alpha: 0.7), blurRadius: 30)],
+              ),
+              child: Icon(d.icon, color: Colors.white, size: s * 0.3),
+            ),
+          ),
+          for (final o in const [Offset(-0.55, -0.7), Offset(0.6, -0.55), Offset(-0.7, 0.1), Offset(0.72, 0.3)])
+            Align(alignment: Alignment(o.dx, o.dy), child: Icon(Icons.auto_awesome, color: Colors.white.withValues(alpha: 0.85), size: s * 0.08)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Büyük kahraman kartı (ad, kısa açıklama, düğme, sağda çizim).
+class RdHero extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String button;
+  final Widget Function(double) art;
+  final VoidCallback onTap;
+  final bool wideButton;
+  const RdHero(
+      {super.key, required this.title, required this.subtitle, required this.button, required this.art, required this.onTap, this.wideButton = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = RdScope.d(context);
+    final p = d.p;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p.heroBg),
+        border: Border.all(color: p.lightBg ? Colors.white : p.border.withValues(alpha: 0.8), width: 1.5),
+        boxShadow: [BoxShadow(color: p.border.withValues(alpha: 0.35), blurRadius: 16)],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(21),
+        child: LayoutBuilder(builder: (c, box) {
+          final w = box.maxWidth;
+          final artSize = math.min(w * 0.5, 190.0);
+          return Stack(children: [
+            PositionedDirectional(end: -artSize * 0.08, top: 8, child: Opacity(opacity: 0.95, child: art(artSize))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(
+                  width: w * 0.58,
+                  child: Text(title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: rdTitle(p, 28, italic: d.italic, color: Colors.white)),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  width: w * 0.55,
+                  child: Text(subtitle,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600)),
+                ),
+                SizedBox(height: math.max(10, artSize * 0.18)),
+                if (wideButton)
+                  SizedBox(width: double.infinity, child: RdButton(button, onTap: onTap, height: 48, fontSize: 18))
+                else
+                  RdPill(button, onTap: onTap),
+              ]),
+            ),
+          ]);
+        }),
+      ),
+    );
+  }
+}

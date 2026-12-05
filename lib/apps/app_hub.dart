@@ -9,9 +9,11 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' show PlatformDispatcher;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,7 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app/feedback.dart';
 import '../core/feedback_texts.dart';
-import '../app/approved_hub.dart' show ApprovedHubStyle, ApprovedLook;
+import '../app/approved_hub.dart' show ApprovedHubStyle, ApprovedLook, RdSplashPage, rdLookStyle;
 import '../app/studio_ui.dart';
 import '../app/desktop_input.dart';
 import '../app/edition.dart';
@@ -33,6 +35,10 @@ import 'app_services.dart';
 import 'app_shortcuts.dart';
 import 'app_tx.dart';
 import 'app_widgets.dart';
+import '../redesign/rd_design.dart';
+import '../redesign/rd_ui.dart';
+
+part '../redesign/rd_apps.dart';
 
 /// Uygulama merkezinin `main()` girişi.
 void bootstrapAppHub(AppHubConfig hubConfig) {
@@ -73,6 +79,22 @@ class AppHubApp extends StatefulWidget {
 class _AppHubAppState extends State<AppHubApp> {
   final _navKey = GlobalKey<NavigatorState>();
 
+  /// Yeni tasarımın Giriş ekranı geçildi mi.
+  bool _started = false;
+
+  List<AppTool> _splashTools() {
+    final c = widget.config;
+    final out = <AppTool>[
+      for (final id in c.featured)
+        if (c.tool(id) != null) c.tool(id)!,
+    ];
+    for (final t in c.tools) {
+      if (out.length >= 3) break;
+      if (!out.contains(t)) out.add(t);
+    }
+    return out.take(3).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.services;
@@ -80,7 +102,8 @@ class _AppHubAppState extends State<AppHubApp> {
       valueListenable: s.changes,
       builder: (context, _, __) {
         final lang = s.language ?? Strings.pickLanguage(PlatformDispatcher.instance.locale.languageCode);
-        final style = widget.config.style;
+        final design = rdDesignFor(widget.config.hubId);
+        final style = design == null ? widget.config.style : rdLookStyle(design, widget.config.style);
         final look = style.look;
         final theme = buildStudioTheme(look);
         return StudioLookScope(
@@ -104,7 +127,20 @@ class _AppHubAppState extends State<AppHubApp> {
               navigatorKey: _navKey,
               child: AppLook(style: style, child: child ?? const SizedBox()),
             ),
-            home: s.consent == null
+            home: design != null && !_started
+                ? RdScope(
+                    design: design,
+                    lang: lang,
+                    child: RdSplashPage(
+                      title: widget.config.localized(widget.config.title, lang),
+                      arts: [
+                        for (final t in _splashTools())
+                          (double sz) => RdArt(color: t.color, icon: t.icon, size: sz, radius: sz * 0.22),
+                      ],
+                      onStart: () => setState(() => _started = true),
+                    ),
+                  )
+                : s.consent == null
                 ? AppConsentPage(
                     config: widget.config,
                     lang: lang,
@@ -175,8 +211,9 @@ class AppHubShell extends StatefulWidget {
   final String lang;
   const AppHubShell({super.key, required this.config, required this.services, required this.lang});
 
+  /// Yeni tasarımı olan merkez ([rdDesignFor]) yeni kabukla açılır.
   @override
-  State<AppHubShell> createState() => _AppHubShellState();
+  State<AppHubShell> createState() => rdDesignFor(config.hubId) != null ? _RdAppShellState() : _AppHubShellState();
 }
 
 class _AppHubShellState extends State<AppHubShell> {
@@ -789,19 +826,25 @@ class AppDisclaimerBanner extends StatelessWidget {
 
 /// Uygulama açıkken gelen derin bağlantılar ve Siri isteği (ön plana dönüş).
 class _LinkObserver with WidgetsBindingObserver {
-  final _AppHubShellState s;
-  _LinkObserver(this.s);
+  final void Function(String route) _route;
+  final Future<void> Function() _pending;
+  _LinkObserver(_AppHubShellState s)
+      : _route = s._openRoute,
+        _pending = s._pendingFromSiri;
+  _LinkObserver.rd(_RdAppShellState s)
+      : _route = s._openRoute,
+        _pending = s._pendingFromSiri;
 
   @override
   Future<bool> didPushRouteInformation(RouteInformation info) async {
     final id = toolFromRoute(info.uri.toString());
     if (id == null) return false;
-    s._openRoute('$kShortcutPrefix$id');
+    _route('$kShortcutPrefix$id');
     return true;
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(s._pendingFromSiri());
+    if (state == AppLifecycleState.resumed) unawaited(_pending());
   }
 }

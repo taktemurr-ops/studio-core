@@ -57,6 +57,19 @@ import 'tournament_ui.dart';
 import 'tv.dart';
 import 'tv_remote.dart';
 import '../experience/profile.dart' show studioHubId;
+import '../core/missions.dart';
+import '../experience/house_rules.dart';
+import '../experience/prefs.dart';
+import '../experience/xp_texts.dart';
+import '../redesign/rd_design.dart';
+import '../redesign/rd_ui.dart';
+import 'screens/achievements.dart';
+import 'screens/collection.dart';
+import 'screens/home.dart' show openMode;
+import 'screens/tutorial.dart';
+import 'theme.dart' show Palettes;
+
+part '../redesign/rd_games.dart';
 
 const Map<String, List<String>> _kTx = {
   'nav_home': ['Ana Sayfa', 'Home', 'Start', 'Inicio', 'Accueil', 'الرئيسية', 'خانه', 'בית', 'ہوم', 'Главная', 'Головна', 'Start', 'Domů', 'Acasă', 'Kezdőlap', 'Αρχική', 'Home', 'Início', 'Home', 'Hem', 'Hjem', 'Hjem', 'Koti', 'ホーム', '홈', '首页', 'होम', 'হোম', 'Beranda', 'Utama', 'หน้าแรก', 'Trang chủ', 'Home'],
@@ -328,6 +341,9 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   /// Gizlilik ve koşullar onayı gerekiyor mu (null: henüz okunmadı).
   bool? _legal;
 
+  /// Yeni tasarımın Giriş ekranı geçildi mi.
+  bool _started = false;
+
   @override
   void initState() {
     super.initState();
@@ -348,10 +364,27 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   @override
   void didChangeMetrics() => Adaptive.applyOrientationPolicy();
 
+  /// Giriş çizimindeki üç kapak: öne çıkanlar, sonra başlangıç oyunları.
+  List<GameConfig> _splashGames() {
+    final out = <GameConfig>[];
+    for (final id in [...widget.style.featured, ...widget.hub.starters]) {
+      for (final g in widget.hub.allGames) {
+        if (g.gameId == id && !out.contains(g)) out.add(g);
+      }
+    }
+    for (final g in widget.hub.allGames) {
+      if (out.length >= 3) break;
+      if (!out.contains(g)) out.add(g);
+    }
+    return out.take(3).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = Strings.pickLanguage(PlatformDispatcher.instance.locale.languageCode);
-    final look = widget.style.look;
+    final design = rdDesignFor(widget.hub.hubId);
+    final style = design == null ? widget.style : rdLookStyle(design, widget.style);
+    final look = style.look;
     final theme = buildStudioTheme(look);
     // Palet kapsamı MaterialApp'in üstünde: merkezden açılan oyun
     // uygulamaları (GameApp) da aynı paleti okur.
@@ -381,13 +414,26 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
         // DeepLinks okur (Navigator kökü hep ana sayfa).
         initialRoute: '/',
         onGenerateRoute: DeepLinks.onGenerateRoute,
-        home: _legal == null
-            ? _Backdrop(style: widget.style, child: const SizedBox.expand())
+        home: design != null && !_started
+            ? RdScope(
+                design: design,
+                lang: lang,
+                child: RdSplashPage(
+                  title: widget.hub.localized(widget.hub.title, lang),
+                  arts: [
+                    for (final g in _splashGames())
+                      (double s) => RdArt(cover: widget.hub.coverFor(g.gameId), color: g.seedColor, icon: g.icon, size: s, radius: s * 0.18),
+                  ],
+                  onStart: () => setState(() => _started = true),
+                ),
+              )
+            : _legal == null
+            ? _Backdrop(style: style, child: const SizedBox.expand())
             : _legal!
             ? LegalScreen(
                 lang: lang,
                 kids: _kidsHub(widget.hub),
-                background: widget.style.background,
+                background: style.background,
                 onAccept: () async {
                   if (mounted) setState(() => _legal = false);
                 },
@@ -395,14 +441,14 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
             : widget.services.consent == null
             ? _ConsentPage(
                 hub: widget.hub,
-                style: widget.style,
+                style: style,
                 lang: lang,
                 onChoice: (all) async {
                   await widget.services.setConsent(all);
                   if (mounted) setState(() {});
                 },
               )
-            : ApprovedHubShell(hub: widget.hub, style: widget.style, services: widget.services, lang: lang),
+            : ApprovedHubShell(hub: widget.hub, style: style, services: widget.services, lang: lang),
       ),
     );
   }
@@ -500,8 +546,10 @@ class ApprovedHubShell extends StatefulWidget {
   const ApprovedHubShell(
       {super.key, required this.hub, required this.style, required this.services, required this.lang});
 
+  /// Yeni tasarımı olan merkez ([rdDesignFor]) yeni kabukla açılır.
   @override
-  State<ApprovedHubShell> createState() => _ApprovedHubShellState();
+  State<ApprovedHubShell> createState() =>
+      rdDesignFor(hub.hubId) != null ? _RdGameShellState() : _ApprovedHubShellState();
 }
 
 class _ApprovedHubShellState extends State<ApprovedHubShell> {

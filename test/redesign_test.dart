@@ -1,0 +1,226 @@
+// Yeni merkez tasarımı: 22 merkezin her biri için Giriş ve 9 kabuk ekranı
+// (Ana Sayfa, Keşfet, Detay, Seçim, Sonuç, merkeze özel ekran, Koleksiyon,
+// Profil; uygulamalarda araç ekranı da) hatasız ve taşmadan açılır.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:studio_core/app/approved_hub.dart';
+import 'package:studio_core/app/game_api.dart';
+import 'package:studio_core/app/hub.dart';
+import 'package:studio_core/app/services/ads.dart';
+import 'package:studio_core/app/services/audio.dart';
+import 'package:studio_core/app/services/prefs_backend.dart';
+import 'package:studio_core/app/services/purchases.dart';
+import 'package:studio_core/apps/apps.dart';
+import 'package:studio_core/core/save_store.dart';
+import 'package:studio_core/core/telemetry.dart';
+import 'package:studio_core/redesign/rd_design.dart';
+import 'package:studio_core/redesign/rd_ui.dart';
+
+import 'sample_rules.dart';
+
+GameConfig _game(String id, String tr, Color c) => GameConfig(
+      gameId: id,
+      title: [tr, tr],
+      tagline: const ['Kısa açıklama', 'Short tagline'],
+      seedColor: c,
+      icon: Icons.extension,
+      rules: BlockRules(),
+      buildPlay: (_) => const SizedBox(),
+      tutorial: const [],
+    );
+
+HubConfig _hub(String id) => HubConfig(
+      hubId: id,
+      title: const ['Deneme Merkezi', 'Test Hub'],
+      tagline: const ['Kısa açıklama', 'Short tagline'],
+      seedColor: Colors.indigo,
+      icon: Icons.extension,
+      games: [
+        _game('oyun-a', 'Çiftlik', Colors.green),
+        _game('oyun-b', 'Şehir Kurma', Colors.blue),
+        _game('oyun-c', 'Fabrika', Colors.orange),
+        _game('oyun-d', 'Arı Kovanı', Colors.amber),
+        _game('oyun-e', 'Çay Bahçesi', Colors.teal),
+        _game('oyun-f', 'Uzun Adlı Bir Deneme Oyunu', Colors.purple),
+      ],
+      sections: const [
+        HubSection(title: ['Doğa', 'Nature'], ids: ['oyun-a', 'oyun-d']),
+        HubSection(title: ['Kasaba', 'Town'], ids: ['oyun-b', 'oyun-c']),
+        HubSection(title: ['Mutfak', 'Kitchen'], ids: ['oyun-e', 'oyun-f']),
+      ],
+      starters: const ['oyun-a', 'oyun-b'],
+    );
+
+Future<HubServices> _services() async {
+  SharedPreferences.setMockInitialValues({'hub.consent': 'granted', 'hub.guide.v1': '1'});
+  final backend = await PrefsBackend.create();
+  final s = HubServices(
+    backend: backend,
+    errors: ErrorJournal(backend),
+    analytics: AnalyticsQueue(backend),
+    emergency: EmergencyConfig(),
+    perf: PerformanceMonitor(),
+    ads: NoAdsService(),
+    purchases: NoPurchaseService(),
+    audio: AudioService(),
+  );
+  await s.loadShared();
+  return s;
+}
+
+AppTool _tool(String id, String tr, {String cat = 'calc'}) => AppTool(
+      id: id,
+      title: [tr, tr],
+      tagline: const ['Kısa', 'Short'],
+      icon: Icons.calculate_rounded,
+      color: Colors.teal,
+      category: cat,
+      keywords: const ['math'],
+      builder: (context, tool) => Center(child: Text('body-$id')),
+    );
+
+AppHubConfig _apps(String id) => AppHubConfig(
+      hubId: id,
+      title: const ['Araç Kutusu', 'Toolbox'],
+      tagline: const ['Günlük araçlar', 'Everyday tools'],
+      icon: Icons.handyman_rounded,
+      style: const ApprovedHubStyle(),
+      categories: const [
+        AppCategory(id: 'calc', title: ['Hesap', 'Calc'], icon: Icons.calculate_rounded),
+        AppCategory(id: 'measure', title: ['Ölçüm', 'Measure'], icon: Icons.straighten_rounded),
+      ],
+      tools: [
+        _tool('hesap', 'Hesap Makinesi'),
+        _tool('cetvel', 'Cetvel', cat: 'measure'),
+        _tool('nabiz', 'Nabız'),
+        _tool('kronometre', 'Kronometre', cat: 'measure'),
+        _tool('su', 'Su Terazisi', cat: 'measure'),
+        _tool('birim', 'Birim Çevirici'),
+      ],
+      featured: const ['hesap', 'cetvel'],
+    );
+
+const _gameHubs = [
+  'merkez-blok-oyunlari', 'merkez-kart-oyunlari', 'merkez-masa-oyunlari', 'merkez-bulmaca-oyunlari',
+  'merkez-eslestirme-oyunlari', 'merkez-arcade-klasikleri', 'merkez-kelime-oyunlari', 'merkez-zihin-antrenmani',
+  'merkez-bilgi-yarismasi', 'merkez-muzik-ve-ritim', 'merkez-parti-ve-aile', 'merkez-ozgun-oyunlar',
+  'merkez-bosta-ve-simulasyon', 'merkez-strateji-ve-roguelike', 'merkez-egitici-ve-cocuk',
+];
+const _appHubs = [
+  'merkez-verimlilik', 'merkez-kisisellestirme', 'merkez-arac-kutusu', 'merkez-saglik-ve-spor',
+  'merkez-egitim-ve-yasam', 'merkez-finans-ve-hesaplama', 'merkez-fotograf-video-ve-ses',
+];
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
+}
+
+void main() {
+  test('22 merkezin tasarımı tanımlı, Taktemurr yazısı yok', () {
+    expect(rdDesigns.length, 22);
+    for (final id in [..._gameHubs, ..._appHubs]) {
+      final d = rdDesignFor(id);
+      expect(d, isNotNull, reason: id);
+      for (final t in [d!.splashSub, d.selectTitle, d.resultHead, d.resultBanner, d.specialTitle, ...d.menu.map((m) => m.$2)]) {
+        expect(t.tr.toLowerCase().contains('taktemur'), isFalse, reason: id);
+        expect(t.en.toLowerCase().contains('taktemur'), isFalse, reason: id);
+        expect(t.tr.isNotEmpty && t.en.isNotEmpty, isTrue, reason: id);
+      }
+    }
+    expect(rdDesignFor('merkez-egitici-ve-cocuk')!.kids, isTrue);
+    expect(rdDesignFor('merkez-deneme'), isNull);
+  });
+
+  for (final id in [_gameHubs.first, 'merkez-bulmaca-oyunlari', 'merkez-egitici-ve-cocuk', _appHubs.first]) {
+    testWidgets('Giriş ekranı: $id', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      var started = false;
+      await tester.pumpWidget(MaterialApp(
+        home: RdScope(
+          design: rdDesignFor(id)!,
+          lang: 'tr',
+          child: RdSplashPage(
+            title: 'Blok Oyunları',
+            arts: [for (final c in [Colors.red, Colors.blue, Colors.green]) (double s) => RdArt(color: c, icon: Icons.star, size: s)],
+            onStart: () => started = true,
+          ),
+        ),
+      ));
+      await tester.pump();
+      expect(find.text('Başla'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rd-start')));
+      expect(started, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final id in _gameHubs) {
+    for (final lang in ['tr', 'en']) {
+      testWidgets('oyun merkezi ekranları ($id, $lang)', (tester) async {
+        tester.view.physicalSize = const Size(1080, 2340);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final services = (await tester.runAsync(_services))!;
+        await tester.pumpWidget(MaterialApp(
+          home: ApprovedHubShell(hub: _hub(id), style: const ApprovedHubStyle(), services: services, lang: lang),
+        ));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await _settle(tester);
+        expect(find.byKey(const ValueKey('rd-home')), findsOneWidget);
+        expect(find.textContaining('Taktemur'), findsNothing);
+        final ctx = tester.element(find.byKey(const ValueKey('rd-shell')));
+        for (final screen in ['explore', 'collection', 'profile', 'home']) {
+          await rdDebugOpen(ctx, screen);
+          await _settle(tester);
+          expect(find.byKey(ValueKey('rd-$screen')), findsOneWidget, reason: screen);
+          expect(tester.takeException(), isNull, reason: screen);
+        }
+        for (final screen in ['detail', 'select', 'result', 'special']) {
+          await tester.runAsync(() => rdDebugOpen(ctx, screen));
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await _settle(tester);
+          expect(tester.takeException(), isNull, reason: screen);
+          await rdDebugOpen(ctx, 'home');
+          await _settle(tester);
+        }
+      });
+    }
+  }
+
+  for (final id in _appHubs) {
+    for (final lang in ['tr', 'en']) {
+      testWidgets('uygulama merkezi ekranları ($id, $lang)', (tester) async {
+        tester.view.physicalSize = const Size(1080, 2340);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final s = AppServices(hubId: id, backend: MemoryBackend(), ads: NoAdsService(), purchases: NoPurchaseService());
+        await s.load();
+        await s.setConsent(false);
+        await tester.pumpWidget(MaterialApp(home: AppHubShell(config: _apps(id), services: s, lang: lang)));
+        await _settle(tester);
+        expect(find.byKey(const ValueKey('rd-home')), findsOneWidget);
+        expect(find.textContaining('Taktemur'), findsNothing);
+        final ctx = tester.element(find.byKey(const ValueKey('rd-shell')));
+        for (final screen in ['explore', 'collection', 'profile', 'home']) {
+          await rdAppDebugOpen(ctx, screen);
+          await _settle(tester);
+          expect(find.byKey(ValueKey('rd-$screen')), findsOneWidget, reason: screen);
+          expect(tester.takeException(), isNull, reason: screen);
+        }
+        for (final screen in ['detail', 'select', 'tool', 'result', 'special']) {
+          await rdAppDebugOpen(ctx, screen);
+          await _settle(tester);
+          expect(tester.takeException(), isNull, reason: screen);
+          if (screen == 'tool') expect(find.text('body-hesap'), findsOneWidget);
+          await rdAppDebugOpen(ctx, 'home');
+          await _settle(tester);
+        }
+      });
+    }
+  }
+}

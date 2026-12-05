@@ -257,8 +257,13 @@ class AppState extends ChangeNotifier {
     }
     audio.play(r.won ? Sfx.win : Sfx.lose);
     changed(saveNow: true);
+    lastOutcome = out;
     return out;
   }
+
+  /// Son bitirilen elin sonucu (merkez kabuğu dışarıdan açtığı elden sonra
+  /// oyun arası reklam kuralını bununla uygular).
+  LevelOutcome? lastOutcome;
 
   /// Sezon yolu XP'si ve merkez geneli ortak profil (EK6 madde 13–14).
   void _recordExperience(LevelSpec spec, RoundResult r, LevelOutcome out) {
