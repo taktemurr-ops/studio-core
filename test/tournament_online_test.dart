@@ -201,11 +201,11 @@ void main() {
       // Ödüller ve sıralama sekmeleri.
       await tester.tap(find.text('Prizes'));
       await _settle(tester);
-      expect(find.text('Rank 1'), findsOneWidget);
-      expect(find.text('Top 10%'), findsOneWidget);
+      expect(find.text('Rank 1', skipOffstage: false), findsOneWidget);
+      expect(find.text('Top 10%', skipOffstage: false), findsOneWidget);
       await tester.tap(find.text('Standings').last);
       await _settle(tester);
-      expect(find.text('Ayşe'), findsOneWidget);
+      expect(find.text('Ayşe', skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('biten turnuva: ödül ekranı ve kupalarım', (tester) async {
@@ -221,14 +221,15 @@ void main() {
       await _settle(tester);
       expect(find.byKey(const ValueKey('tourney-result')), findsOneWidget);
       expect(find.text('Congratulations!'), findsOneWidget);
-      expect(find.text('Gold badge'), findsOneWidget);
-      expect(find.text('Laurel avatar frame'), findsOneWidget);
+      expect(find.text('Gold badge', skipOffstage: false), findsOneWidget);
+      expect(find.text('Laurel avatar frame', skipOffstage: false), findsOneWidget);
       expect(find.byKey(const ValueKey('tourney-nocash')), findsOneWidget);
 
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(_app(TrophyScreen(lang: 'en', gameTitle: (_) => 'Pişti')));
       await _settle(tester);
       expect(find.byKey(const ValueKey('tourney-trophies')), findsOneWidget);
-      expect(find.text('Title: Daily Champion'), findsOneWidget);
+      expect(find.text('Title: Daily Champion', skipOffstage: false), findsOneWidget);
       expect(find.byKey(const ValueKey('tourney-nocash')), findsOneWidget);
     });
 
@@ -241,7 +242,8 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('tourney-d_live_oyun-pisti')));
         await _settle(tester);
         for (final tab in [tnx(lang, 'Prizes'), tnx(lang, 'Standings')]) {
-          await tester.tap(find.text(tab).last);
+          await tester.scrollUntilVisible(find.text(tab), 120, scrollable: find.byType(Scrollable).first);
+          await tester.tap(find.text(tab));
           await _settle(tester);
         }
         expect(tester.takeException(), isNull);

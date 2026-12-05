@@ -64,14 +64,14 @@ class TourneyNoCashNote extends StatelessWidget {
     final p = RdScope.p(context);
     return Padding(
       key: const ValueKey('tourney-nocash'),
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.info_outline_rounded, color: p.sub, size: 18),
+        Icon(Icons.info_outline_rounded, color: p.sub, size: 16),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             tnx(lang, 'Prizes have no monetary value. They cannot be bought, sold or exchanged for money.'),
-            style: TextStyle(color: p.sub, fontSize: 12.5, height: 1.3, fontWeight: FontWeight.w600),
+            style: TextStyle(color: p.sub, fontSize: 12, height: 1.25, fontWeight: FontWeight.w600),
           ),
         ),
       ]),
@@ -114,7 +114,9 @@ class _TourneyPage extends StatelessWidget {
                   actions: actions,
                 ),
                 Expanded(child: body),
-              ]),
+                // Ödüllerin parasal değeri yoktur: kaydırmadan bağımsız, hep görünür.
+                TourneyNoCashNote(lang),
+                  ]),
             ),
           ),
         ),
@@ -257,7 +259,6 @@ class _TourneyListScreenState extends State<TourneyListScreen> {
                   trailing: t.me == null ? null : _PtsPill(t.me!.pts),
                   onTap: () => _open(t),
                 ),
-            TourneyNoCashNote(lang),
           ]),
         );
       }),
@@ -564,7 +565,6 @@ class _TourneyDetailScreenState extends State<TourneyDetailScreen> {
             if (_tab == 0) _rules(p),
             if (_tab == 1) ..._prizes(),
             if (_tab == 2) ..._standings(p),
-            TourneyNoCashNote(lang),
           ]),
         );
       }),
@@ -645,7 +645,6 @@ class _TourneyResultScreenState extends State<TourneyResultScreen> {
               RdRow(art: Icon(Icons.check_circle_rounded, color: p.accent, size: 28), title: line, trailing: const SizedBox.shrink()),
           ] else if (me != null && me.n < widget.info.rules.minGames)
             RdEmpty(tnx(lang, 'Not ranked yet (play at least {0} matches)', [widget.info.rules.minGames]), icon: Icons.hourglass_empty_rounded),
-          TourneyNoCashNote(lang),
         ]);
       }),
     );
@@ -760,7 +759,6 @@ class _TrophyScreenState extends State<TrophyScreen> {
                   title: season[i].name.isEmpty ? '—' : season[i].name,
                   trailing: _PtsPill(season[i].pts),
                 ),
-            TourneyNoCashNote(lang),
           ]),
         );
       }),
