@@ -410,6 +410,16 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    // Merkezdeki oyun durumu uygulama boyunca yaşar: merkez aynı durumu birçok
+    // sayfada (oyun, mağaza, ayarlar, profil) ProviderScope ile sunar ve
+    // sayfa kapanınca durum (ve ortak satın alma hizmeti) kapatılmamalıdır.
+    if (hubManaged) {
+      if (_saveDebounce?.isActive ?? false) {
+        _saveDebounce!.cancel();
+        unawaited(session.persist());
+      }
+      return;
+    }
     _saveDebounce?.cancel();
     purchases.dispose();
     super.dispose();

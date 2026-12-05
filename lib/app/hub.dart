@@ -593,7 +593,7 @@ class _HubHomeState extends State<HubHome> {
         );
         final featured = group == null && hub.games.length > 1 ? hub.games[weekIndex(DateTime.now()) % hub.games.length] : null;
         final sisters = group == null && (kIsWeb || defaultTargetPlatform == TargetPlatform.android)
-            ? [for (final a in studioApps) if (a.hubId != hub.hubId) a]
+            ? [for (final a in studioApps) if (a.hubId != hub.hubId && a.released) a]
             : const <StudioApp>[];
         return CustomScrollView(slivers: [
           if (featured != null)

@@ -665,6 +665,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => LeaderboardScreen(app: a)));
   }
 
+  Future<void> _openMoreApps() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => _scoped(RdMoreAppsPage(hubId: hub.hubId)),
+      ));
+
   Future<void> _claimGift() async {
     final today = _day(DateTime.now());
     if (_giftDay == today) return;
@@ -1930,9 +1934,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     final total = hub.allGames.length;
     final prog = total == 0 ? 0.0 : _sums.length / total;
     final a = _anchor;
-    final sisters = !kids && (kIsWeb || defaultTargetPlatform == TargetPlatform.android)
-        ? [for (final s in studioApps) if (s.hubId != hub.hubId) s]
-        : const <StudioApp>[];
     return ListView(key: const ValueKey('rd-profile'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
         leading: Icon(Icons.person_rounded, color: p.button.first, size: 34),
@@ -2036,20 +2037,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ParentDashboard(lang: lang, gameTitle: _gameTitle(hub, lang))));
           },
         ),
-      if (sisters.isNotEmpty) ...[
-        RdHeader(rx.t('other_apps'), icon: Icons.apps_rounded),
-        for (final s in sisters)
-          RdRow(
-            art: Icon(s.icon, color: s.color),
-            title: hub.localized(s.title, lang),
-            trailing: Icon(Icons.open_in_new_rounded, color: p.cardText, size: 18),
-            onTap: () async {
-              final st = _anchor;
-              if (st != null && !await parentalGate(context, st)) return;
-              await launchUrl(s.storeUrl, mode: LaunchMode.externalApplication);
-            },
-          ),
-      ],
+      if (rdMoreAppsAvailable(d))
+        RdRow(
+          rowKey: const ValueKey('rd-more-apps-row'),
+          art: Icon(Icons.apps_rounded, color: p.button.first),
+          title: rx.t('other_apps'),
+          onTap: _openMoreApps,
+        ),
     ]);
   }
 }
@@ -2731,6 +2725,9 @@ extension _RdDebug on _RdGameShellState {
         break;
       case 'history':
         unawaited(_push((c) => _historyPage()));
+        break;
+      case 'moreapps':
+        unawaited(_openMoreApps());
         break;
       case 'tournament':
         unawaited(_openTournament());

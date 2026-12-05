@@ -8,7 +8,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:url_launcher/url_launcher.dart';
+
 import '../app/covers.dart';
+import '../app/services/store_backend.dart';
+import '../app/studio_apps.dart';
 import '../core/strings.dart';
 import 'rd_design.dart';
 
@@ -143,6 +148,11 @@ class RdTx {
     'mode_select': T('Mod', 'Mode'),
     'apply': T('Uygula', 'Apply'),
     'disclaimer_note': T('Bilgilendirme amaçlıdır.', 'For information only.'),
+    'game_hubs': T('Oyunlarımız', 'Our Games'),
+    'app_hubs': T('Uygulamalarımız', 'Our Apps'),
+    'soon': T('Yakında', 'Coming soon'),
+    'get': T('Mağazada Aç', 'Open in Store'),
+    'more_apps_sub': T('Stüdyomuzun bütün oyun ve uygulama merkezleri', "All of our studio's game and app hubs"),
   };
 
   String t(String key, [List<Object?> args = const []]) {
@@ -1421,6 +1431,125 @@ class RdHero extends StatelessWidget {
             ),
           ]);
         }),
+      ),
+    );
+  }
+}
+
+
+/// "Diğer uygulamalarımız" ekranı var mı: çocuk merkezinde yok (Aileler
+/// politikası, çapraz tanıtım yok); yalnız Android ve web.
+bool rdMoreAppsAvailable(RdDesign d) =>
+    !d.kids && (kIsWeb || defaultTargetPlatform == TargetPlatform.android);
+
+/// Stüdyonun diğer merkezlerini [studioApps]'ten (tek veri kaynağı) gösterir:
+/// oyun ve uygulama merkezleri ayrı bölümlerde; yayında olmayanlar
+/// "Yakında" rozetiyle, bağlantısız.
+class RdMoreAppsPage extends StatelessWidget {
+  final String hubId;
+
+  /// Bağlantıyı açmadan önce sorulacak kapı (ör. ebeveyn kapısı); null: yok.
+  final Future<bool> Function(BuildContext)? gate;
+  const RdMoreAppsPage({super.key, required this.hubId, this.gate});
+
+  static Future<void> open(StudioApp a) async {
+    if (!a.released) return;
+    if (StoreFlavor.current == StoreKind.google) {
+      try {
+        if (await launchUrl(a.marketUrl, mode: LaunchMode.externalApplication)) return;
+      } catch (_) {/* Play yüklü değil: web adresi */}
+      await launchUrl(a.webUrl, mode: LaunchMode.externalApplication);
+      return;
+    }
+    await launchUrl(a.storeUrl, mode: LaunchMode.externalApplication);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sc = RdScope.of(context);
+    final p = sc.design.p;
+    final lang = sc.lang;
+    final rx = RdTx(lang);
+    final others = [for (final a in studioApps) if (a.hubId != hubId && !a.kids) a];
+    Widget card(StudioApp a) {
+      final title = Strings.pick(a.title, lang);
+      return RdCard(
+        key: ValueKey('rd-app-${a.hubId}'),
+        onTap: a.released
+            ? () async {
+                final g = gate;
+                if (g != null && !await g(context)) return;
+                await open(a);
+              }
+            : null,
+        semantics: a.released ? title : '$title · ${rx.t('soon')}',
+        padding: const EdgeInsets.all(10),
+        child: Row(children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color.lerp(a.color, Colors.white, 0.2)!, Color.lerp(a.color, Colors.black, 0.3)!],
+              ),
+              boxShadow: [BoxShadow(color: a.color.withValues(alpha: 0.45), blurRadius: 10)],
+            ),
+            child: Icon(a.icon, color: Colors.white, size: 32),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.cardText, fontSize: 16, fontWeight: FontWeight.w900)),
+              if (a.tagline.isNotEmpty)
+                Text(Strings.pick(a.tagline, lang),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.cardText.withValues(alpha: 0.78), fontSize: 12.5, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          if (a.released)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(colors: p.button)),
+              child: Icon(Icons.download_rounded, color: p.onButton, size: 20),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: p.lightCard ? const Color(0x14000000) : Colors.white.withValues(alpha: 0.12),
+                border: Border.all(color: p.cardText.withValues(alpha: 0.35)),
+              ),
+              child: Text(rx.t('soon'), style: TextStyle(color: p.cardText, fontSize: 12, fontWeight: FontWeight.w800)),
+            ),
+        ]),
+      );
+    }
+
+    return Scaffold(
+      key: const ValueKey('rd-more-apps'),
+      backgroundColor: p.bg.last,
+      body: RdBackdrop(
+        colors: p.bg,
+        child: SafeArea(
+          child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
+            RdTopBar(
+              leading: RdIconBtn(Icons.arrow_back_rounded,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip, onTap: () => Navigator.of(context).maybePop()),
+              title: rx.t('other_apps'),
+              subtitle: rx.t('more_apps_sub'),
+            ),
+            RdHeader(rx.t('game_hubs'), icon: Icons.sports_esports_rounded),
+            for (final a in others.where((a) => a.kind == StudioKind.game)) card(a),
+            RdHeader(rx.t('app_hubs'), icon: Icons.apps_rounded),
+            for (final a in others.where((a) => a.kind == StudioKind.app)) card(a),
+          ]),
+        ),
       ),
     );
   }

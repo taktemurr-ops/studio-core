@@ -1881,7 +1881,7 @@ class _ApprovedHubShellState extends State<ApprovedHubShell> {
     final s = Strings(lang);
     // Çocuk merkezinde mağazaya giden "diğer uygulamalar" bağlantıları yoktur.
     final sisters = !_kidsHub(hub) && (kIsWeb || defaultTargetPlatform == TargetPlatform.android)
-        ? [for (final a in studioApps) if (a.hubId != hub.hubId) a]
+        ? [for (final a in studioApps) if (a.hubId != hub.hubId && a.released) a]
         : const <StudioApp>[];
     return Drawer(
       backgroundColor: style.background.last,

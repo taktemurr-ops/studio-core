@@ -1132,6 +1132,13 @@ class _RdAppShellState extends State<AppHubShell> {
       RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage())),
       RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
       RdRow(art: Icon(Icons.grid_view_rounded, color: p.button.first), title: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),
+      if (rdMoreAppsAvailable(d))
+        RdRow(
+          rowKey: const ValueKey('rd-more-apps-row'),
+          art: Icon(Icons.apps_rounded, color: p.button.first),
+          title: rx.t('other_apps'),
+          onTap: () => _push((c) => _scoped(RdMoreAppsPage(hubId: config.hubId))),
+        ),
     ]);
   }
 
@@ -1301,6 +1308,9 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
       break;
     case 'feedback':
       unawaited(openFeedback(s.context, lang: s.lang, appName: s.config.localized(s.config.title, 'tr'), backend: s.services.backend));
+      break;
+    case 'moreapps':
+      unawaited(s._push((c) => s._scoped(RdMoreAppsPage(hubId: s.config.hubId))));
       break;
     case 'consent':
       unawaited(Navigator.of(s.context).push(MaterialPageRoute<void>(

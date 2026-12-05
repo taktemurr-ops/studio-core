@@ -176,6 +176,22 @@ void main() {
     });
   }
 
+  testWidgets('Diğer uygulamalarımız: 21 merkez, iki bölüm, Yakında rozeti', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: RdScope(design: rdDesignFor('merkez-blok-oyunlari')!, lang: 'tr', child: const RdMoreAppsPage(hubId: 'merkez-blok-oyunlari')),
+    ));
+    await tester.pump();
+    expect(find.text('Oyunlarımız'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rd-app-merkez-blok-oyunlari')), findsNothing);
+    expect(find.byKey(const ValueKey('rd-app-merkez-egitici-ve-cocuk')), findsNothing);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('rd-app-merkez-verimlilik')), 300);
+    expect(find.text('Yakında'), findsWidgets);
+    expect(rdMoreAppsAvailable(rdDesignFor('merkez-egitici-ve-cocuk')!), isFalse);
+  });
+
   for (final id in _gameHubs) {
     for (final lang in ['tr', 'en']) {
       testWidgets('oyun merkezi ekranları ($id, $lang)', (tester) async {
