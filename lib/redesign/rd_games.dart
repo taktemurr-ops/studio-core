@@ -297,6 +297,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       }
     } catch (_) {}
     _name = await _b.read('rd.name') ?? '';
+    // Oyun motorları masa/çerçeve/vurgu rengini merkez paletinden alır.
+    GameSkin.current = GameSkin.of(background: d.p.bg, accent: d.p.button.first);
     if (!kids && Online.instance.available) unawaited(_loadCosmetics());
     _giftDay = await _b.read('hub.gift') ?? '';
     final last = await _b.read('hub.last');
@@ -314,6 +316,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (!await Online.instance.start()) return;
       final c = await TourneyService.instance.api.trophies().timeout(const Duration(seconds: 8));
       final f = [for (final x in c.cosmetics) if (x.startsWith('frame_')) x];
+      // Masa ve kart arkası kozmetikleri oyun motorlarına (GameSkin).
+      GameSkin.current = GameSkin.of(background: d.p.bg, accent: d.p.button.first, cosmetics: c.cosmetics);
       if (f.isNotEmpty && mounted) setState(() => _avatarFrame = f.first);
     } catch (_) {/* çevrimdışı: varsayılan çerçeve */}
   }

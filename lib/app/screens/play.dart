@@ -275,7 +275,10 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       generated: level,
       resume: resumeState is Map ? Map<String, Object?>.from(resumeState) : const {},
       pieceColors: cvColors ?? Palettes.skin(Palettes.themeIndex(app.save.activeSkin)),
-      background: Palettes.theme(level.spec.theme),
+      // Yeni tasarım: tema seçilmemişse motorlar merkezin zemin rengini alır.
+      background: StudioLook.of(context).redesign && app.save.activeTheme == 'theme_0'
+          ? [StudioLook.of(context).background.first, StudioLook.of(context).background.last]
+          : Palettes.theme(level.spec.theme),
       colorBlind: app.save.colorBlindMode || cvColors != null,
       reducedMotion: app.save.reducedMotion,
       leftHanded: app.save.leftHanded,

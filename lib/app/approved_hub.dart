@@ -34,6 +34,7 @@ import '../online/social.dart' show StoreIds, LinkKind, LinkResult, socialQuickS
 import '../online/social_texts.dart' show sx;
 import '../online/social_ui.dart';
 import '../online/tournament_service.dart' show TourneyService;
+import 'game_skin.dart';
 import '../online/tournament_texts.dart' show tnx;
 import '../online/tournament_ui.dart' show TourneyListScreen;
 import 'adaptive.dart';
