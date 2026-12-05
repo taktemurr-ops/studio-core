@@ -243,7 +243,9 @@ void main() {
         await _settle(tester);
         for (final tab in [tnx(lang, 'Prizes'), tnx(lang, 'Standings')]) {
           await tester.scrollUntilVisible(find.text(tab), 120, scrollable: find.byType(Scrollable).first);
-          await tester.tap(find.text(tab));
+          await tester.ensureVisible(find.text(tab));
+          await tester.pump();
+          await tester.tap(find.text(tab), warnIfMissed: false);
           await _settle(tester);
         }
         expect(tester.takeException(), isNull);
