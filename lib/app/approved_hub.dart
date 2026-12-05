@@ -1105,14 +1105,22 @@ class _ApprovedHubShellState extends State<ApprovedHubShell> {
                     _art(g, art),
                     if (busy) const CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                   ]),
+                  // İki satırlık ad dar karoda oynat düğmesinin altına
+                  // taşmasın: kalan yüksekliğe sığacak kadar küçülür.
                   Expanded(
                     child: Center(
-                      child: Text(title,
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 13, height: 1.1, fontWeight: FontWeight.w800)),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(
+                          width: art,
+                          child: Text(title,
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 13, height: 1.1, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
                     ),
                   ),
                   Container(
