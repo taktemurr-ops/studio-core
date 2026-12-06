@@ -500,7 +500,6 @@ class RdKit {
     this.detailBleed = false,
     this.profileCenter = false,
     this.tileFallback,
-    this.profileCenter = false,
   });
 
   String? icon(String name) => icons[name];
