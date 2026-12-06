@@ -440,3 +440,6 @@ Pidä putki yllä
 Korttien ulkoasut
 Järjestä kortit klassisin säännöin ja täytä pakat.
 Uusi {0}-haaste joka päivä
+Klassinen palikkakokemus
+Strategiaa, suunnittelua ja ennakointia
+Klassinen numeropulma

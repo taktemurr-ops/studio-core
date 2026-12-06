@@ -405,6 +405,16 @@ class RdKit {
   /// Merkeze özel ekranın başlık çizimi (yoksa kupa).
   final String? special;
 
+  /// Kahraman görselinin en-boy oranı ve çizimin başladığı yatay oran.
+  /// [heroArt] verilirse kahraman kartı görselin oranında çizilir ve başlık,
+  /// alt başlık ve düğme çizimin solunda kalır (yazı çizimin üstüne binmez).
+  final double heroAspect;
+  final double? heroArt;
+
+  /// Seçim ekranının başlık çizimi (bölüm ızgarası) ya da bölüm haritasının
+  /// zemini; yoksa programatik kupa / düz zemin.
+  final String? selectArt;
+
   const RdKit({
     this.font,
     this.titleFont,
@@ -424,6 +434,9 @@ class RdKit {
     this.homeGames = const [],
     this.icons = const {},
     this.special,
+    this.heroAspect = 1600 / 880,
+    this.heroArt,
+    this.selectArt,
   });
 
   String? icon(String name) => icons[name];
@@ -481,6 +494,7 @@ class RdAppArt {
 // ---------------------------------------------------------------- görsel paketler
 
 const _kartKit = RdKit(
+  heroArt: 0.46,
   font: 'RdFira',
   titleFont: 'RdSerif',
   logo: 'assets/rd/logo.webp',
@@ -534,6 +548,109 @@ const _kartKit = RdKit(
     'g:oyun-spider-solitaire': 'assets/rd/ic_spider.png',
     'g:oyun-freecell': 'assets/rd/ic_crown.png',
   },
+);
+
+// Blok, Masa, Bulmaca ve Eşleştirme merkezlerinin çizim paketleri (genel
+// düzen: ekranlar merkezin kendi düzeninde, görseller paketten).
+const _blokArt = RdKit(
+  font: 'RdFira',
+  heroArt: 0.56,
+  logo: 'assets/rd/logo.webp',
+  splashHero: 'assets/rd/splash_hero.webp',
+  suits: '',
+  homeHero: 'assets/rd/home_hero.webp',
+  heroSub: T('Klasik Blok Deneyimi', 'The classic block experience'),
+  trophy: 'assets/rd/trophy.webp',
+  calendar: 'assets/rd/special.webp',
+  special: 'assets/rd/special.webp',
+  selectArt: 'assets/rd/select.webp',
+  tiles: {
+    'game-001-block-puzzle-master': 'assets/rd/tile_blokbulmaca.webp',
+    'oyun-blok-sudoku': 'assets/rd/tile_sudoku.webp',
+    'oyun-renk-ikilileri': 'assets/rd/tile_renk.webp',
+    'oyun-blok-macerasi': 'assets/rd/tile_macera.webp',
+    'oyun-dusen-bloklar': 'assets/rd/tile_dusen.webp',
+    'oyun-altigen-blok': 'assets/rd/tile_altigen.webp',
+    'oyun-kum-bloklari': 'assets/rd/tile_kum.webp',
+  },
+  homeGames: [
+    'game-001-block-puzzle-master',
+    'oyun-blok-sudoku',
+    'oyun-renk-ikilileri',
+    'oyun-blok-macerasi',
+    'oyun-dusen-bloklar',
+    'oyun-altigen-blok',
+    'oyun-kum-bloklari',
+  ],
+  icons: {'hub': 'assets/rd/ic_hub.png', 'crown': 'assets/rd/ic_crown.png'},
+);
+
+const _masaArt = RdKit(
+  font: 'RdFira',
+  heroArt: 0.58,
+  logo: 'assets/rd/logo.webp',
+  splashHero: 'assets/rd/splash_hero.webp',
+  suits: '',
+  homeHero: 'assets/rd/home_hero.webp',
+  heroSub: T('Strateji, plan ve öngörü', 'Strategy, planning and foresight'),
+  trophy: 'assets/rd/trophy.webp',
+  calendar: 'assets/rd/tile_bulmaca.webp',
+  tiles: {
+    'oyun-satranc': 'assets/rd/tile_satranc.webp',
+    'oyun-turk-damasi': 'assets/rd/tile_dama.webp',
+    'oyun-reversi': 'assets/rd/tile_reversi.webp',
+    'oyun-dortle': 'assets/rd/tile_dortle.webp',
+    'oyun-hex': 'assets/rd/tile_hex.webp',
+    'oyun-xox': 'assets/rd/tile_xox.webp',
+    'oyun-satranc-bulmacalari': 'assets/rd/tile_bulmaca.webp',
+  },
+  homeGames: ['oyun-satranc', 'oyun-turk-damasi', 'oyun-reversi', 'oyun-dortle', 'oyun-hex', 'oyun-xox'],
+  icons: {'hub': 'assets/rd/ic_hub.png'},
+);
+
+const _bulmacaArt = RdKit(
+  font: 'RdFira',
+  heroArt: 0.55,
+  logo: 'assets/rd/logo.webp',
+  splashHero: 'assets/rd/splash_hero.webp',
+  suits: '',
+  homeHero: 'assets/rd/home_hero.webp',
+  heroSub: T('Klasik sayı bulmacası', 'The classic number puzzle'),
+  trophy: 'assets/rd/trophy.webp',
+  calendar: 'assets/rd/special.webp',
+  special: 'assets/rd/special.webp',
+  tiles: {
+    'oyun-sudoku': 'assets/rd/tile_sudoku.webp',
+    'oyun-kakuro': 'assets/rd/tile_kakuro.webp',
+    'oyun-2048': 'assets/rd/tile_2048.webp',
+    'oyun-futoshiki': 'assets/rd/tile_futoshiki.webp',
+    'oyun-nonogram': 'assets/rd/tile_nonogram.webp',
+  },
+  homeGames: ['oyun-sudoku', 'oyun-kakuro', 'oyun-2048', 'oyun-futoshiki', 'oyun-nonogram'],
+  icons: {'hub': 'assets/rd/ic_hub.png'},
+);
+
+const _eslestirmeArt = RdKit(
+  font: 'RdFira',
+  heroArt: 0.6,
+  logo: 'assets/rd/logo.webp',
+  splashHero: 'assets/rd/splash_hero.webp',
+  suits: '',
+  homeHero: 'assets/rd/home_hero.webp',
+  trophy: 'assets/rd/trophy.webp',
+  calendar: 'assets/rd/special.webp',
+  special: 'assets/rd/special.webp',
+  selectArt: 'assets/rd/map.webp',
+  tiles: {
+    'oyun-uclu-eslestirme': 'assets/rd/tile_uclu.webp',
+    'oyun-mucevher-degistirme': 'assets/rd/tile_mucevher.webp',
+    'oyun-mahjong-solitaire': 'assets/rd/tile_mahjong.webp',
+    'oyun-renk-doldurma': 'assets/rd/tile_renk.webp',
+    'oyun-tas-eslestirme': 'assets/rd/tile_tas.webp',
+    'oyun-meyve-birlestirme': 'assets/rd/tile_meyve.webp',
+  },
+  homeGames: ['oyun-uclu-eslestirme', 'oyun-mucevher-degistirme', 'oyun-mahjong-solitaire', 'oyun-renk-doldurma', 'oyun-tas-eslestirme'],
+  icons: {'hub': 'assets/rd/ic_hub.png'},
 );
 
 // ---------------------------------------------------------------- ortak metin
@@ -610,6 +727,7 @@ const List<RdDesign> _designs = [
       (RdMenu.achievements, T('Kazanılan Yıldızlar', 'Stars Earned')),
       (RdMenu.settings, _tSettings),
     ],
+    art: _blokArt,
   ),
   // 02 Kart Oyunları
   RdDesign(
@@ -690,6 +808,7 @@ const List<RdDesign> _designs = [
     tabs: [(RdTab.all, _tGames), (RdTab.sections, T('Bulmacalar', 'Puzzles')), (RdTab.saved, T('Favoriler', 'Favourites'))],
     stats: [RdStat.played, RdStat.completed, RdStat.stars, RdStat.level],
     menu: [(RdMenu.history, _tHistory), (RdMenu.achievements, _tAch), (RdMenu.settings, _tSettings)],
+    art: _masaArt,
   ),
   // 04 Bulmaca ve Sayı (açık tema)
   RdDesign(
@@ -738,6 +857,7 @@ const List<RdDesign> _designs = [
       (RdMenu.settings, _tSettings),
       (RdMenu.theme, T('Tema', 'Theme')),
     ],
+    art: _bulmacaArt,
   ),
   // 05 Eşleştir ve Sırala
   RdDesign(
@@ -779,6 +899,7 @@ const List<RdDesign> _designs = [
     tabs: [(RdTab.saved, _tGames), (RdTab.themes, T('Temalar', 'Themes')), (RdTab.achievements, T('Rozetler', 'Badges'))],
     stats: [RdStat.level, RdStat.completed, RdStat.achievements, RdStat.streak],
     menu: [(RdMenu.history, _tHistory), (RdMenu.achievements, _tAch), (RdMenu.settings, _tSettings)],
+    art: _eslestirmeArt,
   ),
   // 06 Arcade Klasikleri
   RdDesign(

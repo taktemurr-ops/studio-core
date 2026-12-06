@@ -440,3 +440,6 @@ Napi kihívás
 Kártyalapok
 Rendezd a lapokat a klasszikus szabályok szerint, és töltsd fel a pakliokat.
 Minden nap új {0}-kihívás
+A klasszikus blokkélmény
+Stratégia, tervezés és előrelátás
+A klasszikus számrejtvény

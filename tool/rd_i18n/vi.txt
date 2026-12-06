@@ -440,3 +440,6 @@ Giữ chuỗi ngày
 Mặt bài
 Xếp bài theo luật cổ điển và hoàn thành các chồng bài.
 Thử thách {0} mới mỗi ngày
+Trải nghiệm xếp khối cổ điển
+Chiến lược, kế hoạch và tầm nhìn
+Câu đố số cổ điển

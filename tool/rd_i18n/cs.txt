@@ -440,3 +440,6 @@ Udrž si sérii
 Vzhled karet
 Řaď karty podle klasických pravidel a dokonči hromádky.
 Každý den nová výzva: {0}
+Klasické kostky
+Strategie, plán a předvídavost
+Klasický číselný hlavolam

@@ -1148,6 +1148,16 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   Widget _kitHero(RdKit k, GameConfig g) {
     final ts = MediaQuery.textScalerOf(context).scale(1);
+    // heroArt tanımlıysa kart görselin oranındadır ve yazı, çizimin başladığı
+    // noktanın solunda kalır (çizim yazının altına girmez).
+    final fit = k.heroArt != null;
+    final w = MediaQuery.sizeOf(context).width - 28;
+    final h = (fit ? w / k.heroAspect : 268.0) + 40 * (ts - 1).clamp(0.0, 1.5);
+    final shown = math.max(w, h * k.heroAspect);
+    final textW = fit ? math.max(w * 0.36, k.heroArt! * shown - (shown - w) - 24) : null;
+    Widget textBox(Widget child) => textW != null
+        ? SizedBox(width: textW, child: child)
+        : FractionallySizedBox(widthFactor: 0.56, alignment: Alignment.centerLeft, child: child);
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
       child: Semantics(
@@ -1155,7 +1165,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         label: _title(g),
         child: Container(
           key: ValueKey('rd-hero-${g.gameId}'),
-          height: 268 + 40 * (ts - 1).clamp(0.0, 1.5),
+          height: h,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
@@ -1176,16 +1186,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                     padding: const EdgeInsets.fromLTRB(18, 18, 12, 16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        FractionallySizedBox(widthFactor: 0.56, alignment: Alignment.centerLeft, child: FittedBox(
+                        textBox(FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: RdDisplayText(_title(g), size: 38, maxLines: 1),
                         )),
                         const SizedBox(height: 6),
-                        FractionallySizedBox(
-                          widthFactor: 0.56,
-                          alignment: Alignment.centerLeft,
-                          child: FittedBox(
+                        textBox(
+                          FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(k.heroSub?.of(lang) ?? k.taglines[g.gameId]?.of(lang) ?? _tagline(g),
@@ -1196,8 +1204,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                         ),
                       ]),
                       SizedBox(
-                        width: 186,
-                        child: RdGlossButton(d.play.of(lang), height: 52, fontSize: 23, onTap: () => _push((c) => _detailPage(g))),
+                        width: textW == null ? 186.0 : math.min(186.0, math.max(textW, w * 0.46)),
+                        child: RdGlossButton(d.play.of(lang), height: math.min(52.0, h * 0.26), fontSize: 23, onTap: () => _push((c) => _detailPage(g))),
                       ),
                     ]),
                   ),
@@ -1215,7 +1223,12 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     final art = d.art;
     return Column(children: [
       SizedBox(
-        height: (art != null ? 280 : 200) + 40 * (ts - 1).clamp(0.0, 1.5),
+        height: (art == null
+                ? 200.0
+                : art.heroArt != null
+                    ? (MediaQuery.sizeOf(context).width - 28) / art.heroAspect + 12
+                    : 280.0) +
+            40 * (ts - 1).clamp(0.0, 1.5),
         child: PageView.builder(
           controller: _pager,
           itemCount: hero.length,
@@ -3306,10 +3319,21 @@ class _RdSelectState extends State<_RdSelect> {
     }
 
     return [
-      if (!map) Center(child: RdTrophy(size: 110)),
+      if (!map)
+        Center(
+            child: (d.kit ?? d.art)?.selectArt != null
+                ? RdKitImage((d.kit ?? d.art)!.selectArt!, width: 220, height: 150, fallback: RdTrophy(size: 110))
+                : RdTrophy(size: 110)),
       if (!map) RdSegmented(labels: [rx.t('levels'), rx.t('hard_mode')], selected: _hardTab ? 1 : 0, onSelect: (i) => setState(() => _hardTab = i == 1)),
       if (map)
-        Padding(
+        Container(
+          margin: (d.kit ?? d.art)?.selectArt != null ? const EdgeInsets.symmetric(horizontal: 12) : EdgeInsets.zero,
+          decoration: (d.kit ?? d.art)?.selectArt != null
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  image: DecorationImage(image: AssetImage((d.kit ?? d.art)!.selectArt!), fit: BoxFit.cover),
+                )
+              : null,
           padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
           child: Column(children: [
             for (var r = levels.length - 1; r >= 0; r--)
