@@ -498,6 +498,7 @@ class RdKit {
     this.splashBand,
     this.avatar,
     this.detailBleed = false,
+    this.profileCenter = false,
     this.tileFallback,
     this.profileCenter = false,
   });
