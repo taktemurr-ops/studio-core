@@ -333,7 +333,7 @@ class _ArcadeStageState extends State<ArcadeStage>
                 ]),
               ),
               IconButton(
-                tooltip: _paused ? 'Play' : 'Pause',
+                tooltip: _paused ? ctx.t('resume') : ctx.t('pause'),
                 onPressed: _started && !_ended ? () => setState(() => _paused = !_paused) : null,
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.black.withValues(alpha: 0.30),
