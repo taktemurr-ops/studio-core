@@ -11,6 +11,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../core/strings.dart';
+import 'rd_art_oyun5.dart';
 import 'rd_i18n.dart';
 
 /// Türkçe + İngilizce metin; diğer 31 dil üretilmiş [kRdI18n] tablosundan
@@ -904,6 +905,7 @@ const List<RdDesign> _designs = [
   // 06 Arcade Klasikleri
   RdDesign(
     hubId: 'merkez-arcade-klasikleri',
+    art: rdArcadeArt,
     p: RdPalette(
       bg: [Color(0xFF2E0E62), Color(0xFF150545), Color(0xFF0D042C)],
       card: [Color(0xFF3A1A7A), Color(0xFF1E0A4E)],
@@ -941,6 +943,7 @@ const List<RdDesign> _designs = [
   // 07 Kelime Oyunları
   RdDesign(
     hubId: 'merkez-kelime-oyunlari',
+    art: rdKelimeArt,
     p: RdPalette(
       bg: [Color(0xFF1F4BC0), Color(0xFF173296), Color(0xFF12227A)],
       card: [Color(0xFFFFF8EE), Color(0xFFFBE7CF)],
@@ -979,6 +982,7 @@ const List<RdDesign> _designs = [
   // 08 Zihin Antrenmanı
   RdDesign(
     hubId: 'merkez-zihin-antrenmani',
+    art: rdZihinArt,
     p: RdPalette(
       bg: [Color(0xFF07364A), Color(0xFF011C24), Color(0xFF00141C)],
       card: [Color(0xFF0E4A5E), Color(0xFF07303E)],
@@ -1016,6 +1020,7 @@ const List<RdDesign> _designs = [
   // 09 Bilgi Yarışması
   RdDesign(
     hubId: 'merkez-bilgi-yarismasi',
+    art: rdBilgiArt,
     p: RdPalette(
       bg: [Color(0xFF3E0E62), Color(0xFF200760), Color(0xFF0B0331)],
       card: [Color(0xFF4A1A9A), Color(0xFF2A0C6A)],
@@ -1061,6 +1066,7 @@ const List<RdDesign> _designs = [
   // 10 Müzik ve Ritim
   RdDesign(
     hubId: 'merkez-muzik-ve-ritim',
+    art: rdMuzikArt,
     p: RdPalette(
       bg: [Color(0xFF2A0E5E), Color(0xFF17073E), Color(0xFF120739)],
       card: [Color(0xFF461680), Color(0xFF260A55)],
