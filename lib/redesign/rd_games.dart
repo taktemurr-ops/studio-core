@@ -3331,7 +3331,7 @@ class _RdSelectState extends State<_RdSelect> {
           decoration: (d.kit ?? d.art)?.selectArt != null
               ? BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  image: DecorationImage(image: AssetImage((d.kit ?? d.art)!.selectArt!), fit: BoxFit.cover),
+                  image: DecorationImage(image: AssetImage((d.kit ?? d.art)!.selectArt!), fit: BoxFit.cover, onError: (_, __) {}),
                 )
               : null,
           padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 8),
