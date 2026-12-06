@@ -77,6 +77,17 @@ const rdOzgunArt = RdKit(
     'oyun-kundekari': 'assets/rd/tile_kundekari.webp',
   },
   detailArt: {'oyun-ebru-atolyesi': 'assets/rd/detail_ebru.webp'},
+  themeArt: [
+    'assets/rd/desen_0.webp',
+    'assets/rd/desen_1.webp',
+    'assets/rd/desen_2.webp',
+    'assets/rd/desen_3.webp',
+    'assets/rd/desen_4.webp',
+    'assets/rd/desen_5.webp',
+    'assets/rd/desen_6.webp',
+    'assets/rd/desen_7.webp',
+    'assets/rd/desen_8.webp',
+  ],
   detailBleed: true,
   homeGames: [
     'oyun-ebru-atolyesi',
@@ -156,6 +167,8 @@ const rdStratejiArt = RdKit(
     'oyun-altigen-savas-oyunu': 'assets/rd/tile_altigen.webp',
   },
   detailArt: {'oyun-zindan-kesfi': 'assets/rd/detail_zindan.webp'},
+  previews: {'oyun-zindan-kesfi': 'assets/rd/preview_zindan.webp'},
+  resultItems: ['assets/rd/item_0.webp', 'assets/rd/item_1.webp', 'assets/rd/item_2.webp', 'assets/rd/item_3.webp'],
   homeGames: [
     'oyun-zindan-kesfi',
     'oyun-deste-kurma',
@@ -199,6 +212,16 @@ const rdEgiticiArt = RdKit(
     'oyun-cocuk-labirenti-ve-yapbozu': 'assets/rd/tile_yapboz.webp',
   },
   detailArt: {'oyun-alfabe-ogrenme': 'assets/rd/detail_abc.webp'},
+  stickers: [
+    'assets/rd/sticker_0.webp',
+    'assets/rd/sticker_1.webp',
+    'assets/rd/sticker_2.webp',
+    'assets/rd/sticker_3.webp',
+    'assets/rd/sticker_4.webp',
+    'assets/rd/sticker_5.webp',
+    'assets/rd/sticker_6.webp',
+    'assets/rd/sticker_7.webp',
+  ],
   homeGames: [
     'oyun-alfabe-ogrenme',
     'oyun-harf-izleme',

@@ -466,6 +466,17 @@ class RdKit {
   /// (çerçevesiz); merkez simgesi satırı yok.
   final bool detailBleed;
 
+  /// Desen (tema) görselleri: 'theme_<i>' -> çizim (seçim ızgarası, galeri,
+  /// koleksiyon); i, liste uzunluğuna göre döner. Boşsa degrade + kıvrım.
+  final List<String> themeArt;
+
+  /// Çıkartma albümü çizimleri: tamamlanan oyunun çıkartması (oyun sırasına
+  /// göre döner); boşsa oyunun kutu çizimi.
+  final List<String> stickers;
+
+  /// Kazanılan turun sonuç sayfasında "Ödül" kartındaki eşya çizimleri.
+  final List<String> resultItems;
+
   /// Kendi kutu çizimi olmayan oyunların ortak kutu görseli (merkezin
   /// referanstaki oyun kutusu); null ise oyunun kod çizimi kapağı.
   final String? tileFallback;
@@ -509,12 +520,18 @@ class RdKit {
     this.profileCenter = false,
     this.tileFallback,
     this.sizes = const {},
+    this.themeArt = const [],
+    this.resultItems = const [],
+    this.stickers = const [],
   });
 
   String? icon(String name) => icons[name];
 
   /// Oyunun kutu çizimi (yoksa ortak kutu görseli).
   String? tileFor(String gameId) => tiles[gameId] ?? tileFallback;
+
+  /// Temanın desen çizimi (yoksa null).
+  String? themeFor(int index) => themeArt.isEmpty ? null : themeArt[index % themeArt.length];
 }
 
 /// Uygulama merkezinin çizim paketi: tasarımdaki parlak 3B çizimlerin kodla
@@ -1497,34 +1514,15 @@ const List<RdDesign> _designs = [
       emblem: 'assets/rd/logo.webp',
       splashArtFirst: true,
       home: ['uyg-not-defteri', 'uyg-ses-kaydedici', 'uyg-pdf-goruntuleyici', 'uyg-yapilacaklar-listesi', 'uyg-zaman-takibi', 'uyg-belge-tarayici', 'uyg-aliskanlik-takibi'],
+      // Referans ekranlarından kesilmiş araç çizimleri; diğer araçlar ortak
+      // araç görselini (toolFallback) kullanır.
       tools: {
-        'uyg-ajanda-ve-gunluk': 'assets/rd/t_uyg-ajanda-ve-gunluk.webp',
         'uyg-aliskanlik-takibi': 'assets/rd/t_uyg-aliskanlik-takibi.webp',
         'uyg-belge-tarayici': 'assets/rd/t_uyg-belge-tarayici.webp',
-        'uyg-cevrimdisi-ceviri': 'assets/rd/t_uyg-cevrimdisi-ceviri.webp',
-        'uyg-cizim-defteri': 'assets/rd/t_uyg-cizim-defteri.webp',
-        'uyg-ders-programi': 'assets/rd/t_uyg-ders-programi.webp',
-        'uyg-dogrulama-kodlari': 'assets/rd/t_uyg-dogrulama-kodlari.webp',
-        'uyg-fatura-fis-takip': 'assets/rd/t_uyg-fatura-fis-takip.webp',
-        'uyg-hatirlatici': 'assets/rd/t_uyg-hatirlatici.webp',
-        'uyg-hedef-takibi': 'assets/rd/t_uyg-hedef-takibi.webp',
-        'uyg-kanban-panosu': 'assets/rd/t_uyg-kanban-panosu.webp',
-        'uyg-kartvizit-tarayici': 'assets/rd/t_uyg-kartvizit-tarayici.webp',
-        'uyg-kontrol-ve-alisveris-listesi': 'assets/rd/t_uyg-kontrol-ve-alisveris-listesi.webp',
-        'uyg-metin-araclari': 'assets/rd/t_uyg-metin-araclari.webp',
         'uyg-not-defteri': 'assets/rd/t_uyg-not-defteri.webp',
-        'uyg-odev-takibi': 'assets/rd/t_uyg-odev-takibi.webp',
         'uyg-okuma-listesi': 'assets/rd/t_uyg-okuma-listesi.webp',
-        'uyg-pdf-goruntuleyici': 'assets/rd/t_uyg-pdf-goruntuleyici.webp',
-        'uyg-pdf-imza-ve-form': 'assets/rd/t_uyg-pdf-imza-ve-form.webp',
-        'uyg-pomodoro': 'assets/rd/t_uyg-pomodoro.webp',
-        'uyg-ses-kaydedici': 'assets/rd/t_uyg-ses-kaydedici.webp',
-        'uyg-sesten-yaziya-not': 'assets/rd/t_uyg-sesten-yaziya-not.webp',
-        'uyg-sifre-kasasi': 'assets/rd/t_uyg-sifre-kasasi.webp',
-        'uyg-vardiya-planlayici': 'assets/rd/t_uyg-vardiya-planlayici.webp',
         'uyg-yapilacaklar-listesi': 'assets/rd/t_uyg-yapilacaklar-listesi.webp',
         'uyg-zaman-takibi': 'assets/rd/t_uyg-zaman-takibi.webp',
-        'uyg-zihin-haritasi': 'assets/rd/t_uyg-zihin-haritasi.webp',
       },
       detail: {
         'uyg-not-defteri': 'assets/rd/d_uyg-not-defteri.webp',

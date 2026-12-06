@@ -1596,6 +1596,20 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
               child: Text(_about(g), textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 15, height: 1.35)),
             ),
+            if (d.art?.previews[g.gameId] != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: p.border.withValues(alpha: 0.8), width: 1.6),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(aspectRatio: 2, child: RdKitImage(d.art!.previews[g.gameId]!, fit: BoxFit.cover)),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _push((c) => _selectPage(g))),
@@ -1922,6 +1936,29 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               ),
           ]),
         ),
+        if (r.won && (d.art?.resultItems.isNotEmpty ?? false))
+          RdCard(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.star_rounded, color: Color(0xFFFFC83A), size: 24),
+                const SizedBox(width: 8),
+                Text(rx.core('reward'), style: TextStyle(color: onCard, fontSize: 16, fontWeight: FontWeight.w800)),
+              ]),
+              const SizedBox(height: 8),
+              ExcludeSemantics(
+                child: Row(children: [
+                  for (final it in d.art!.resultItems)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: AspectRatio(aspectRatio: 1, child: RdKitImage(it, fit: BoxFit.contain)),
+                      ),
+                    ),
+                ]),
+              ),
+            ]),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
           child: RdButton(
@@ -2441,7 +2478,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 LayoutBuilder(builder: (c, box) {
                   final w = (box.maxWidth - 20) / 3;
                   return Wrap(spacing: 10, runSpacing: 10, children: [
-                    for (final g in games)
+                    for (final (gi, g) in games.indexed)
                       SizedBox(
                         width: w,
                         height: w,
@@ -2455,7 +2492,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                             ),
                             alignment: Alignment.center,
                             child: (_sums[g.gameId]?.completed ?? 0) > 0
-                                ? _art(g, w * 0.8)
+                                ? ((d.art?.stickers.isNotEmpty ?? false)
+                                    ? Padding(
+                                        padding: EdgeInsets.all(w * 0.08),
+                                        child: RdKitImage(d.art!.stickers[gi % d.art!.stickers.length], fallback: _art(g, w * 0.8)))
+                                    : _art(g, w * 0.8))
                                 : const Icon(Icons.help_rounded, color: Color(0xFFBFB6A8), size: 40),
                           ),
                         ),
@@ -2487,12 +2528,63 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 selected: tab,
                 onSelect: (i) => set2(() => tab = i),
               ),
+              if (tab == 0 && (d.art?.themeArt.isNotEmpty ?? false) && _anchor != null) ..._galleryPatterns(set2),
               if (list.isEmpty) RdEmpty(rx.t(tab == 1 ? 'empty_saved' : 'empty_recent')) else _gridOf(list, aspect: 0.95),
             ]);
           }),
         );
       });
     });
+  }
+
+  /// Galeri: oyunun açılmış desenleri (referanstaki eser görselleri);
+  /// dokununca etkin desen olur, kilitliler karartılır.
+  List<Widget> _galleryPatterns(void Function(void Function()) set) {
+    final a = _anchor!;
+    final owned = {for (final id in a.save.collection) if (id.startsWith('theme_')) id};
+    final all = [for (var i = 0; i < Palettes.themes.length; i++) 'theme_$i'];
+    return [
+      RdHeader(rx.t('theme'), icon: Icons.palette_rounded),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: LayoutBuilder(builder: (c, box) {
+          final w = (box.maxWidth - 10) / 2;
+          return Wrap(spacing: 10, runSpacing: 10, children: [
+            for (final id in all)
+              Semantics(
+                button: owned.contains(id),
+                selected: a.save.activeTheme == id,
+                label: owned.contains(id) ? '${rx.t('theme')} ${Palettes.themeIndex(id) + 1}' : rx.t('locked'),
+                child: GestureDetector(
+                  onTap: owned.contains(id)
+                      ? () {
+                          a.save.activeTheme = id;
+                          a.changed(saveNow: true);
+                          set(() {});
+                        }
+                      : null,
+                  child: Container(
+                    width: w,
+                    height: w * 0.8,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: p.card.first,
+                      image: _rdThemeImage(d, id),
+                      border: Border.all(color: a.save.activeTheme == id ? p.button.first : Colors.white38, width: a.save.activeTheme == id ? 3 : 1.4),
+                    ),
+                    child: owned.contains(id)
+                        ? null
+                        : DecoratedBox(
+                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(14)),
+                            child: const Center(child: Icon(Icons.lock_rounded, color: Colors.white70)),
+                          ),
+                  ),
+                ),
+              ),
+          ]);
+        }),
+      ),
+    ];
   }
 
   Widget _treePage() {
@@ -2740,6 +2832,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     gradient: LinearGradient(colors: Palettes.theme(Palettes.themeIndex(id))),
+                    image: _rdThemeImage(d, id),
                     border: Border.all(color: a.save.activeTheme == id ? p.button.first : Colors.white24, width: a.save.activeTheme == id ? 3 : 1),
                   ),
                 ),
@@ -3655,6 +3748,7 @@ class _RdSelectState extends State<_RdSelect> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(size * 0.28),
                   gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: Palettes.theme(Palettes.themeIndex(id))),
+                  image: _rdThemeImage(d, id),
                   border: Border.all(color: a.save.activeTheme == id ? p.button.first : Colors.white30, width: a.save.activeTheme == id ? 3 : 1),
                 ),
                 child: a.save.activeTheme == id ? const Icon(Icons.check_rounded, color: Colors.white) : null,
@@ -3881,10 +3975,12 @@ class _RdSelectState extends State<_RdSelect> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: Palettes.theme(Palettes.themeIndex(id))),
+                      image: _rdThemeImage(d, id),
                       border: Border.all(color: a.save.activeTheme == id ? p.button.first : Colors.white24, width: a.save.activeTheme == id ? 3 : 1),
                     ),
                     child: Stack(children: [
-                      Positioned.fill(child: CustomPaint(painter: _SwirlPainter(Palettes.themeIndex(id)))),
+                      if (_rdThemeImage(d, id) == null) Positioned.fill(child: CustomPaint(painter: _SwirlPainter(Palettes.themeIndex(id)))),
+                      if (!owned.contains(id) && _rdThemeImage(d, id) != null) Positioned.fill(child: ColoredBox(color: Colors.black.withValues(alpha: 0.45))),
                       if (!owned.contains(id)) const Center(child: Icon(Icons.lock_rounded, color: Colors.white70)),
                       if (a.save.activeTheme == id) Positioned(right: 4, top: 4, child: RdRadio(true)),
                     ]),
@@ -4072,4 +4168,10 @@ Widget _rdSplashTitleRow(String? emblem, double size, Widget title) {
     // Sözcük ortasından bölünmesin: sığmazsa küçülür.
     Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: title)),
   ]);
+}
+
+/// Temanın desen çizimi ([RdKit.themeArt]) kutu zemini olarak.
+DecorationImage? _rdThemeImage(RdDesign d, String id) {
+  final art = (d.kit ?? d.art)?.themeFor(Palettes.themeIndex(id));
+  return art == null ? null : DecorationImage(image: AssetImage(art), fit: BoxFit.cover, onError: (_, __) {});
 }
