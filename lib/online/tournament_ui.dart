@@ -11,6 +11,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../app/scoped_route.dart';
 import '../experience/profile.dart' show studioHubId;
 import '../redesign/rd_design.dart';
 import '../redesign/rd_ui.dart';
@@ -212,8 +213,9 @@ class _TourneyListScreenState extends State<TourneyListScreen> {
   }
 
   Future<void> _open(TourneyInfo t) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => TourneyDetailScreen(info: t, lang: lang, gameTitle: widget.gameTitle, onPlay: widget.onPlay),
+    await Navigator.of(context).push(scopedRoute<void>(
+      context,
+      (_) => TourneyDetailScreen(info: t, lang: lang, gameTitle: widget.gameTitle, onPlay: widget.onPlay),
     ));
     if (mounted) unawaited(_load());
   }

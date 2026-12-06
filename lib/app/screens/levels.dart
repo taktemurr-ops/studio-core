@@ -8,6 +8,7 @@ import '../studio_ui.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'home.dart';
+import '../scoped_route.dart';
 
 /// levelCount / 100 worlds (500 or 1000), lazily built. Endless beyond.
 class LevelsScreen extends ConsumerWidget {
@@ -58,7 +59,7 @@ class LevelsScreen extends ConsumerWidget {
             }
             return StudioPanel(
               semanticLabel: '${app.t('world', {'n': w})}, ★ $stars/300',
-              onTap: unlocked ? () => Navigator.push(c, MaterialPageRoute(builder: (_) => WorldScreen(world: w))) : null,
+              onTap: unlocked ? () => Navigator.push(c, scopedRoute(c, (_) => WorldScreen(world: w))) : null,
               borderColor: w == currentWorld ? StudioLook.of(c).accent : null,
               child: Opacity(
                 opacity: unlocked ? 1 : 0.55,

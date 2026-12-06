@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../covers.dart';
 import '../studio_ui.dart';
 import 'home.dart';
+import '../scoped_route.dart';
 
 /// First launch: privacy choice (GDPR). No age question.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -78,6 +79,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _done(AppState app, bool all) async {
     await app.completeOnboarding(acceptAll: all);
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
+    Navigator.of(context).pushReplacement(scopedRoute(context, (_) => const HomeScreen()));
   }
 }

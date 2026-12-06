@@ -28,6 +28,7 @@ import 'play.dart';
 import 'profile.dart';
 import 'settings.dart';
 import 'shop.dart';
+import '../scoped_route.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -185,7 +186,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         IconButton(
           tooltip: app.t('shop'),
           icon: const StudioCrown(),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ShopScreen())),
+          onPressed: () => Navigator.push(context, scopedRoute(context, (_) => const ShopScreen())),
         ),
         IconButton(
           tooltip: app.t('settings'),
@@ -194,7 +195,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Çocuk oyunlarında ayarlar (veri silme, reklam/gizlilik) ebeveyn kapısının arkasındadır.
             if (!await parentalGate(context, app) || !context.mounted) return;
             app.openedScreen('settings_opened');
-            await Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+            await Navigator.push(context, scopedRoute(context, (_) => const SettingsScreen()));
           },
         ),
       ]),
@@ -332,7 +333,7 @@ class _HomeTab extends StatelessWidget {
                 tone: StudioButtonTone.gold,
                 icon: Icons.wifi_tethering_rounded,
                 label: sx(app.strings.lang, 'Play nearby'),
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NearbyLobby(app: app))),
+                onPressed: () => Navigator.push(context, scopedRoute(context, (_) => NearbyLobby(app: app))),
               ),
             ),
           Padding(
@@ -344,7 +345,7 @@ class _HomeTab extends StatelessWidget {
         ],
         TextButton.icon(
           icon: const Icon(Icons.map_rounded),
-          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LevelsScreen())),
+          onPressed: () => Navigator.push(context, scopedRoute(context, (_) => const LevelsScreen())),
           label: Text('${app.t('worlds')} ›'),
         ),
       ]),
@@ -543,7 +544,7 @@ void openMode(BuildContext context, AppState app, GameModeId mode) {
       openPlay(context, app, p.weekly(app.save.weeklyKey));
       break;
     case GameModeId.challenge:
-      Navigator.push(context, MaterialPageRoute(builder: (_) => const ChallengesScreen()));
+      Navigator.push(context, scopedRoute(context, (_) => const ChallengesScreen()));
       break;
     case GameModeId.versus:
       openVersus(context, app);
@@ -564,8 +565,9 @@ void openExtraMode(BuildContext context, AppState app, ExtraMode x) {
   app.openedScreen('extra_${x.id}_opened');
   Navigator.push(
     context,
-    MaterialPageRoute(
-      builder: (c) => StudioScaffold(
+    scopedRoute(
+      context,
+      (c) => StudioScaffold(
         title: Strings.pick(x.title, lang),
         icon: x.icon,
         body: Builder(builder: (c2) => x.builder(c2, lang)),
@@ -575,7 +577,7 @@ void openExtraMode(BuildContext context, AppState app, ExtraMode x) {
 }
 
 void openPlay(BuildContext context, AppState app, LevelSpec spec) {
-  Navigator.push(context, MaterialPageRoute(builder: (_) => PlayScreen(spec: spec)));
+  Navigator.push(context, scopedRoute(context, (_) => PlayScreen(spec: spec)));
 }
 
 void openResume(BuildContext context, AppState app) {
@@ -604,7 +606,7 @@ void openResume(BuildContext context, AppState app) {
     default:
       spec = p.run(mode, level, difficulty: (j['difficulty'] as num?)?.toInt() ?? 4);
   }
-  Navigator.push(context, MaterialPageRoute(builder: (_) => PlayScreen(spec: spec, resume: true)));
+  Navigator.push(context, scopedRoute(context, (_) => PlayScreen(spec: spec, resume: true)));
 }
 
 /// Aynı cihazda çok kişili oyun: kişi sayısını sorar (2'den fazlası
@@ -641,5 +643,5 @@ Future<void> openVersus(BuildContext context, AppState app) async {
   final run = app.save.stat('run_versus') + 1;
   app.save.stats['run_versus'] = run;
   final spec = app.session.planner.run(GameModeId.versus, run, difficulty: 4);
-  Navigator.push(context, MaterialPageRoute(builder: (_) => PlayScreen(spec: spec, players: n)));
+  Navigator.push(context, scopedRoute(context, (_) => PlayScreen(spec: spec, players: n)));
 }
