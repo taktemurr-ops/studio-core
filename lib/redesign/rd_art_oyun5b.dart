@@ -125,30 +125,32 @@ const rdBostaArt = RdKit(
   ],
 );
 
-/// Strateji ve Roguelike.
+/// Strateji ve Roguelike (çizimler görsel referans ekranlarından kesilmiştir).
 const rdStratejiArt = RdKit(
   pagerGames: ['oyun-kale-kusatmasi', 'oyun-sira-tabanli-taktik'],
   heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdSerif',
   logo: 'assets/rd/logo.webp',
+  logoAspect: 986 / 524,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.44, 0.33],
   suits: '',
   homeHero: _hero,
-  heroAspect: 1200 / 880,
-  heroArt: 0.5,
+  heroAspect: 1276 / 1069,
+  heroArt: 0.55,
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/trophy.webp',
+  avatar: 'assets/rd/avatar.webp',
+  tileFallback: 'assets/rd/box.webp',
   tiles: {
     'oyun-zindan-kesfi': 'assets/rd/tile_zindan.webp',
     'oyun-deste-kurma': 'assets/rd/tile_deste.webp',
     'oyun-hayatta-kalma': 'assets/rd/tile_kiyi.webp',
     'oyun-zar-macerasi': 'assets/rd/tile_zar.webp',
     'oyun-altigen-savas-oyunu': 'assets/rd/tile_altigen.webp',
-    'oyun-kale-kusatmasi': 'assets/rd/tile_kale.webp',
-    'oyun-sira-tabanli-taktik': 'assets/rd/tile_taktik.webp',
   },
-  detailArt: {'oyun-zindan-kesfi': _hero},
+  detailArt: {'oyun-zindan-kesfi': 'assets/rd/detail_zindan.webp'},
   homeGames: [
     'oyun-zindan-kesfi',
     'oyun-deste-kurma',
