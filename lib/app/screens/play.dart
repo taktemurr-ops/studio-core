@@ -755,6 +755,73 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   }
 }
 
+/// Test ve ekran görüntüsü için: açık oyun ekranında bir pencereyi açar
+/// (continue, hint, pause, leave, tutorial, result_win, result_lose).
+@visibleForTesting
+Future<void> playDebugDialog(String which) async {
+  _PlayScreenState? s;
+  void visit(Element e) {
+    if (s != null) return;
+    if (e is StatefulElement && e.state is _PlayScreenState) {
+      s = e.state as _PlayScreenState;
+      return;
+    }
+    e.visitChildren(visit);
+  }
+
+  final root = WidgetsBinding.instance.rootElement;
+  if (root == null) return;
+  visit(root);
+  final st = s;
+  if (st == null || !st.mounted) return;
+  final app = st.ref.read(appStateProvider);
+  switch (which) {
+    case 'continue':
+      await st._requestContinue(app);
+      break;
+    case 'hint':
+      final rd = RdDialogs.of(st.context);
+      if (rd != null) await st._rdHint(app, rd);
+      break;
+    case 'pause':
+      await st._pause(app);
+      break;
+    case 'leave':
+      await st._confirmLeave(app);
+      break;
+    case 'tutorial':
+      await showTutorial(st.context, app);
+      break;
+    case 'result_win':
+    case 'result_lose':
+      final won = which == 'result_win';
+      final rd = RdDialogs.of(st.context);
+      await showModalBottomSheet<String>(
+        context: st.context,
+        isScrollControlled: true,
+        backgroundColor: rd == null ? null : Colors.transparent,
+        elevation: rd == null ? null : 0,
+        builder: (c) => _ResultSheet(
+          rd: rd,
+          app: app,
+          result: RoundResult(won: won, score: won ? 1640 : 420, stars: won ? 3 : 0, seconds: 95, moves: 40),
+          outcome: LevelOutcome(
+              reward: Reward(coins: won ? 60 : 0, xp: 40),
+              xpGained: 40,
+              playerLevelBefore: 3,
+              playerLevelAfter: 3,
+              achievements: const [],
+              items: const [],
+              newRecord: won,
+              showInterstitial: false,
+              worldCompleted: false),
+          spec: st._spec,
+        ),
+      );
+      break;
+  }
+}
+
 class _ResultSheet extends StatefulWidget {
   /// Yeni tasarım (null: eski görünüm).
   final RdDesign? rd;
