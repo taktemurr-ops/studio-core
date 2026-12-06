@@ -1181,7 +1181,6 @@ class _RdAppShellState extends State<AppHubShell> {
           onTap: () => _menu(m.$1),
         ),
       // Tasarımda olmayan özellikler (mağaza, gizlilik, geri bildirim): aynı dille.
-      RdHeader(rx.t('more'), icon: Icons.more_horiz_rounded),
       RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage())),
       RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
       RdRow(art: Icon(Icons.grid_view_rounded, color: p.button.first), title: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),

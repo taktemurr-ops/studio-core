@@ -2895,7 +2895,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
         ]),
       // Tasarımda yer almayan ama uygulamada olan özellikler: aynı dille burada.
-      RdHeader(rx.t('more'), icon: Icons.more_horiz_rounded),
       if (d.kit != null) StatefulBuilder(builder: (c, set) => _giftCard(set)),
       RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: rx.core('shop'), onTap: _openShop),
       if (_dailyGames.isNotEmpty)
