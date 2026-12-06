@@ -1350,7 +1350,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     ]);
   }
 
-  Widget _gridOf(List<GameConfig> list, {int cols = 2, double aspect = 1.0, bool hearts = false}) {
+  /// Görsel paketinin referans ölçüsü ([RdKit.sizes]).
+  double? _size(String k) => _pack?.sizes[k];
+
+  Widget _gridOf(List<GameConfig> list, {int cols = 2, double aspect = 1.0, bool hearts = false, bool bare = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: LayoutBuilder(builder: (c, box) {
@@ -1367,6 +1370,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                       tileKey: ValueKey('rd-tile-${g.gameId}'),
                       image: _pack!.tileFor(g.gameId)!,
                       title: _title(g),
+                      bare: bare,
                       fav: hearts ? _favs.contains(g.gameId) : null,
                       onTap: () => _push((c) => _detailPage(g)),
                     )
@@ -1423,19 +1427,19 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     List<GameConfig> take(int n, [int skip = 0]) => rest.skip(skip).take(n).toList();
     switch (d.home) {
       case RdHome.grid4:
-        return [_gridOf(take(4))];
+        return [_gridOf(take(4), aspect: _size('tile') ?? 1.0)];
       case RdHome.grid4wide:
-        return [_gridOf(take(4)), if (rest.length > 4) _wideTile(rest[4])];
+        return [_gridOf(take(4), aspect: _size('tile') ?? 1.0), if (rest.length > 4) _wideTile(rest[4])];
       case RdHome.grid2wide:
         return [_gridOf(take(2)), if (rest.length > 2) _wideTile(rest[2])];
       case RdHome.big2small3:
-        return [_gridOf(take(2), hearts: true), _gridOf(take(3, 2), cols: 3, aspect: 0.82)];
+        return [_gridOf(take(2), hearts: true, aspect: _size('tile') ?? 1.0), _gridOf(take(3, 2), cols: 3, aspect: _size('quick') ?? 0.82)];
       case RdHome.grid3quick:
         return [
-          _gridOf(take(3), cols: 3, aspect: 0.78),
+          _gridOf(take(3), cols: 3, aspect: _size('tile') ?? 0.78),
           RdHeader(d.quickTitle?.of(lang) ?? rx.t('popular'),
               icon: Icons.local_fire_department_rounded, action: rx.t('all'), onAction: () => setState(() => _tab = 1)),
-          _gridOf(take(3, 3), cols: 3, aspect: 0.9),
+          _gridOf(take(3, 3), cols: 3, aspect: _size('quick') ?? 0.9, bare: _size('quick') != null),
         ];
     }
   }
@@ -1583,7 +1587,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(20),
                         child: RdKitImage(d.art!.detailArt[g.gameId]!,
-                            width: MediaQuery.sizeOf(c).width - 40, height: (MediaQuery.sizeOf(c).width - 40) * 0.62, fit: BoxFit.cover),
+                            width: MediaQuery.sizeOf(c).width - 40, height: (MediaQuery.sizeOf(c).width - 40) / (_size('detail') ?? 1 / 0.62), fit: BoxFit.cover),
                       )
                     : _art(g, math.min(MediaQuery.sizeOf(c).width - 60, 300), radius: 20, asset: true),
               ),
@@ -1884,7 +1888,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         RdTopBar(leading: _back(c), title: d.resultHead.of(lang), center: true, actions: const [SizedBox(width: 44)]),
         Center(
             child: d.art != null
-                ? RdKitImage(d.art!.trophy, width: 260, height: 200, fallback: RdTrophy(icon: d.resultIcon, size: 150))
+                ? RdKitImage(d.art!.trophy,
+                    width: _size('trophy') != null ? MediaQuery.sizeOf(c).width - 24 : 260,
+                    height: _size('trophy') ?? 200,
+                    fallback: RdTrophy(icon: d.resultIcon, size: 150))
                 : RdTrophy(icon: d.resultIcon, size: 150)),
         RdRibbon(banner),
         Padding(
@@ -2092,7 +2099,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       art ??
           Center(
               child: d.art?.special != null
-                  ? RdKitImage(d.art!.special!, width: 240, height: 170, fallback: RdTrophy(icon: d.specialIcon, size: 130))
+                  ? RdKitImage(d.art!.special!,
+                      width: _size('special') != null ? MediaQuery.sizeOf(c).width - 24 : 240,
+                      height: _size('special') ?? 170,
+                      fallback: RdTrophy(icon: d.specialIcon, size: 130))
                   : RdTrophy(icon: d.specialIcon, size: 130)),
     ]);
   }
@@ -3488,7 +3498,10 @@ class _RdSelectState extends State<_RdSelect> {
       if (!map)
         Center(
             child: (d.kit ?? d.art)?.selectArt != null
-                ? RdKitImage((d.kit ?? d.art)!.selectArt!, width: 220, height: 150, fallback: RdTrophy(size: 110))
+                ? RdKitImage((d.kit ?? d.art)!.selectArt!,
+                    width: _size('select') != null ? MediaQuery.sizeOf(context).width - 24 : 220,
+                    height: _size('select') ?? 150,
+                    fallback: RdTrophy(size: 110))
                 : RdTrophy(size: 110)),
       if (!map) RdSegmented(labels: [rx.t('levels'), rx.t('hard_mode')], selected: _hardTab ? 1 : 0, onSelect: (i) => setState(() => _hardTab = i == 1)),
       if (map)

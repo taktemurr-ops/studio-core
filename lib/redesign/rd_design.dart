@@ -470,6 +470,13 @@ class RdKit {
   /// referanstaki oyun kutusu); null ise oyunun kod çizimi kapağı.
   final String? tileFallback;
 
+  /// Referans ekrana göre ölçüler (isteğe bağlı; yoksa ortak değerler):
+  /// 'tile' (ana sayfa ilk ızgara kutusu en/boy), 'quick' (hızlı oyun
+  /// kutuları en/boy; verilirse kutular yazısız çizim), 'detail' (detay
+  /// büyük çizimi en/boy), 'select' / 'special' / 'trophy' (seçim, özel ekran
+  /// ve sonuç çiziminin yüksekliği, dp; genişlik ekran).
+  final Map<String, double> sizes;
+
   const RdKit({
     this.font,
     this.titleFont,
@@ -500,6 +507,7 @@ class RdKit {
     this.detailBleed = false,
     this.profileCenter = false,
     this.tileFallback,
+    this.sizes = const {},
   });
 
   String? icon(String name) => icons[name];
@@ -644,8 +652,11 @@ const _blokArt = RdKit(
   heroWrap: true,
   pagerGames: ['oyun-blok-doldurma', 'oyun-poliomino-yerlestirme'],
   font: 'RdFira',
-  heroArt: 0.56,
+  // Referans kahraman kartı (603x429): yazı solda, bloklar sağda.
+  heroAspect: 603 / 429,
+  heroArt: 0.52,
   logo: 'assets/rd/logo.webp',
+  logoAspect: 596 / 394,
   splashHero: 'assets/rd/splash_hero.webp',
   suits: '',
   homeHero: 'assets/rd/home_hero.webp',
@@ -654,6 +665,7 @@ const _blokArt = RdKit(
   calendar: 'assets/rd/special.webp',
   special: 'assets/rd/special.webp',
   selectArt: 'assets/rd/select.webp',
+  avatar: 'assets/rd/avatar.webp',
   tiles: {
     'game-001-block-puzzle-master': 'assets/rd/tile_blokbulmaca.webp',
     'oyun-blok-sudoku': 'assets/rd/tile_sudoku.webp',
@@ -663,6 +675,7 @@ const _blokArt = RdKit(
     'oyun-altigen-blok': 'assets/rd/tile_altigen.webp',
     'oyun-kum-bloklari': 'assets/rd/tile_kum.webp',
   },
+  detailArt: {'game-001-block-puzzle-master': 'assets/rd/detail_blokbulmaca.webp'},
   homeGames: [
     'game-001-block-puzzle-master',
     'oyun-blok-sudoku',
@@ -673,6 +686,7 @@ const _blokArt = RdKit(
     'oyun-kum-bloklari',
   ],
   icons: {'hub': 'assets/rd/ic_hub.png', 'crown': 'assets/rd/ic_crown.png'},
+  sizes: {'tile': 186 / 281, 'quick': 186 / 166, 'detail': 561 / 534, 'select': 150, 'special': 170, 'trophy': 180},
 );
 
 const _masaArt = RdKit(

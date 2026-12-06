@@ -1960,6 +1960,9 @@ class RdArtTile extends StatelessWidget {
   final double radius;
   final Alignment textAlign;
   final double fontScale;
+
+  /// Yalnız çizim (yazı ve alt gölge yok; ad erişilebilirlik etiketinde).
+  final bool bare;
   const RdArtTile(
       {super.key,
       required this.image,
@@ -1969,7 +1972,8 @@ class RdArtTile extends StatelessWidget {
       this.tileKey,
       this.radius = 16,
       this.textAlign = Alignment.bottomCenter,
-      this.fontScale = 1});
+      this.fontScale = 1,
+      this.bare = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1995,7 +1999,7 @@ class RdArtTile extends StatelessWidget {
                 onTap: onTap,
                 child: Stack(fit: StackFit.expand, children: [
                   RdKitImage(image, fit: BoxFit.cover, fallback: const ColoredBox(color: Color(0xFF14522A))),
-                  if (!light)
+                  if (!light && !bare)
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -2006,6 +2010,7 @@ class RdArtTile extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (!bare)
                   Align(
                     alignment: textAlign,
                     child: Padding(
