@@ -1095,6 +1095,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Açılan oyunlar merkezin dilinde çalışır (cihaz dili yerine).
+    widget.services.lang = lang;
     final body = switch (_tab) {
       1 => _exploreTab(),
       2 => _collectionTab(),
@@ -1622,6 +1624,23 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: RdButton(rx.t('game_menu'), icon: Icons.apps_rounded, secondary: true, height: 46, fontSize: 16, onTap: () => _open(g)),
             ),
+            // Referanstaki oyun önizlemesi (yalnız görsel).
+            if (d.art?.previews[g.gameId] != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: ExcludeSemantics(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: p.border.withValues(alpha: 0.7), width: 1.5),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(17),
+                      child: AspectRatio(aspectRatio: 562 / 170, child: RdKitImage(d.art!.previews[g.gameId]!, fit: BoxFit.cover)),
+                    ),
+                  ),
+                ),
+              ),
             ],
             _flowSetupButton(g),
           ]);
@@ -2979,6 +2998,42 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         RdMenu.missions => Icons.flag_rounded,
       };
 
+  /// Profil satırındaki anahtar (referanstaki gibi; [RdKit.sizes]
+  /// 'switches'): Bildirimler = günlük hatırlatma bildirimi, Ses = ses
+  /// efektleri. Gerçek tercihleri değiştirir; oyun durumu yoksa anahtar yok.
+  Widget? _menuSwitch(RdMenu m) {
+    if ((d.kit ?? d.art)?.sizes['switches'] == null) return null;
+    if (m != RdMenu.notifications && m != RdMenu.sound) return null;
+    final a = _anchor;
+    if (a == null) return null;
+    final on = m == RdMenu.sound ? a.save.sound : a.save.reminders;
+    return Switch(
+      value: on,
+      activeThumbColor: p.onButton,
+      activeTrackColor: p.button.first,
+      onChanged: (_) => _toggleMenu(m),
+    );
+  }
+
+  Future<void> _toggleMenu(RdMenu m) async {
+    final a = _anchor;
+    if (a == null) return;
+    if (m == RdMenu.sound) {
+      final v = !a.save.sound;
+      // Ses merkez genelidir: yüklü tüm oyunlara uygulanır (ortak ses servisi).
+      for (final st in {a, ...widget.services.loadedStates}) {
+        st.updateSettings((x) => x.sound = v);
+      }
+    } else {
+      final v = !a.save.reminders;
+      final ok = await Reminders.set(v, title: a.t('reminder_title'), body: a.t('reminder_body'));
+      for (final st in {a, ...widget.services.loadedStates}) {
+        st.updateSettings((x) => x.reminders = v && ok);
+      }
+    }
+    if (mounted) setState(() {});
+  }
+
   Future<void> _menu(RdMenu m) async {
     switch (m) {
       case RdMenu.achievements:
@@ -3282,7 +3337,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
           art: RdKitIcon(d.art?.icon('m:${m.$1.name}'), _menuIcon(m.$1), size: 30, color: p.button.first),
           title: m.$2.of(lang),
-          onTap: () => _menu(m.$1),
+          trailing: _menuSwitch(m.$1),
+          onTap: _menuSwitch(m.$1) != null ? () => _toggleMenu(m.$1) : () => _menu(m.$1),
         ),
       // Referanstaki profil satırları: Ayarlar, Mağaza, Gizlilik, Menü.
       ..._flowProfileRows(),
@@ -3628,6 +3684,26 @@ class _RdSelectState extends State<_RdSelect> {
             children: [for (final lv in levels) cell(lv)],
           ),
         ),
+      if ((d.kit ?? d.art)?.sizes['levelDots'] != null)
+        // Referanstaki gibi: oklar kenarlarda, ortada sayfa noktaları (en az
+        // dört sayfa; açılan bölüm ilerledikçe sayfa eklenir).
+        Builder(builder: (c) {
+          final pages = math.max(4, (cur - 1) ~/ _perPage + 1);
+          return Semantics(
+            label: rx.t('level_n', ['$start–${start + _perPage - 1}']),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+              child: Row(children: [
+                RdIconBtn(Icons.chevron_left_rounded,
+                    tooltip: MaterialLocalizations.of(context).previousPageTooltip, onTap: _page > 0 ? () => setState(() => _page--) : null),
+                Expanded(child: RdDots(math.min(pages, 8), math.min(_page, 7))),
+                RdIconBtn(Icons.chevron_right_rounded,
+                    tooltip: MaterialLocalizations.of(context).nextPageTooltip, onTap: _page < pages - 1 ? () => setState(() => _page++) : null),
+              ]),
+            ),
+          );
+        })
+      else
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         RdIconBtn(Icons.chevron_left_rounded, tooltip: MaterialLocalizations.of(context).previousPageTooltip, onTap: _page > 0 ? () => setState(() => _page--) : null),
         const SizedBox(width: 16),
