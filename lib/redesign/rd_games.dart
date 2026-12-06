@@ -1395,7 +1395,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       return Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
         child: AspectRatio(
-          aspectRatio: 1600 / 520,
+          aspectRatio: _size('wide') ?? 1600 / 520,
           child: RdArtTile(
             tileKey: ValueKey('rd-wide-${g.gameId}'),
             image: wide,
@@ -3499,8 +3499,8 @@ class _RdSelectState extends State<_RdSelect> {
         Center(
             child: (d.kit ?? d.art)?.selectArt != null
                 ? RdKitImage((d.kit ?? d.art)!.selectArt!,
-                    width: _size('select') != null ? MediaQuery.sizeOf(context).width - 24 : 220,
-                    height: _size('select') ?? 150,
+                    width: (d.kit ?? d.art)!.sizes['select'] != null ? MediaQuery.sizeOf(context).width - 24 : 220,
+                    height: (d.kit ?? d.art)!.sizes['select'] ?? 150,
                     fallback: RdTrophy(size: 110))
                 : RdTrophy(size: 110)),
       if (!map) RdSegmented(labels: [rx.t('levels'), rx.t('hard_mode')], selected: _hardTab ? 1 : 0, onSelect: (i) => setState(() => _hardTab = i == 1)),

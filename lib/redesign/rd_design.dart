@@ -474,7 +474,8 @@ class RdKit {
   /// 'tile' (ana sayfa ilk ızgara kutusu en/boy), 'quick' (hızlı oyun
   /// kutuları en/boy; verilirse kutular yazısız çizim), 'detail' (detay
   /// büyük çizimi en/boy), 'select' / 'special' / 'trophy' (seçim, özel ekran
-  /// ve sonuç çiziminin yüksekliği, dp; genişlik ekran).
+  /// ve sonuç çiziminin yüksekliği, dp; genişlik ekran), 'wide' (geniş kutu
+  /// en/boy).
   final Map<String, double> sizes;
 
   const RdKit({
@@ -589,8 +590,9 @@ class RdAppArt {
 // ---------------------------------------------------------------- görsel paketler
 
 const _kartKit = RdKit(
-  heroAspect: 1600 / 1190,
-  heroArt: 0.5,
+  // Referans kahraman kartı (603x450): yazı solda, kartlar sağ üstte.
+  heroAspect: 603 / 450,
+  heroArt: 0.58,
   font: 'RdFira',
   titleFont: 'RdSerif',
   logo: 'assets/rd/logo.webp',
@@ -635,15 +637,16 @@ const _kartKit = RdKit(
     'target': 'assets/rd/ic_target.png',
     'calendar': 'assets/rd/ic_calendar.png',
     'flame': 'assets/rd/ic_flame.png',
-    'time': 'assets/rd/ic_crown.png',
-    'moves': 'assets/rd/ic_cards3.png',
+    'time': 'assets/rd/ic_time.png',
+    'moves': 'assets/rd/ic_moves.png',
     'points': 'assets/rd/ic_star.png',
     'history': 'assets/rd/ic_clock.png',
     'spider': 'assets/rd/ic_spider.png',
-    'g:oyun-klondike-solitaire': 'assets/rd/ic_spade.png',
+    'g:oyun-klondike-solitaire': 'assets/rd/ic_suit.png',
     'g:oyun-spider-solitaire': 'assets/rd/ic_spider.png',
     'g:oyun-freecell': 'assets/rd/ic_crown.png',
   },
+  sizes: {'wide': 603 / 164},
 );
 
 // Blok, Masa, Bulmaca ve Eşleştirme merkezlerinin çizim paketleri (genel
