@@ -8,6 +8,8 @@
 /// olmayan merkez eski görünümle açılır.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../core/strings.dart';
@@ -89,6 +91,23 @@ class RdPalette {
   bool get lightCard => card.first.computeLuminance() > 0.45;
   List<Color> get splashBg => splash ?? bg;
   List<Color> get heroBg => hero ?? [card.first, card.last];
+}
+
+/// İki rengin WCAG kontrast oranı (1–21).
+double rdContrast(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// [want] rengi [bg] zemini (degrade; yarı saydam renkler [under] üstüne
+/// karıştırılır) üstünde okunaklı değilse (kontrast < [min]) beyaz ya da koyu
+/// yazıdan hangisi daha okunaklıysa onu döndürür; okunaklıysa [want] kalır.
+Color rdReadableOn(Color want, List<Color> bg, {Color under = Colors.black, double min = 3}) {
+  final solid = [for (final c in bg) Color.alphaBlend(c, under)];
+  double worst(Color fg) => solid.map((c) => rdContrast(fg, c)).reduce(math.min);
+  if (worst(want) >= min) return want;
+  const darkText = Color(0xFF1A1530);
+  return worst(Colors.white) >= worst(darkText) ? Colors.white : darkText;
 }
 
 /// Ana sayfanın kahraman altındaki düzeni.

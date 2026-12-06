@@ -1732,6 +1732,12 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     return _frame(dark: p.lightBg && p.splash != null, body: Builder(builder: (c) {
       final r = o.r;
       final campaign = o.spec.mode == GameModeId.campaign;
+      // Açık temalı merkezde sonuç zemini koyu olabilir: yazılar zemine göre okunaklı renkte.
+      final fp = RdScope.p(c);
+      final under = Color.alphaBlend(fp.bg.last, Colors.black);
+      final onBg = rdReadableOn(p.text, fp.bg, under: under);
+      final onCard = rdReadableOn(p.cardText, fp.card, under: under);
+      final onCardIcon = rdReadableOn(fp.accent, fp.card, under: under, min: 2);
       final banner = r.won ? d.resultBanner.of(lang) : rx.t('lost');
       final mm = (r.seconds ~/ 60).toString().padLeft(2, '0');
       final ss = (r.seconds % 60).toString().padLeft(2, '0');
@@ -1750,15 +1756,15 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
           child: Text(r.won ? '${_title(o.game)} · ${r.headline ?? rx.t('good_game')}' : rx.t('try_again_d'),
-              textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 15, fontWeight: FontWeight.w700)),
+              textAlign: TextAlign.center, style: TextStyle(color: onBg, fontSize: 15, fontWeight: FontWeight.w700)),
         ),
         RdBoxRow([
-          RdBoxTile(icon: Icons.timer_rounded, label: rx.t('time'), value: '$mm:$ss'),
+          RdBoxTile(icon: Icons.timer_rounded, label: rx.t('time'), value: '$mm:$ss', iconColor: onCardIcon),
           RdBoxTile(icon: Icons.star_rounded, label: rx.t('stars'), value: '${r.stars}', iconColor: const Color(0xFFFFC83A)),
           if (r.score > 0)
-            RdBoxTile(icon: Icons.bolt_rounded, label: rx.t('score'), value: '${r.score}')
+            RdBoxTile(icon: Icons.bolt_rounded, label: rx.t('score'), value: '${r.score}', iconColor: onCardIcon)
           else
-            RdBoxTile(icon: Icons.swap_horiz_rounded, label: rx.t('moves'), value: '${r.moves}'),
+            RdBoxTile(icon: Icons.swap_horiz_rounded, label: rx.t('moves'), value: '${r.moves}', iconColor: onCardIcon),
         ]),
         RdCard(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -1768,9 +1774,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(children: [
                   Icon(ch.$2 ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                      color: ch.$2 ? const Color(0xFF2FC45A) : p.cardText.withValues(alpha: 0.5), size: 26),
+                      color: ch.$2 ? const Color(0xFF2FC45A) : onCard.withValues(alpha: 0.5), size: 26),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(ch.$1, style: TextStyle(color: p.cardText, fontSize: 15, fontWeight: FontWeight.w700))),
+                  Expanded(child: Text(ch.$1, style: TextStyle(color: onCard, fontSize: 15, fontWeight: FontWeight.w700))),
                 ]),
               ),
           ]),
