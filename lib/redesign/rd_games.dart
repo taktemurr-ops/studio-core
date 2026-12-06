@@ -377,7 +377,7 @@ extension _RdArtSplash on RdSplashPage {
                           SizedBox(height: box.maxHeight * 0.02),
                           RdKitImage(k.logo, width: logoW, height: logoH),
                           Transform.translate(
-                            offset: Offset(0, -logoH * 0.08),
+                            offset: Offset(0, k.logoAspect == 1 ? -logoH * 0.08 : 4),
                             child: Semantics(
                               header: true,
                               label: title,
