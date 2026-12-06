@@ -98,6 +98,14 @@ List<Color> rdPanelColors(RdPalette p) {
   return [top, bottom];
 }
 
+/// Koyu panel (açık zeminli merkezde merkezin seçili rengi koyulaştırılır):
+/// beyaz yazılı eski içeriği taşıyan sonuç sayfası için.
+List<Color> rdDarkPanelColors(RdPalette p) {
+  final c = rdPanelColors(p);
+  if (c.first.computeLuminance() < 0.3) return c;
+  return [Color.lerp(p.active, Colors.black, 0.45)!, Color.lerp(p.active, Colors.black, 0.72)!];
+}
+
 /// Ortalanmış büyük başlık, parlak çizim, kısa açıklama ve alt alta tam
 /// genişlikte düğmelerden oluşan pencere gövdesi.
 class RdDialog extends StatelessWidget {

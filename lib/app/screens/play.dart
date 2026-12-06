@@ -861,7 +861,7 @@ class _ResultSheetState extends State<_ResultSheet> {
     final look = StudioLook.of(context);
     final title = r.headline ?? (r.won ? app.t('win_title') : app.t('lose_title'));
     final rd = widget.rd;
-    final fg = rd == null ? Colors.white : rdReadableOn(Colors.white, rdPanelColors(rd.p));
+    final fg = rd == null ? Colors.white : rdReadableOn(Colors.white, rdDarkPanelColors(rd.p));
     final sheet = _sheet(context, app, r, o, campaign, look, title, rd, fg);
     if (rd == null) return sheet;
     // Yeni tasarım: merkez paletinde, üst köşeleri yuvarlak, parlak çerçeveli sayfa.
@@ -873,7 +873,7 @@ class _ResultSheetState extends State<_ResultSheet> {
         margin: const EdgeInsets.only(top: 8),
         decoration: BoxDecoration(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rdPanelColors(rd.p)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rdDarkPanelColors(rd.p)),
           border: Border(top: BorderSide(color: glow.withValues(alpha: 0.9), width: 2)),
           boxShadow: [BoxShadow(color: glow.withValues(alpha: 0.35), blurRadius: 26, spreadRadius: 1)],
         ),
@@ -892,7 +892,7 @@ class _ResultSheetState extends State<_ResultSheet> {
       required VoidCallback onPressed}) {
     final rd = widget.rd;
     if (rd == null) return StudioButton(key: key, tone: tone, icon: icon, label: label, onPressed: onPressed);
-    final fg = rdReadableOn(Colors.white, rdPanelColors(rd.p));
+    final fg = rdReadableOn(Colors.white, rdDarkPanelColors(rd.p));
     return RdDialogButton(RdDialogAction(label, key: key, kind: kind, icon: icon, onTap: onPressed), fg: fg);
   }
 
