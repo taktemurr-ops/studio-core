@@ -443,3 +443,8 @@ En ny {0}-utfordring hver dag
 Den klassiske blokkopplevelsen
 Strategi, planlegging og fremsyn
 Det klassiske tallpuslespillet
+Fortsett der du slapp
+Ikke nok mynter ({0}/{1})
+Velg hvordan du får et hint
+Hint for {0} mynter
+Spillet er satt på pause

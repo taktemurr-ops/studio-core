@@ -443,3 +443,8 @@ Um novo desafio de {0} todo dia
 A experiência clássica de blocos
 Estratégia, plano e previsão
 O clássico quebra-cabeça numérico
+Continue exatamente de onde parou
+Moedas insuficientes ({0}/{1})
+Escolha como obter uma dica
+Dica por {0} moedas
+O jogo está pausado

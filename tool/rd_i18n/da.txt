@@ -443,3 +443,8 @@ En ny {0}-udfordring hver dag
 Den klassiske blokoplevelse
 Strategi, planlægning og fremsyn
 Det klassiske talpuslespil
+Fortsæt lige der, hvor du slap
+Ikke nok mønter ({0}/{1})
+Vælg, hvordan du får et tip
+Tip for {0} mønter
+Spillet er sat på pause

@@ -1109,18 +1109,8 @@ class _RdAppShellState extends State<AppHubShell> {
   }
 
   Future<void> _editName() async {
-    final ctl = TextEditingController(text: _name);
-    final v = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(rx.t('edit_name')),
-        content: TextField(controller: ctl, autofocus: true, maxLength: 20),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(core('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(core('ok'))),
-        ],
-      ),
-    );
+    final v = await rdAskText(context,
+        design: d, lang: lang, title: rx.t('edit_name'), initial: _name, ok: core('ok'), cancel: core('cancel'));
     if (v == null) return;
     _name = v;
     await services.backend.write('${config.hubId}.rd.name', v);
@@ -1232,25 +1222,24 @@ class _RdAppShellState extends State<AppHubShell> {
           tile(Icons.privacy_tip_rounded, t.t('ad_settings'), onTap: () async {
             await services.ads.openPrivacyOptions();
             if (!c.mounted) return;
-            await showDialog<void>(
-              context: c,
-              builder: (dc) => SimpleDialog(title: Text(t.t('consent_title')), children: [
-                SimpleDialogOption(
-                  onPressed: () {
-                    services.setConsent(true);
-                    Navigator.pop(dc);
-                  },
-                  child: Text(t.t('accept_all')),
-                ),
-                SimpleDialogOption(
-                  onPressed: () {
-                    services.setConsent(false);
-                    Navigator.pop(dc);
-                  },
-                  child: Text(t.t('essential_only')),
-                ),
-              ]),
-            );
+            await showRdDialog<void>(c,
+                design: d,
+                lang: lang,
+                builder: (dc) => RdDialog(
+                      key: const ValueKey('rd-consent-dialog'),
+                      art: const RdDialogArt(Icons.privacy_tip_rounded, color: Color(0xFF2E9E78)),
+                      title: t.t('consent_title'),
+                      actions: [
+                        RdDialogAction(t.t('accept_all'), kind: RdActionKind.primary, icon: Icons.check_rounded, onTap: () {
+                          services.setConsent(true);
+                          Navigator.pop(dc);
+                        }),
+                        RdDialogAction(t.t('essential_only'), icon: Icons.shield_outlined, onTap: () {
+                          services.setConsent(false);
+                          Navigator.pop(dc);
+                        }),
+                      ],
+                    ));
           }),
           tile(Icons.forum_rounded, fbTx(lang, 'Send feedback'),
               key: const ValueKey('apps-feedback'),
@@ -1293,20 +1282,18 @@ class _RdAppShellState extends State<AppHubShell> {
   }
 
   Future<void> _confirmDelete(BuildContext c) async {
-    final ok = await showDialog<bool>(
-      context: c,
-      builder: (dc) => AlertDialog(
-        scrollable: true,
-        icon: const Icon(Icons.delete_forever_rounded, color: StudioLook.bad, size: 40),
-        title: Text(core('delete_data')),
-        content: Text(core('delete_confirm')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dc, false), child: Text(core('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(dc, true), child: Text(core('delete'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final ok = await rdConfirm(c,
+        design: d,
+        lang: lang,
+        icon: Icons.delete_forever_rounded,
+        color: StudioLook.bad,
+        title: core('delete_data'),
+        message: core('delete_confirm'),
+        yes: core('delete'),
+        no: core('cancel'),
+        danger: true,
+        key: const ValueKey('rd-delete-dialog'));
+    if (!ok) return;
     await services.deleteAll(config.tools.map((t) => t.id));
     _log.clear();
     await services.backend.write('${config.hubId}.rd.log', '[]');

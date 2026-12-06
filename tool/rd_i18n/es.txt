@@ -443,3 +443,8 @@ Un nuevo reto de {0} cada día
 La experiencia clásica de bloques
 Estrategia, planificación y previsión
 El clásico rompecabezas numérico
+Continúa justo donde lo dejaste
+No tienes monedas suficientes ({0}/{1})
+Elige cómo conseguir una pista
+Pista por {0} monedas
+La partida está en pausa

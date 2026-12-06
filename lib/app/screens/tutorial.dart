@@ -1,10 +1,36 @@
 import 'package:flutter/material.dart';
 
+import '../../redesign/rd_dialogs.dart';
 import '../app_state.dart';
 import '../studio_ui.dart';
 
 Future<void> showTutorial(BuildContext context, AppState app) {
   final steps = app.config.tutorial;
+  final rd = RdDialogs.of(context);
+  if (rd != null) {
+    return showRdDialog<void>(context,
+        design: rd,
+        lang: app.strings.lang,
+        builder: (c) => RdDialog(
+              key: const ValueKey('rd-tutorial-dialog'),
+              art: const RdDialogArt(Icons.school_rounded, color: Color(0xFF7B4FD6)),
+              title: app.t('tutorial_title'),
+              body: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final s in steps)
+                  RdDialogRow(
+                    icon: s.icon,
+                    color: const Color(0xFF5B8DEF),
+                    label: app.config.localized(s.text, app.strings.lang),
+                    trailing: const SizedBox.shrink(),
+                    maxLines: 6,
+                  ),
+              ]),
+              actions: [
+                RdDialogAction(app.t('got_it'),
+                    kind: RdActionKind.primary, icon: Icons.check_rounded, onTap: () => Navigator.pop(c)),
+              ],
+            ));
+  }
   return showDialog<void>(
     context: context,
     builder: (c) => AlertDialog(

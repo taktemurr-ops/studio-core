@@ -443,3 +443,8 @@ Cabaran {0} baharu setiap hari
 Pengalaman blok klasik
 Strategi, perancangan dan pandangan jauh
 Teka-teki nombor klasik
+Sambung dari tempat anda berhenti
+Syiling tidak mencukupi ({0}/{1})
+Pilih cara untuk mendapat petunjuk
+Petunjuk untuk {0} syiling
+Permainan dijeda

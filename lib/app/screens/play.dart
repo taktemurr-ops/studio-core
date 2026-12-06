@@ -30,6 +30,9 @@ import '../../experience/prefs.dart';
 import '../../experience/tuner.dart';
 import '../../experience/xp_screens.dart';
 import '../../experience/xp_texts.dart';
+import '../../redesign/rd_design.dart' show RdDesign, rdReadableOn;
+import '../../redesign/rd_ui.dart' show RdDisplayText, RdScope;
+import '../../redesign/rd_dialogs.dart';
 
 /// Hosts one round of the game: generation, HUD frame, pause, boosters,
 /// continue offers, results and rewards.
@@ -356,7 +359,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   Future<void> _pause(AppState app) async {
     await app.flushSave();
     if (!mounted) return;
-    final choice = await showModalBottomSheet<String>(
+    final rd = RdDialogs.of(context);
+    final choice = rd != null ? await _rdPause(app, rd) : await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -425,6 +429,27 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   /// Çevrimiçi maçtan çıkış onayı (çıkan yenik sayılır, yerine bot oynar).
   Future<bool> _confirmLeave(AppState app) async {
     final lang = app.strings.lang;
+    final rd = RdDialogs.of(context);
+    if (rd != null) {
+      final ok = await showRdDialog<bool>(context,
+          design: rd,
+          lang: lang,
+          builder: (c) => RdDialog(
+                key: const ValueKey('leave-match-dialog'),
+                art: const RdDialogArt(Icons.exit_to_app_rounded, color: Color(0xFFE0533D)),
+                title: netLeaveTitle(lang),
+                message: netLeaveBody(lang),
+                actions: [
+                  RdDialogAction(netLeaveYes(lang),
+                      key: const ValueKey('leave-match-yes'),
+                      kind: RdActionKind.danger,
+                      icon: Icons.exit_to_app_rounded,
+                      onTap: () => Navigator.pop(c, true)),
+                  RdDialogAction(app.t('cancel'), kind: RdActionKind.plain, onTap: () => Navigator.pop(c, false)),
+                ],
+              ));
+      return ok == true;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -449,7 +474,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   Future<bool> _requestHint(AppState app) async {
     if (await app.useHint()) return true;
     if (!mounted) return false;
-    final choice = await showDialog<String>(
+    final rd = RdDialogs.of(context);
+    final choice = rd != null ? await _rdHint(app, rd) : await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
         icon: const Icon(Icons.lightbulb_rounded, color: Color(0xFFFFA53A), size: 40),
@@ -493,7 +519,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
   }
 
   Future<bool> _requestContinue(AppState app) async {
-    final choice = await showDialog<String>(
+    final rd = RdDialogs.of(context);
+    final choice = rd != null ? await _rdContinue(app, rd) : await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (c) => AlertDialog(
@@ -520,6 +547,128 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
       return true;
     }
     return false;
+  }
+
+  // ---- Yeni tasarım pencereleri ------------------------------------------------------
+  /// Çocuk merkezinde (ya da çocuk oyununda) reklam düğmesi hiç gösterilmez.
+  bool _adOffer(AppState app, RdDesign rd) => app.ads.available && !rd.kids && !app.config.kidsMode;
+
+  RdInfoPill _coinPill(AppState app) => RdInfoPill(
+      icon: Icons.monetization_on_rounded, text: '${app.t('coins')}: ${app.save.coins}');
+
+  /// Oyun bitti: devam etme seçenekleri (reklam, altın, çık).
+  Future<String?> _rdContinue(AppState app, RdDesign rd) {
+    final lang = app.strings.lang;
+    const cost = 200;
+    final coins = app.save.coins;
+    return showRdDialog<String>(context,
+        design: rd,
+        lang: lang,
+        dismissible: false,
+        builder: (c) => RdDialog(
+                key: const ValueKey('rd-continue-dialog'),
+                art: const RdDialogArt(Icons.heart_broken_rounded, color: Color(0xFFF2564A)),
+                title: app.t('lose_title'),
+                message: RdDialogTx.t(RdDialogTx.continueSub, lang),
+                info: [_coinPill(app)],
+                actions: [
+                  if (_adOffer(app, rd))
+                    RdDialogAction(app.t('continue_ad'),
+                        key: const ValueKey('rd-continue-ad'),
+                        kind: RdActionKind.primary,
+                        icon: Icons.ondemand_video_rounded,
+                        onTap: () => Navigator.pop(c, 'ad')),
+                  RdDialogAction(app.t('continue_coins', {'n': cost}),
+                      key: const ValueKey('rd-continue-coins'),
+                      icon: Icons.monetization_on_rounded,
+                      iconColor: const Color(0xFFFFC83A),
+                      onTap: coins >= cost ? () => Navigator.pop(c, 'coins') : null,
+                      note: coins >= cost ? null : RdDialogTx.t(RdDialogTx.notEnough, lang, [coins, cost])),
+                  RdDialogAction(app.t('quit'),
+                      key: const ValueKey('rd-continue-quit'),
+                      kind: RdActionKind.plain,
+                      icon: Icons.exit_to_app_rounded,
+                      onTap: () => Navigator.pop(c)),
+                ],
+              ));
+  }
+
+  /// İpucu kalmadı: reklamla ya da altınla ipucu.
+  Future<String?> _rdHint(AppState app, RdDesign rd) {
+    final lang = app.strings.lang;
+    const cost = 100;
+    final coins = app.save.coins;
+    return showRdDialog<String>(context,
+        design: rd,
+        lang: lang,
+        builder: (c) => RdDialog(
+              key: const ValueKey('rd-hint-dialog'),
+              art: const RdDialogArt(Icons.lightbulb_rounded, color: Color(0xFFFFA53A)),
+              title: app.t('no_hints'),
+              message: RdDialogTx.t(RdDialogTx.hintSub, lang),
+              info: [_coinPill(app)],
+              actions: [
+                if (_adOffer(app, rd))
+                  RdDialogAction(app.t('free_hint_ad'),
+                      kind: RdActionKind.primary, icon: Icons.ondemand_video_rounded, onTap: () => Navigator.pop(c, 'ad')),
+                RdDialogAction(RdDialogTx.t(RdDialogTx.hintCoins, lang, [cost]),
+                    icon: Icons.monetization_on_rounded,
+                    iconColor: const Color(0xFFFFC83A),
+                    onTap: coins >= cost ? () => Navigator.pop(c, 'coins') : null,
+                    note: coins >= cost ? null : RdDialogTx.t(RdDialogTx.notEnough, lang, [coins, cost])),
+                RdDialogAction(app.t('cancel'), kind: RdActionKind.plain, onTap: () => Navigator.pop(c)),
+              ],
+            ));
+  }
+
+  /// Duraklat menüsü.
+  Future<String?> _rdPause(AppState app, RdDesign rd) {
+    final lang = app.strings.lang;
+    return showRdDialog<String>(context,
+        design: rd,
+        lang: lang,
+        builder: (c) => RdDialog(
+              key: const ValueKey('rd-pause-dialog'),
+              art: const RdDialogArt(Icons.pause_rounded, color: Color(0xFF5B8DEF)),
+              title: app.t('pause'),
+              message: RdDialogTx.t(RdDialogTx.pauseSub, lang),
+              body: Column(mainAxisSize: MainAxisSize.min, children: [
+                // Çevrimiçi maçta baştan başlatma yok: masa herkes için aynı sürer.
+                if (widget.match == null)
+                  RdDialogRow(
+                      icon: Icons.refresh_rounded,
+                      color: const Color(0xFF2F7BD9),
+                      label: app.t('restart'),
+                      onTap: () => Navigator.pop(c, 'restart')),
+                RdDialogRow(
+                    icon: Icons.help_outline_rounded,
+                    color: const Color(0xFF7B4FD6),
+                    label: app.t('how_to_play'),
+                    onTap: () => Navigator.pop(c, 'help')),
+                RdDialogRow(
+                  icon: app.save.sound ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                  color: const Color(0xFF2E9E78),
+                  label: app.t('sound'),
+                  onTap: () {
+                    app.updateSettings((s) => s.sound = !app.save.sound);
+                    Navigator.pop(c, 'resume');
+                  },
+                  trailing: Switch(
+                    value: app.save.sound,
+                    onChanged: (v) {
+                      app.updateSettings((s) => s.sound = v);
+                      Navigator.pop(c, 'resume');
+                    },
+                  ),
+                ),
+              ]),
+              actions: [
+                RdDialogAction(app.t('resume'),
+                    kind: RdActionKind.primary, icon: Icons.play_arrow_rounded, onTap: () => Navigator.pop(c, 'resume')),
+                RdDialogAction(app.t('quit'),
+                    kind: RdActionKind.plain, icon: Icons.exit_to_app_rounded, onTap: () => Navigator.pop(c, 'quit')),
+              ],
+            ));
   }
 
   // ---- Results ---------------------------------------------------------------------
@@ -550,13 +699,18 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
                 ));
       return;
     }
+    final rd = RdDialogs.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       isDismissible: false,
       enableDrag: false,
       isScrollControlled: true,
       showDragHandle: false,
+      // Yeni tasarımlı merkezde sonuç sayfası merkez paletinde, parlak çerçeveli.
+      backgroundColor: rd == null ? null : Colors.transparent,
+      elevation: rd == null ? null : 0,
       builder: (c) => _ResultSheet(
+          rd: rd,
           app: app,
           result: r,
           outcome: out,
@@ -602,6 +756,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
 }
 
 class _ResultSheet extends StatefulWidget {
+  /// Yeni tasarım (null: eski görünüm).
+  final RdDesign? rd;
   final AppState app;
   final RoundResult result;
   final LevelOutcome outcome;
@@ -611,7 +767,8 @@ class _ResultSheet extends StatefulWidget {
   final MomentRecorder? moment;
   final MatchRecorder? recorder;
   const _ResultSheet(
-      {required this.app,
+      {this.rd,
+      required this.app,
       required this.result,
       required this.outcome,
       required this.spec,
@@ -636,6 +793,44 @@ class _ResultSheetState extends State<_ResultSheet> {
     final campaign = widget.spec.mode == GameModeId.campaign;
     final look = StudioLook.of(context);
     final title = r.headline ?? (r.won ? app.t('win_title') : app.t('lose_title'));
+    final rd = widget.rd;
+    final fg = rd == null ? Colors.white : rdReadableOn(Colors.white, rdPanelColors(rd.p));
+    final sheet = _sheet(context, app, r, o, campaign, look, title, rd, fg);
+    if (rd == null) return sheet;
+    // Yeni tasarım: merkez paletinde, üst köşeleri yuvarlak, parlak çerçeveli sayfa.
+    final glow = rdDialogGlow(rd);
+    return RdScope(
+      design: rd,
+      lang: app.strings.lang,
+      child: Container(
+        margin: const EdgeInsets.only(top: 8),
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: rdPanelColors(rd.p)),
+          border: Border(top: BorderSide(color: glow.withValues(alpha: 0.9), width: 2)),
+          boxShadow: [BoxShadow(color: glow.withValues(alpha: 0.35), blurRadius: 26, spreadRadius: 1)],
+        ),
+        child: ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(28)), child: sheet),
+      ),
+    );
+  }
+
+  /// Yeni tasarımda [RdDialogButton], eski görünümde [StudioButton].
+  Widget _btn(
+      {Key? key,
+      required RdActionKind kind,
+      StudioButtonTone tone = StudioButtonTone.play,
+      required IconData icon,
+      required String label,
+      required VoidCallback onPressed}) {
+    final rd = widget.rd;
+    if (rd == null) return StudioButton(key: key, tone: tone, icon: icon, label: label, onPressed: onPressed);
+    final fg = rdReadableOn(Colors.white, rdPanelColors(rd.p));
+    return RdDialogButton(RdDialogAction(label, key: key, kind: kind, icon: icon, onTap: onPressed), fg: fg);
+  }
+
+  Widget _sheet(BuildContext context, AppState app, RoundResult r, LevelOutcome o, bool campaign, StudioLook look, String title,
+      RdDesign? rd, Color fg) {
     return Stack(children: [
       // Üstte kazanınca altın, kaybedince kırmızı hafif bir hale.
       Positioned.fill(
@@ -657,9 +852,23 @@ class _ResultSheetState extends State<_ResultSheet> {
           child: ContentWidth(
             maxWidth: 560,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              StudioSheetTitle(title,
-                  icon: r.won ? Icons.emoji_events_rounded : Icons.sentiment_dissatisfied_rounded,
-                  iconColor: r.won ? StudioLook.gold : StudioLook.bad),
+              if (rd != null) ...[
+                RdDialogArt(r.won ? Icons.emoji_events_rounded : Icons.heart_broken_rounded,
+                    color: r.won ? const Color(0xFFF2B31C) : const Color(0xFFF2564A), size: 96),
+                const SizedBox(height: 8),
+                RdDisplayText(title,
+                    size: 32,
+                    align: TextAlign.center,
+                    maxLines: 3,
+                    color: fg,
+                    gold: rd.kit != null || r.won,
+                    family: (rd.kit ?? rd.art)?.titleFont ?? (rd.kit ?? rd.art)?.font,
+                    italic: rd.italic),
+                const SizedBox(height: 8),
+              ] else
+                StudioSheetTitle(title,
+                    icon: r.won ? Icons.emoji_events_rounded : Icons.sentiment_dissatisfied_rounded,
+                    iconColor: r.won ? StudioLook.gold : StudioLook.bad),
               if (r.won && r.headline == null) StarRow(stars: r.stars, size: 52),
               if (r.score > 0)
                 Container(
@@ -710,10 +919,11 @@ class _ResultSheetState extends State<_ResultSheet> {
                   subtitle: '${o.items.length}',
                 ),
               const SizedBox(height: 10),
-              if (r.won && !_doubled && o.reward.coins > 0 && app.ads.available)
+              if (r.won && !_doubled && o.reward.coins > 0 && app.ads.available && !(rd?.kids ?? false))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: StudioButton(
+                  child: _btn(
+                    kind: RdActionKind.primary,
                     tone: StudioButtonTone.gold,
                     icon: Icons.ondemand_video_rounded,
                     label: app.t('double_reward'),
@@ -737,11 +947,19 @@ class _ResultSheetState extends State<_ResultSheet> {
                   ),
                 ),
               if (campaign && r.won) ...[
-                StudioButton.hot(
-                  icon: Icons.skip_next_rounded,
-                  label: app.t('next'),
-                  onPressed: () => Navigator.pop(context, 'next'),
-                ),
+                if (rd != null)
+                  _btn(
+                    kind: RdActionKind.primary,
+                    icon: Icons.skip_next_rounded,
+                    label: app.t('next'),
+                    onPressed: () => Navigator.pop(context, 'next'),
+                  )
+                else
+                  StudioButton.hot(
+                    icon: Icons.skip_next_rounded,
+                    label: app.t('next'),
+                    onPressed: () => Navigator.pop(context, 'next'),
+                  ),
                 const SizedBox(height: 10),
               ],
               if (widget.rematchNote != null)
@@ -778,6 +996,31 @@ class _ResultSheetState extends State<_ResultSheet> {
                     ),
                 ]),
               ),
+              if (rd != null) ...[
+                // Yeni tasarım: alt alta tam genişlikte düğmeler.
+                if (widget.online && widget.rematch)
+                  _btn(
+                    key: const ValueKey('rematch'),
+                    kind: RdActionKind.primary,
+                    icon: Icons.replay_rounded,
+                    label: netRematch(app.strings.lang),
+                    onPressed: () => Navigator.pop(context, 'rematch'),
+                  )
+                else if (!widget.online)
+                  _btn(
+                    kind: campaign && r.won ? RdActionKind.secondary : RdActionKind.primary,
+                    icon: Icons.replay_rounded,
+                    label: app.t('retry'),
+                    onPressed: () => Navigator.pop(context, 'retry'),
+                  ),
+                const SizedBox(height: 4),
+                _btn(
+                  kind: RdActionKind.plain,
+                  icon: Icons.home_rounded,
+                  label: app.t('home'),
+                  onPressed: () => Navigator.pop(context, 'home'),
+                ),
+              ] else
               Row(children: [
                 Expanded(
                   child: StudioButton(

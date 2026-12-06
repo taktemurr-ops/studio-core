@@ -443,3 +443,8 @@ En ny {0}-utmaning varje dag
 Den klassiska blockupplevelsen
 Strategi, planering och framsynthet
 Det klassiska sifferpusslet
+Fortsätt där du slutade
+Inte tillräckligt med mynt ({0}/{1})
+Välj hur du får en ledtråd
+Ledtråd för {0} mynt
+Spelet är pausat

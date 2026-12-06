@@ -443,3 +443,8 @@ Codziennie nowe wyzwanie: {0}
 Klasyczne klocki
 Strategia, plan i przewidywanie
 Klasyczna łamigłówka liczbowa
+Kontynuuj dokładnie tam, gdzie skończyłeś
+Za mało monet ({0}/{1})
+Wybierz, jak zdobyć podpowiedź
+Podpowiedź za {0} monet
+Gra wstrzymana
