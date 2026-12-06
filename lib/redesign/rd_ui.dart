@@ -607,6 +607,11 @@ class RdCard extends StatelessWidget {
           if (!selected) BoxShadow(color: (p.lightCard ? p.text : p.border).withValues(alpha: p.lightCard ? 0.08 : 0.18), blurRadius: 10, offset: const Offset(0, 3)),
         ],
       );
+    // İçerik (görseller dahil) kartın yuvarlak köşelerinden taşmaz.
+    final inner = ClipRRect(
+      borderRadius: BorderRadius.circular(math.max(0, radius - (selected ? 2.5 : 1.2))),
+      child: Padding(padding: padding, child: child),
+    );
     Widget box;
     if (onTap != null) {
       box = Material(
@@ -614,11 +619,11 @@ class RdCard extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(radius),
           onTap: onTap,
-          child: Ink(padding: padding, decoration: deco, child: child),
+          child: Ink(decoration: deco, child: inner),
         ),
       );
     } else {
-      box = Container(padding: padding, decoration: deco, child: child);
+      box = Container(decoration: deco, child: inner);
     }
     if (semantics != null) box = Semantics(button: onTap != null, label: semantics, child: box);
     return Padding(padding: margin, child: box);
@@ -637,7 +642,10 @@ class RdArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (cover != null) return CoverArt(cover: cover!, color: color, size: size, radius: radius);
-    return Container(
+    // Parlama dairesi simgenin yuvarlak köşelerinden dışarı taşmasın diye kırpılır.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -660,6 +668,7 @@ class RdArt extends StatelessWidget {
         ),
         Center(child: Icon(icon, color: Colors.white, size: size * 0.55)),
       ]),
+      ),
     );
   }
 }
@@ -716,12 +725,15 @@ class RdTile extends StatelessWidget {
                   width: 1.3),
               boxShadow: [BoxShadow(color: (p.lightCard ? p.text : p.border).withValues(alpha: p.lightCard ? 0.08 : 0.22), blurRadius: 10)],
             ),
-            child: LayoutBuilder(builder: (c, box) {
+            // Görsel, kalp ve yazı kutunun yuvarlak köşelerinden taşmaz.
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16.7),
+              child: LayoutBuilder(builder: (c, box) {
               final w = box.maxWidth;
-              final artSize = math.max(24.0, math.min(w - 16, box.maxHeight - 40));
+              final artSize = math.max(24.0, math.min(w - 20, box.maxHeight - 44));
               return Stack(children: [
                 Column(children: [
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Center(child: Stack(alignment: Alignment.center, children: [
                     art(artSize),
                     if (busy) const CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
@@ -754,6 +766,7 @@ class RdTile extends StatelessWidget {
                   ),
               ]);
             }),
+            ),
           ),
         ),
       ),
@@ -1502,11 +1515,25 @@ class RdHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(21),
         child: LayoutBuilder(builder: (c, box) {
           final w = box.maxWidth;
-          final artSize = math.min(w * 0.5, 190.0);
+          // Görsel sağda, kartın içinde, her kenardan eşit boşlukla durur;
+          // yazılar solda kalan alana sığar (görselle çakışmaz).
+          const pad = 14.0;
+          final h = box.maxHeight.isFinite ? box.maxHeight : math.min(w * 0.42, 190.0) + 2 * pad;
+          final artSize = math.max(0.0, math.min(math.min(w * 0.42, 190.0), h - 2 * pad));
+          final textW = math.max(60.0, w - artSize - pad - 16 - 10);
           return Stack(children: [
-            PositionedDirectional(end: -artSize * 0.08, top: 8, child: Opacity(opacity: 0.95, child: art(artSize))),
+            PositionedDirectional(
+              end: pad,
+              top: (h - artSize) / 2,
+              width: artSize,
+              height: artSize,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(artSize * 0.2),
+                child: Center(child: FittedBox(fit: BoxFit.contain, child: Opacity(opacity: 0.95, child: art(artSize)))),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
+              padding: EdgeInsetsDirectional.fromSTEB(16, 16, artSize + pad + 10, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 // Yazılar kalan yüksekliğe sığar; düğme hep altta görünür.
                 Expanded(
@@ -1518,7 +1545,7 @@ class RdHero extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.topStart,
                         child: SizedBox(
-                          width: w * 0.58,
+                          width: textW,
                           child: Text(title, maxLines: 3, style: rdTitle(p, 28, italic: d.italic, color: Colors.white)),
                         ),
                       ),
@@ -1530,7 +1557,7 @@ class RdHero extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.topStart,
                         child: SizedBox(
-                          width: w * 0.55,
+                          width: textW,
                           child: Text(subtitle,
                               maxLines: 4,
                               style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.25, fontWeight: FontWeight.w600)),
@@ -1543,7 +1570,7 @@ class RdHero extends StatelessWidget {
                 if (wideButton)
                   SizedBox(width: double.infinity, child: RdButton(button, onTap: onTap, height: 48, fontSize: 18))
                 else
-                  RdPill(button, onTap: onTap),
+                  FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: RdPill(button, onTap: onTap)),
               ]),
             ),
           ]);
