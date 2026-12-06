@@ -499,6 +499,7 @@ class RdKit {
     this.avatar,
     this.detailBleed = false,
     this.tileFallback,
+    this.profileCenter = false,
   });
 
   String? icon(String name) => icons[name];
