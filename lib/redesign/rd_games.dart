@@ -3197,11 +3197,15 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (d.kit != null) ..._kitProfileHead(d.kit!, prog, a) else RdCard(
         colors: p.heroBg,
         padding: const EdgeInsets.all(14),
-        child: Flex(direction: center ? Axis.vertical : Axis.horizontal, children: [
-          if (d.art?.avatar != null && _avatarFrame == null)
-            RdKitImage(d.art!.avatar!, width: center ? 120 : 80, height: center ? 120 : 80, fallback: RdAvatar(_playerName, size: 72))
-          else
-            RdAvatar(_playerName, size: center ? 104 : 72, frame: _avatarFrame),
+        child: Flex(
+            direction: center ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: center ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
+            children: [
+          Center(
+            child: d.art?.avatar != null && _avatarFrame == null
+                ? RdKitImage(d.art!.avatar!, width: center ? 120 : 80, height: center ? 120 : 80, fallback: RdAvatar(_playerName, size: 72))
+                : RdAvatar(_playerName, size: center ? 104 : 72, frame: _avatarFrame),
+          ),
           SizedBox(width: center ? 0 : 14, height: center ? 8 : 0),
           Flexible(
             flex: center ? 0 : 1,

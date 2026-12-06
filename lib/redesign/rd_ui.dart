@@ -1844,7 +1844,9 @@ class RdGlossButton extends StatelessWidget {
     // Görsel paketli (kart dışı) merkez: düğme degradesi ve yazısı paletten.
     final own = RdScope.d(context).kit == null && !gold && colors == null;
     final fg = foreground ??
-        (secondary ? (own && p.lightBg ? p.text : Colors.white) : (own ? p.onButton : const Color(0xFF2A1A00)));
+        (secondary
+            ? (own && p.lightBg ? p.text : (own && p.lightCard ? p.cardText : Colors.white))
+            : (own ? p.onButton : const Color(0xFF2A1A00)));
     final glow = colors != null ? colors![1] : (own ? p.button.first : const Color(0xFFFFC83A));
     return Semantics(
       button: true,
