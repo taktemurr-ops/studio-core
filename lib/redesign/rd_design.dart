@@ -459,6 +459,9 @@ class RdKit {
   /// Profil avatarı çizimi (yoksa ad baş harfi / merkez simgesi).
   final String? avatar;
 
+  /// Profil kartı: avatar ortada, büyük (ad ve ilerleme altında).
+  final bool profileCenter;
+
   /// Detay sayfası: başlık üst çubukta, büyük çizim kenardan kenara
   /// (çerçevesiz); merkez simgesi satırı yok.
   final bool detailBleed;

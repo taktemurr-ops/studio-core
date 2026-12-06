@@ -7,21 +7,24 @@ import 'rd_design.dart';
 
 const _hero = 'assets/rd/home_hero.webp';
 
-/// Parti ve Aile.
+/// Parti ve Aile (çizimler görsel referans ekranlarından kesildi).
 const rdPartiArt = RdKit(
   pagerGames: ['oyun-ben-kimim', 'oyun-ciz-tahmin'],
   heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
-  logo: 'assets/rd/logo.webp',
+  logo: 'assets/rd/logo.png',
+  logoAspect: 802 / 400,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.56, 0.31],
   suits: '',
   homeHero: _hero,
-  heroAspect: 1200 / 880,
+  heroAspect: 1144 / 764,
   heroArt: 0.5,
-  trophy: 'assets/rd/trophy.webp',
-  calendar: 'assets/rd/trophy.webp',
-  special: 'assets/rd/trophy.webp',
+  trophy: 'assets/rd/trophy.png',
+  calendar: 'assets/rd/special.png',
+  special: 'assets/rd/special.png',
+  avatar: 'assets/rd/avatar.png',
   tiles: {
     'oyun-sessiz-sinema': 'assets/rd/tile_sessiz_sinema.webp',
     'oyun-aile-bilgi-yarismasi': 'assets/rd/tile_aile_bilgi.webp',
@@ -32,7 +35,7 @@ const rdPartiArt = RdKit(
     'oyun-ben-kimim': 'assets/rd/tile_ben_kimim.webp',
     'oyun-ciz-tahmin': 'assets/rd/tile_ciz_tahmin.webp',
   },
-  detailArt: {'oyun-sessiz-sinema': _hero},
+  detailArt: {'oyun-sessiz-sinema': 'assets/rd/detail_sessiz.webp'},
   homeGames: [
     'oyun-sessiz-sinema',
     'oyun-aile-bilgi-yarismasi',
@@ -43,6 +46,7 @@ const rdPartiArt = RdKit(
     'oyun-ben-kimim',
     'oyun-ciz-tahmin',
   ],
+  icons: {'box0': 'assets/rd/box_anlat.png', 'box1': 'assets/rd/box_takim.png', 'box2': 'assets/rd/box_puan.png'},
 );
 
 /// Özgün Oyunlar (çizimler görsel referans ekranlarından kesilmiştir).

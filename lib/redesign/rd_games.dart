@@ -1104,6 +1104,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     if (k == null && ak != null && t == RdTop.crown && ak.icon('crown') != null) {
       return IconButton(tooltip: rx.core('shop'), onPressed: _openShop, icon: RdKitIcon(ak.icon('crown'), Icons.workspace_premium_rounded, size: 34));
     }
+    if (k == null && ak != null && t == RdTop.gift && ak.icon('gift') != null) {
+      return IconButton(
+          tooltip: rx.t('claim'), onPressed: () => _push((c) => _missionsPage()), icon: RdKitIcon(ak.icon('gift'), Icons.card_giftcard_rounded, size: 34));
+    }
     if (k != null && (t == RdTop.crown || t == RdTop.bell)) {
       final crown = t == RdTop.crown;
       return IconButton(
@@ -3046,6 +3050,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       ));
 
   Widget _profileTab() {
+    final center = d.art?.profileCenter ?? false;
     final total = hub.allGames.length;
     final prog = total == 0 ? 0.0 : _sums.length / total;
     final a = _anchor;
@@ -3058,15 +3063,17 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (d.kit != null) ..._kitProfileHead(d.kit!, prog, a) else RdCard(
         colors: p.heroBg,
         padding: const EdgeInsets.all(14),
-        child: Row(children: [
+        child: Flex(direction: center ? Axis.vertical : Axis.horizontal, children: [
           if (d.art?.avatar != null && _avatarFrame == null)
-            RdKitImage(d.art!.avatar!, width: 80, height: 80, fallback: RdAvatar(_playerName, size: 72))
+            RdKitImage(d.art!.avatar!, width: center ? 120 : 80, height: center ? 120 : 80, fallback: RdAvatar(_playerName, size: 72))
           else
-            RdAvatar(_playerName, size: 72, frame: _avatarFrame),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
+            RdAvatar(_playerName, size: center ? 104 : 72, frame: _avatarFrame),
+          SizedBox(width: center ? 0 : 14, height: center ? 8 : 0),
+          Flexible(
+            flex: center ? 0 : 1,
+            fit: center ? FlexFit.loose : FlexFit.tight,
+            child: Column(crossAxisAlignment: center ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+              Row(mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
                 Flexible(
                   child: Text(_playerName,
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
