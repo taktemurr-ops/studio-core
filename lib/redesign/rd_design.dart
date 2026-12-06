@@ -695,14 +695,20 @@ const _blokArt = RdKit(
 const _masaArt = RdKit(
   pagerGames: ['oyun-tavla', 'oyun-dama'],
   font: 'RdFira',
-  heroArt: 0.58,
+  // Referans kahraman kartı (619x476): yazı solda, taşlar sağda.
+  heroAspect: 619 / 476,
+  heroArt: 0.49,
   logo: 'assets/rd/logo.webp',
+  logoAspect: 407 / 255,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.5, 0.42],
   suits: '',
   homeHero: 'assets/rd/home_hero.webp',
   heroSub: T('Strateji, plan ve öngörü', 'Strategy, planning and foresight'),
   trophy: 'assets/rd/trophy.webp',
-  calendar: 'assets/rd/tile_bulmaca.webp',
+  calendar: 'assets/rd/special.webp',
+  special: 'assets/rd/special.webp',
+  avatar: 'assets/rd/avatar.webp',
   tiles: {
     'oyun-satranc': 'assets/rd/tile_satranc.webp',
     'oyun-turk-damasi': 'assets/rd/tile_dama.webp',
@@ -712,22 +718,29 @@ const _masaArt = RdKit(
     'oyun-xox': 'assets/rd/tile_xox.webp',
     'oyun-satranc-bulmacalari': 'assets/rd/tile_bulmaca.webp',
   },
+  detailArt: {'oyun-satranc': 'assets/rd/detail_satranc.webp'},
   homeGames: ['oyun-satranc', 'oyun-turk-damasi', 'oyun-reversi', 'oyun-dortle', 'oyun-hex', 'oyun-xox'],
   icons: {'hub': 'assets/rd/ic_hub.png'},
+  sizes: {'tile': 292 / 275, 'quick': 192 / 244, 'detail': 634 / 398, 'special': 220, 'trophy': 170},
 );
 
 const _bulmacaArt = RdKit(
   pagerGames: ['oyun-killer-sudoku', 'oyun-sudoku-cesitleri'],
   font: 'RdFira',
-  heroArt: 0.55,
+  // Referans kahraman kartı (593x433): yazı solda, ızgara sağda.
+  heroAspect: 593 / 433,
+  heroArt: 0.47,
   logo: 'assets/rd/logo.webp',
+  logoAspect: 490 / 455,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.8, 0.2],
   suits: '',
   homeHero: 'assets/rd/home_hero.webp',
   heroSub: T('Klasik sayı bulmacası', 'The classic number puzzle'),
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/special.webp',
   special: 'assets/rd/special.webp',
+  avatar: 'assets/rd/avatar.webp',
   tiles: {
     'oyun-sudoku': 'assets/rd/tile_sudoku.webp',
     'oyun-kakuro': 'assets/rd/tile_kakuro.webp',
@@ -735,16 +748,21 @@ const _bulmacaArt = RdKit(
     'oyun-futoshiki': 'assets/rd/tile_futoshiki.webp',
     'oyun-nonogram': 'assets/rd/tile_nonogram.webp',
   },
+  detailArt: {'oyun-sudoku': 'assets/rd/detail_sudoku.webp'},
   homeGames: ['oyun-sudoku', 'oyun-kakuro', 'oyun-2048', 'oyun-futoshiki', 'oyun-nonogram'],
   icons: {'hub': 'assets/rd/ic_hub.png'},
+  sizes: {'tile': 286 / 282, 'detail': 571 / 405, 'special': 200, 'trophy': 180},
 );
 
 const _eslestirmeArt = RdKit(
   heroWrap: true,
   pagerGames: ['oyun-uclu-birlestirme', 'oyun-tas-cikarma'],
   font: 'RdFira',
-  heroArt: 0.6,
+  // Referans kahraman kartı (646x367): yazı solda, kalp/mücevher sağda.
+  heroAspect: 646 / 367,
+  heroArt: 0.52,
   logo: 'assets/rd/logo.webp',
+  logoAspect: 186 / 146,
   splashHero: 'assets/rd/splash_hero.webp',
   suits: '',
   homeHero: 'assets/rd/home_hero.webp',
@@ -752,6 +770,7 @@ const _eslestirmeArt = RdKit(
   calendar: 'assets/rd/special.webp',
   special: 'assets/rd/special.webp',
   selectArt: 'assets/rd/map.webp',
+  avatar: 'assets/rd/avatar.webp',
   tiles: {
     'oyun-uclu-eslestirme': 'assets/rd/tile_uclu.webp',
     'oyun-mucevher-degistirme': 'assets/rd/tile_mucevher.webp',
@@ -760,8 +779,10 @@ const _eslestirmeArt = RdKit(
     'oyun-tas-eslestirme': 'assets/rd/tile_tas.webp',
     'oyun-meyve-birlestirme': 'assets/rd/tile_meyve.webp',
   },
+  detailArt: {'oyun-uclu-eslestirme': 'assets/rd/detail_uclu.webp'},
   homeGames: ['oyun-uclu-eslestirme', 'oyun-mucevher-degistirme', 'oyun-mahjong-solitaire', 'oyun-renk-doldurma', 'oyun-tas-eslestirme'],
   icons: {'hub': 'assets/rd/ic_hub.png'},
+  sizes: {'tile': 322 / 288, 'detail': 646 / 567, 'special': 170, 'trophy': 220},
 );
 
 // ---------------------------------------------------------------- ortak metin

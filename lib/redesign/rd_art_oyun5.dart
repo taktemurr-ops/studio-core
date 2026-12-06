@@ -7,13 +7,19 @@ import 'rd_design.dart';
 /// Arcade Klasikleri.
 const rdArcadeArt = RdKit(
   font: 'RdFira',
+  // Referans kahraman kartı (590x378): başlık solda, tuğlalar sağ üstte
+  // (başlık çizimin altına girmez).
+  heroAspect: 590 / 378,
+  heroArt: 0.65,
   logo: 'assets/rd/logo.webp',
+  logoAspect: 166 / 136,
   splashHero: 'assets/rd/splash_hero.webp',
   suits: '',
   homeHero: 'assets/rd/home_hero.webp',
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/special.webp',
   special: 'assets/rd/special.webp',
+  avatar: 'assets/rd/avatar.webp',
   tiles: {
     'oyun-tugla-kirma': 'assets/rd/tile_tugla.webp',
     'oyun-yilan': 'assets/rd/tile_yilan.webp',
@@ -39,6 +45,7 @@ const rdArcadeArt = RdKit(
     'oyun-asteroit',
   ],
   icons: {'hub': 'assets/rd/ic_hub.png'},
+  sizes: {'tile': 283 / 225, 'wide': 590 / 197, 'detail': 592 / 466, 'special': 180, 'trophy': 180},
 );
 
 /// Kelime Oyunları (çizimler görsel referans ekranlarından kesildi).
