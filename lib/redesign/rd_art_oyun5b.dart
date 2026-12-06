@@ -86,33 +86,32 @@ const rdOzgunArt = RdKit(
   icons: {'hub': 'assets/rd/ic_hub.png'},
 );
 
-/// Boşta ve Simülasyon.
+/// Boşta ve Simülasyon (çizimler görsel referans ekranlarından kesilmiştir).
 const rdBostaArt = RdKit(
   pagerGames: ['oyun-bosta-uzay', 'oyun-restoran-isletme'],
   heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
+  logoAspect: 680 / 758,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.42, 0.4],
   suits: '',
   homeHero: _hero,
-  heroAspect: 1200 / 880,
-  heroArt: 0.5,
+  heroAspect: 1293 / 1005,
+  heroArt: 0.48,
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/special.webp',
   special: 'assets/rd/special.webp',
+  tileFallback: 'assets/rd/box.webp',
   tiles: {
     'oyun-bosta-tiklayici': 'assets/rd/tile_fabrika.webp',
     'oyun-birlestir-gelistir': 'assets/rd/tile_comlek.webp',
     'oyun-bosta-madencilik': 'assets/rd/tile_maden.webp',
     'oyun-bosta-fabrika': 'assets/rd/tile_oyuncak.webp',
     'oyun-mahalle-bakkali': 'assets/rd/tile_pazar.webp',
-    'oyun-ciftlik': 'assets/rd/tile_ciftlik.webp',
-    'oyun-kervansaray-isletmesi': 'assets/rd/tile_kervansaray.webp',
-    'oyun-bosta-uzay': 'assets/rd/tile_uzay.webp',
-    'oyun-restoran-isletme': 'assets/rd/tile_restoran.webp',
   },
-  detailArt: {'oyun-bosta-tiklayici': _hero},
+  detailArt: {'oyun-bosta-tiklayici': 'assets/rd/detail_fener.webp'},
   homeGames: [
     'oyun-bosta-tiklayici',
     'oyun-birlestir-gelistir',
