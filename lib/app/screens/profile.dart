@@ -8,6 +8,7 @@ import '../studio_ui.dart';
 import '../widgets.dart';
 import 'achievements.dart';
 import 'collection.dart';
+import '../scoped_route.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -156,7 +157,7 @@ class _Shortcut extends StatelessWidget {
         semanticLabel: label,
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute<void>(builder: (_) => StudioScaffold(title: label, icon: icon, body: page)),
+          scopedRoute<void>(context, (_) => StudioScaffold(title: label, icon: icon, body: page)),
         ),
         child: Row(children: [
           StudioIconBadge(icon, color: color, size: 40),

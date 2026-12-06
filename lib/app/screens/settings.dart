@@ -13,6 +13,7 @@ import '../app_state.dart';
 import '../feedback.dart';
 import '../parental_gate.dart';
 import '../privacy_ui.dart';
+import '../scoped_route.dart';
 import '../services/reminders.dart';
 import '../studio_ui.dart';
 import 'onboarding.dart';
@@ -211,8 +212,19 @@ class SettingsScreen extends ConsumerWidget {
                 if (ok == true) {
                   await app.deleteAllData();
                   if (context.mounted) {
-                    Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(builder: (_) => const OnboardingScreen()), (_) => false);
+                    final nav = Navigator.of(context);
+                    if (scopeContainerOf(nav.context) != null) {
+                      // Kapsam Navigator'ın üstünde (tek oyunluk uygulama, GameApp):
+                      // bütün rotalar silinip kurulum baştan açılır.
+                      nav.pushAndRemoveUntil(scopedRoute(context, (_) => const OnboardingScreen()), (_) => false);
+                    } else if (app.exitToHub != null) {
+                      app.exitToHub!();
+                    } else {
+                      // Merkezde bu sayfanın kapsamı rotanın kendisinde; merkezin
+                      // rotalarını silmek kapsamı da yok eder. Yalnız bu sayfa
+                      // kapanır; kurulum oyun yeniden açılınca gösterilir.
+                      await nav.maybePop();
+                    }
                   }
                 }
               },

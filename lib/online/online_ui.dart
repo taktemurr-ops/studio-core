@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import '../app/adaptive.dart';
 import '../app/app_state.dart';
 import '../app/privacy_ui.dart';
+import '../app/scoped_route.dart';
 import '../app/screens/play.dart';
 import '../app/turn_clock.dart';
 import '../app/widgets.dart';
@@ -246,13 +247,13 @@ Future<void> joinByInvite(BuildContext context, AppState app, String code) async
     showToast(context, app.t('code_not_found'));
     return;
   }
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => WaitingRoom(app: app, match: joined)));
+  await Navigator.push(context, scopedRoute(context, (_) => WaitingRoom(app: app, match: joined)));
 }
 
 /// Süren bir maçın masasını açar (geri dönüşte geçmiş hamleler yeniden oynanır).
 Future<void> openTable(BuildContext context, AppState app, OnlineMatch m) async {
   final spec = app.session.planner.run(GameModeId.online, m.seed, difficulty: 4);
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => OnlineTable(app: app, match: m, spec: spec)));
+  await Navigator.push(context, scopedRoute(context, (_) => OnlineTable(app: app, match: m, spec: spec)));
 }
 
 /// Oyunun çevrimiçi lobisi: hızlı eşleşme, arkadaş daveti, kodla katılma.
@@ -260,7 +261,7 @@ Future<void> openOnline(BuildContext context, AppState app) async {
   // Çocuk oyunlarında çevrimiçi masa (yabancılarla oyun ve sohbet) yoktur.
   if (app.config.kidsMode) return;
   if (!await _ensureOnline(context, app) || !context.mounted) return;
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => OnlineLobby(app: app)));
+  await Navigator.push(context, scopedRoute(context, (_) => OnlineLobby(app: app)));
 }
 
 /// Bu oyunun ödüllü turnuvaları (ücretsiz giriş; ödüller yalnız oyun içi).
@@ -270,8 +271,9 @@ Future<void> openTournaments(BuildContext context, AppState app) async {
   if (!await _ensureOnline(context, app) || !context.mounted) return;
   await Navigator.push(
     context,
-    MaterialPageRoute(
-      builder: (_) => TourneyListScreen(
+    scopedRoute(
+      context,
+      (_) => TourneyListScreen(
         gameIds: [app.config.gameId],
         lang: app.strings.lang,
         gameTitle: (_) => app.title,
@@ -297,7 +299,7 @@ Future<void> playTournamentMatch(BuildContext context, AppState app, TourneyInfo
     return;
   }
   if (!context.mounted) return;
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => WaitingRoom(app: app, match: m, quick: true, minHumans: 2)));
+  await Navigator.push(context, scopedRoute(context, (_) => WaitingRoom(app: app, match: m, quick: true, minHumans: 2)));
 }
 
 class OnlineLobby extends StatefulWidget {
@@ -351,7 +353,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
         unawaited(_refresh());
         return;
       }
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => WaitingRoom(app: app, match: m, quick: quick)));
+      await Navigator.push(context, scopedRoute(context, (_) => WaitingRoom(app: app, match: m, quick: quick)));
       unawaited(_refresh());
     } on OnlineVersionMismatch {
       if (mounted) showToast(context, netUpdateNeeded(app.strings.lang));
@@ -386,7 +388,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
             key: const ValueKey('lobby-friends'),
             icon: const Icon(Icons.people_alt_rounded),
             tooltip: sx(app.strings.lang, 'Friends'),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FriendsScreen(lang: app.strings.lang, app: app)))),
+            onPressed: () => Navigator.push(context, scopedRoute(context, (_) => FriendsScreen(lang: app.strings.lang, app: app)))),
         IconButton(
             icon: const Icon(Icons.leaderboard),
             tooltip: app.t('leaderboards'),
@@ -394,7 +396,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
         IconButton(
             icon: const Icon(Icons.account_circle),
             tooltip: app.t('profile'),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => OnlineProfileScreen(app: app)))),
+            onPressed: () => Navigator.push(context, scopedRoute(context, (_) => OnlineProfileScreen(app: app)))),
       ]),
       body: ContentWidth(
         child: RefreshIndicator(
@@ -458,7 +460,7 @@ class _OnlineLobbyState extends State<OnlineLobby> {
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   icon: const Icon(Icons.hourglass_bottom_rounded),
                   label: Text(sx(app.strings.lang, 'Turn-based matches')),
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AsyncGamesScreen(app: app))),
+                  onPressed: () => Navigator.push(context, scopedRoute(context, (_) => AsyncGamesScreen(app: app))),
                 ),
               ),
             if (TourneyService.supports(gameId) && ServerApi.enabled && tourneyAllowedHere())
@@ -618,7 +620,7 @@ class _WaitingRoomState extends State<WaitingRoom> {
       _started = true;
       final spec = app.session.planner.run(GameModeId.online, m.seed, difficulty: 4);
       unawaited(Online.instance.setActive(m.id));
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => OnlineTable(app: app, match: m, spec: spec)));
+      Navigator.pushReplacement(context, scopedRoute(context, (_) => OnlineTable(app: app, match: m, spec: spec)));
     }
   }
 
@@ -871,7 +873,7 @@ class _OnlineTableState extends State<OnlineTable> {
         return;
       }
       final next = nm;
-      await Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => WaitingRoom(app: app, match: next)));
+      await Navigator.pushReplacement(context, scopedRoute(context, (_) => WaitingRoom(app: app, match: next)));
     } catch (_) {
       if (mounted) showToast(context, app.t('online_unavailable'));
     }
@@ -1310,7 +1312,7 @@ class _OnlineProfileScreenState extends State<OnlineProfileScreen> {
             key: const ValueKey('profile-friends'),
             icon: const Icon(Icons.people_alt_rounded),
             label: Text(sx(app.strings.lang, 'Friends')),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FriendsScreen(lang: app.strings.lang, app: app))),
+            onPressed: () => Navigator.push(context, scopedRoute(context, (_) => FriendsScreen(lang: app.strings.lang, app: app))),
           ),
           const SizedBox(height: 8),
           FilledButton.tonalIcon(

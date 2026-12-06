@@ -17,6 +17,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app/adaptive.dart';
 import '../app/app_state.dart';
+import '../app/scoped_route.dart';
 import '../app/screens/play.dart';
 import '../app/services/prefs_backend.dart';
 import '../app/services/store_backend.dart';
@@ -437,7 +438,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
 /// Arkadaşın masasını izler: eller kapalı, dokunma ve sohbet yok.
 Future<void> openWatch(BuildContext context, AppState app, OnlineMatch m) async {
   final spec = app.session.planner.run(GameModeId.online, m.seed, difficulty: 4);
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => WatchTable(app: app, match: m, spec: spec)));
+  await Navigator.push(context, scopedRoute(context, (_) => WatchTable(app: app, match: m, spec: spec)));
 }
 
 class WatchTable extends StatefulWidget {
@@ -1115,7 +1116,7 @@ class _NearbyLobbyState extends State<NearbyLobby> {
     try {
       final m = await NearbyLan.host(gameId: app.config.gameId, version: version, seats: _seats, me: await nearbySeat());
       if (!mounted) return;
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => NearbyRoom(app: app, match: m)));
+      await Navigator.push(context, scopedRoute(context, (_) => NearbyRoom(app: app, match: m)));
     } catch (_) {
       if (mounted) showToast(context, sx(lang, 'Something went wrong. Please try again.'));
     } finally {
@@ -1132,7 +1133,7 @@ class _NearbyLobbyState extends State<NearbyLobby> {
         showToast(context, sx(lang, 'This table is full or closed.'));
         return;
       }
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => NearbyRoom(app: app, match: m)));
+      await Navigator.push(context, scopedRoute(context, (_) => NearbyRoom(app: app, match: m)));
     } on OnlineVersionMismatch {
       if (mounted) showToast(context, Strings(lang).t('online_unavailable'));
     } finally {
@@ -1242,7 +1243,7 @@ class _NearbyRoomState extends State<NearbyRoom> {
     if (m.status == MatchStatus.playing && !_started) {
       _started = true;
       final spec = widget.app.session.planner.run(GameModeId.online, m.seed, difficulty: 4);
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => NearbyTable2(app: widget.app, match: m, spec: spec)));
+      Navigator.pushReplacement(context, scopedRoute(context, (_) => NearbyTable2(app: widget.app, match: m, spec: spec)));
     }
   }
 
