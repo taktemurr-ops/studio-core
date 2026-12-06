@@ -3234,7 +3234,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 ),
               ]),
               const SizedBox(height: 4),
-              RdBar(prog, color: const Color(0xFF3BE07A)),
+              SizedBox(width: double.infinity, child: RdBar(prog, color: const Color(0xFF3BE07A))),
             ]),
           ),
         ]),
