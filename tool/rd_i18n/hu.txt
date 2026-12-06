@@ -448,3 +448,5 @@ Nincs elég érme ({0}/{1})
 Válaszd ki, hogyan kapsz tippet
 Tipp {0} érméért
 A játék szünetel
+Összes eszköz
+Népszerű eszközök

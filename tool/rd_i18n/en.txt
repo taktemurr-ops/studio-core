@@ -448,3 +448,5 @@ Not enough coins ({0}/{1})
 Choose a way to get a hint
 Get a hint for {0} coins
 The game is paused
+All Tools
+Popular Tools

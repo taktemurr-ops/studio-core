@@ -448,3 +448,5 @@ Kulang ang barya ({0}/{1})
 Pumili kung paano kukuha ng pahiwatig
 Pahiwatig kapalit ng {0} barya
 Naka-pause ang laro
+Lahat ng tool
+Mga sikat na tool

@@ -448,3 +448,5 @@ Không đủ xu ({0}/{1})
 Chọn cách nhận gợi ý
 Gợi ý với {0} xu
 Trò chơi đang tạm dừng
+Tất cả công cụ
+Công cụ phổ biến

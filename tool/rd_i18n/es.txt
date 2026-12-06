@@ -448,3 +448,5 @@ No tienes monedas suficientes ({0}/{1})
 Elige cómo conseguir una pista
 Pista por {0} monedas
 La partida está en pausa
+Todas las herramientas
+Herramientas populares

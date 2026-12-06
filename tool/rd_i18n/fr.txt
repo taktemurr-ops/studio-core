@@ -448,3 +448,5 @@ Pas assez de pièces ({0}/{1})
 Choisissez comment obtenir un indice
 Un indice pour {0} pièces
 La partie est en pause
+Tous les outils
+Outils populaires

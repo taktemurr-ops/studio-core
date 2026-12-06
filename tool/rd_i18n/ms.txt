@@ -448,3 +448,5 @@ Syiling tidak mencukupi ({0}/{1})
 Pilih cara untuk mendapat petunjuk
 Petunjuk untuk {0} syiling
 Permainan dijeda
+Semua alat
+Alat popular

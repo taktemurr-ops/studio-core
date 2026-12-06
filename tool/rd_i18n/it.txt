@@ -448,3 +448,5 @@ Monete insufficienti ({0}/{1})
 Scegli come ottenere un indizio
 Indizio per {0} monete
 Il gioco è in pausa
+Tutti gli strumenti
+Strumenti popolari

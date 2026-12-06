@@ -448,3 +448,5 @@ Za mało monet ({0}/{1})
 Wybierz, jak zdobyć podpowiedź
 Podpowiedź za {0} monet
 Gra wstrzymana
+Wszystkie narzędzia
+Popularne narzędzia

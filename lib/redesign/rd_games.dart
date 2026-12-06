@@ -122,6 +122,10 @@ class RdSplashPage extends StatelessWidget {
     if (d.art != null) return _artSplash(context, d.art!, rx);
     final words = title.split(' ');
     final titleColor = Colors.white;
+    // Uygulama merkezi çizim paketi: amblem (başlığın üstünde ya da solunda),
+    // büyük çizim başlığın altında ya da üstünde (referans ekranındaki sıra).
+    final emblem = d.appArt?.emblem ?? d.appArt?.logo;
+    final appArtFirst = d.appArt?.splashArtFirst ?? false;
     return Scaffold(
       key: const ValueKey('rd-splash'),
       body: RdBackdrop(
@@ -136,8 +140,19 @@ class RdSplashPage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                   child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     const SizedBox(height: 8),
+                    if (appArtFirst) RdSplashArt(arts: arts, size: artSize),
                     Column(children: [
-                      Semantics(
+                      if (emblem != null && !appArtFirst)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: ExcludeSemantics(
+                            child: RdKitImage(emblem, width: math.min(130, box.maxWidth * 0.32), height: math.min(130, box.maxWidth * 0.32)),
+                          ),
+                        ),
+                      _rdSplashTitleRow(
+                        appArtFirst ? emblem : null,
+                        math.min(110, box.maxWidth * 0.26),
+                        Semantics(
                         header: true,
                         child: Text.rich(
                           TextSpan(children: [
@@ -158,7 +173,7 @@ class RdSplashPage extends StatelessWidget {
                             shadows: const [Shadow(blurRadius: 10, color: Color(0x99000000), offset: Offset(0, 3))],
                           ),
                         ),
-                      ),
+                      )),
                       const SizedBox(height: 10),
                       if (d.splashSub.tr.isNotEmpty)
                         Text(d.splashSub.of(RdScope.of(context).lang),
@@ -166,7 +181,7 @@ class RdSplashPage extends StatelessWidget {
                           style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.3, fontWeight: FontWeight.w600)),
                     ]),
                     const SizedBox(height: 12),
-                    RdSplashArt(arts: arts, size: artSize),
+                    if (!appArtFirst) RdSplashArt(arts: arts, size: artSize),
                     const SizedBox(height: 12),
                     Column(children: [
                       RdButton(rx.t('start'), onTap: onStart, height: 60, fontSize: 24, buttonKey: const ValueKey('rd-start')),
@@ -4010,4 +4025,14 @@ extension _RdDebug on _RdGameShellState {
         break;
     }
   }
+}
+
+/// Giriş başlığı; [emblem] verilirse solunda amblemle bir satır.
+Widget _rdSplashTitleRow(String? emblem, double size, Widget title) {
+  if (emblem == null) return title;
+  return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+    ExcludeSemantics(child: RdKitImage(emblem, width: size, height: size)),
+    const SizedBox(width: 8),
+    Flexible(child: title),
+  ]);
 }

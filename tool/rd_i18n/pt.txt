@@ -448,3 +448,5 @@ Moedas insuficientes ({0}/{1})
 Escolha como obter uma dica
 Dica por {0} moedas
 O jogo está pausado
+Todas as ferramentas
+Ferramentas populares

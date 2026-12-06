@@ -448,3 +448,5 @@ Ikke nok mønter ({0}/{1})
 Vælg, hvordan du får et tip
 Tip for {0} mønter
 Spillet er sat på pause
+Alle værktøjer
+Populære værktøjer

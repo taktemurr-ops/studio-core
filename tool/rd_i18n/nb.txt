@@ -448,3 +448,5 @@ Ikke nok mynter ({0}/{1})
 Velg hvordan du får et hint
 Hint for {0} mynter
 Spillet er satt på pause
+Alle verktøy
+Populære verktøy

@@ -448,3 +448,5 @@ Nu ai destule monede ({0}/{1})
 Alege cum obții un indiciu
 Indiciu pentru {0} monede
 Jocul este în pauză
+Toate instrumentele
+Instrumente populare

@@ -448,3 +448,5 @@ Kolikoita ei ole tarpeeksi ({0}/{1})
 Valitse, miten saat vihjeen
 Vihje {0} kolikolla
 Peli on keskeytetty
+Kaikki työkalut
+Suositut työkalut

@@ -448,3 +448,5 @@ Niet genoeg munten ({0}/{1})
 Kies hoe je een hint krijgt
 Hint voor {0} munten
 Het spel is gepauzeerd
+Alle tools
+Populaire tools

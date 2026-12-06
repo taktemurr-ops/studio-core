@@ -448,3 +448,5 @@ Nedostatek mincí ({0}/{1})
 Vyber, jak získat nápovědu
 Nápověda za {0} mincí
 Hra je pozastavena
+Všechny nástroje
+Oblíbené nástroje

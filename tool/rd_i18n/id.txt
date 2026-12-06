@@ -448,3 +448,5 @@ Koin tidak cukup ({0}/{1})
 Pilih cara mendapatkan petunjuk
 Petunjuk seharga {0} koin
 Permainan dijeda
+Semua alat
+Alat populer

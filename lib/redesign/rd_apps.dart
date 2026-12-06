@@ -126,7 +126,7 @@ class _RdAppShellState extends State<AppHubShell> {
   String _tagline(AppTool t) => config.localized(t.tagline, lang);
   Widget _art(AppTool t, double size, {double? radius}) {
     final plain = RdArt(color: t.color, icon: t.icon, size: size, radius: radius ?? size * 0.22);
-    final img = d.appArt?.tools[t.id];
+    final img = d.appArt?.toolFor(t.id);
     return img == null ? plain : RdKitImage(img, width: size, height: size, fallback: plain);
   }
   Widget _scoped(Widget c) => RdScope(design: d, lang: lang, child: c);
@@ -320,7 +320,11 @@ class _RdAppShellState extends State<AppHubShell> {
               title: _title(t),
               subtitle: _tagline(t),
               button: d.play.of(lang),
-              art: (s) => d.appArt?.detail[t.id] != null ? _bigArt(t, s, s) : _art(t, s * 0.9),
+              art: (s) => d.appArt?.hero[t.id] != null
+                  ? RdKitImage(d.appArt!.hero[t.id]!, width: s, height: s, fallback: _art(t, s * 0.9))
+                  : d.appArt?.detail[t.id] != null
+                      ? _bigArt(t, s, s)
+                      : _art(t, s * 0.9),
               onTap: () => _push((c) => _detailPage(t)),
             );
           },
@@ -416,9 +420,9 @@ class _RdAppShellState extends State<AppHubShell> {
           break;
         case RdExplore.popularList:
           final pop = [...list]..sort((a, b) => _uses(b).compareTo(_uses(a)));
-          body.add(RdHeader(rx.t('popular'), icon: Icons.local_fire_department_rounded));
+          body.add(RdHeader(const T('Popüler Araçlar', 'Popular Tools').of(lang), icon: Icons.local_fire_department_rounded));
           body.add(_gridOf(pop.take(3).toList(), cols: 3, aspect: 0.8, hearts: true));
-          body.add(RdHeader(rx.t('all'), icon: Icons.local_fire_department_rounded));
+          body.add(RdHeader(const T('Tüm Araçlar', 'All Tools').of(lang), icon: Icons.local_fire_department_rounded));
           for (final t in list) {
             body.add(RdRow(
               rowKey: ValueKey('rd-row-${t.id}'),
@@ -524,7 +528,7 @@ class _RdAppShellState extends State<AppHubShell> {
             const SizedBox(height: 14),
             Center(
               child: Container(
-                decoration: d.appArt?.tools[t.id] != null
+                decoration: d.appArt?.toolFor(t.id) != null
                     ? null
                     : BoxDecoration(
                         borderRadius: BorderRadius.circular(28),

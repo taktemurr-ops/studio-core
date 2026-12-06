@@ -448,3 +448,5 @@ Nicht genug Münzen ({0}/{1})
 Wähle, wie du einen Tipp bekommst
 Tipp für {0} Münzen
 Das Spiel ist pausiert
+Alle Tools
+Beliebte Tools
