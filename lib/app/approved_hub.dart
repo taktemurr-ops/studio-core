@@ -24,6 +24,7 @@ import '../core/game_rules.dart';
 import '../core/global_daily.dart';
 import '../core/level_plan.dart';
 import '../core/play_texts.dart';
+import '../core/progression.dart' show PlayerProgression;
 import '../core/strings.dart';
 import '../core/telemetry.dart';
 import '../online/online_service.dart';

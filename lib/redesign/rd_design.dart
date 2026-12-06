@@ -204,7 +204,7 @@ enum RdSpecial {
 }
 
 /// Koleksiyon sekmeleri.
-enum RdTab { all, saved, recent, achievements, themes, sections }
+enum RdTab { all, saved, recent, achievements, themes, sections, cards }
 
 /// Profil menü satırları.
 enum RdMenu {
@@ -356,6 +356,9 @@ class RdKit {
   /// Yazı tipi ailesi (pubspec fonts; ör. ağır italik başlıklar).
   final String? font;
 
+  /// Giriş ekranı büyük başlığının yazı tipi (ör. ağır italik serifli).
+  final String? titleFont;
+
   /// Giriş amblemi, giriş kahramanı, takım simgeleri şeridi.
   final String logo, splashHero, suits;
 
@@ -386,6 +389,7 @@ class RdKit {
 
   const RdKit({
     this.font,
+    this.titleFont,
     required this.logo,
     required this.splashHero,
     required this.suits,
@@ -409,6 +413,7 @@ class RdKit {
 
 const _kartKit = RdKit(
   font: 'RdFira',
+  titleFont: 'RdSerif',
   logo: 'assets/rd/logo.webp',
   splashHero: 'assets/rd/splash_hero.webp',
   suits: 'assets/rd/suits.png',
@@ -453,6 +458,9 @@ const _kartKit = RdKit(
     'points': 'assets/rd/ic_star.png',
     'history': 'assets/rd/ic_clock.png',
     'spider': 'assets/rd/ic_spider.png',
+    'g:oyun-klondike-solitaire': 'assets/rd/ic_spade.png',
+    'g:oyun-spider-solitaire': 'assets/rd/ic_spider.png',
+    'g:oyun-freecell': 'assets/rd/ic_crown.png',
   },
 );
 
@@ -566,7 +574,7 @@ const List<RdDesign> _designs = [
     specialSub: T('Her gün yeni bir kart mücadelesi', 'A new card challenge every day'),
     specialIcon: Icons.calendar_month_rounded,
     collectionSub: T('Kaydettiğiniz oyunlar ve içerikler', 'Your saved games and items'),
-    tabs: [(RdTab.all, _tAll), (RdTab.saved, _tGames), (RdTab.themes, T('Arka Plan', 'Backgrounds')), (RdTab.achievements, _tAch)],
+    tabs: [(RdTab.all, _tAll), (RdTab.saved, _tGames), (RdTab.themes, T('Arka Plan', 'Backgrounds')), (RdTab.cards, T('Kart Yüzü', 'Card Faces'))],
     stats: [RdStat.level, RdStat.completed, RdStat.streak],
     menu: [(RdMenu.settings, _tSettings), (RdMenu.theme, T('Görünüm', 'Appearance')), (RdMenu.notifications, _tNotif)],
     kit: _kartKit,

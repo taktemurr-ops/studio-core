@@ -437,3 +437,4 @@ Bagian hari ini
 Bagian spesial
 Tantangan harian
 Pertahankan rentetanmu
+Tampilan kartu

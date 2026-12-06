@@ -14,6 +14,7 @@ import '../app_state.dart';
 import '../feedback.dart';
 import '../services/gen_runner_stub.dart' if (dart.library.io) '../services/gen_runner_io.dart';
 import '../game_api.dart';
+import '../game_skin.dart';
 import '../parental_gate.dart';
 import '../services/audio.dart';
 import '../services/level_prefetch.dart';
@@ -186,7 +187,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         backgroundColor: StudioLook.of(context).base,
         // Üst çubuk saydam; oyun alanının zemini (dünya teması) arkasına uzanır.
         extendBodyBehindAppBar: true,
-        appBar: AppBar(
+        appBar: GameSkin.current?.toolbar == true ? _richBar(app) : AppBar(
           backgroundColor: Colors.transparent,
           title: StudioTitle(_title),
           leading: Padding(
@@ -229,7 +230,7 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
         ),
         body: ThemedBackground(
           colors: colors,
-          child: look.pattern == null
+          child: look.pattern == null || GameSkin.current?.plainTable == true
               ? SafeArea(child: _body(app))
               : Stack(children: [
                   Positioned.fill(
@@ -241,6 +242,35 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
                 ]),
         ),
       ),
+    );
+  }
+
+  /// Zengin görsel paketli merkezin oyun üst çubuğu (tasarımdaki gibi): geri
+  /// (duraklatma menüsünü açar), oyunun adı, ayarlar (duraklatma menüsü).
+  PreferredSizeWidget _richBar(AppState app) {
+    Widget round(IconData i, String tip) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: IconButton(
+            tooltip: tip,
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFF0E4A25),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+              shape: const CircleBorder(),
+            ),
+            icon: Icon(i, color: Colors.white),
+            onPressed: () => _pause(app),
+          ),
+        );
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      centerTitle: false,
+      leading: round(Icons.arrow_back_rounded, app.t('pause')),
+      title: Text(app.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic,
+              shadows: [Shadow(blurRadius: 8, color: Color(0xAA000000), offset: Offset(0, 2))])),
+      actions: [round(Icons.settings_rounded, app.t('pause'))],
     );
   }
 

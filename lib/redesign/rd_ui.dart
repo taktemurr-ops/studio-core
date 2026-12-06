@@ -283,12 +283,16 @@ class RdTopBar extends StatelessWidget {
   final List<Widget> actions;
   final bool center;
   final double size;
+  final bool? italic;
   const RdTopBar(
-      {super.key, this.leading, required this.title, this.subtitle, this.actions = const [], this.center = false, this.size = 22});
+      {super.key, this.leading, required this.title, this.subtitle, this.actions = const [], this.center = false, this.size = 22, this.italic});
 
   @override
   Widget build(BuildContext context) {
     final d = RdScope.d(context);
+    final kit = d.kit != null;
+    final ts = kit ? math.max(size, 30.0) : size;
+    final it = italic ?? d.italic;
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
       child: Row(children: [
@@ -303,7 +307,15 @@ class RdTopBar extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: center ? TextAlign.center : TextAlign.start,
-                  style: rdTitle(d.p, size, italic: d.italic)),
+                  style: kit
+                      ? TextStyle(
+                          color: Colors.white,
+                          fontSize: ts,
+                          height: 1.05,
+                          fontWeight: it ? FontWeight.w900 : FontWeight.w700,
+                          fontStyle: it ? FontStyle.italic : FontStyle.normal,
+                          shadows: const [Shadow(blurRadius: 8, color: Color(0xAA000000), offset: Offset(0, 2))])
+                      : rdTitle(d.p, size, italic: d.italic)),
               if (subtitle != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
@@ -311,7 +323,9 @@ class RdTopBar extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: center ? TextAlign.center : TextAlign.start,
-                      style: TextStyle(color: d.p.sub, fontSize: 13, fontWeight: FontWeight.w600)),
+                      style: kit
+                          ? const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500)
+                          : TextStyle(color: d.p.sub, fontSize: 13, fontWeight: FontWeight.w600)),
                 ),
             ],
           ),
@@ -996,6 +1010,7 @@ class RdNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
     final light = p.lightBg;
+    if (RdScope.d(context).kit != null) return _kit(context, p);
     return Container(
       margin: EdgeInsets.fromLTRB(10, 0, 10, 8 + MediaQuery.paddingOf(context).bottom),
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1033,6 +1048,53 @@ class RdNavBar extends StatelessWidget {
                     ),
                   ]),
                 ),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+extension _RdNavKit on RdNavBar {
+  /// Zengin paket: tam genişlik koyu çubuk, ince üst çizgi, Keşfet büyüteç.
+  Widget _kit(BuildContext context, RdPalette p) {
+    const icons = [Icons.home_rounded, Icons.search_rounded, Icons.layers_rounded, Icons.person_rounded];
+    const outline = [Icons.home_outlined, Icons.search_rounded, Icons.layers_outlined, Icons.person_outline_rounded];
+    return Container(
+      padding: EdgeInsets.fromLTRB(4, 8, 4, 6 + MediaQuery.paddingOf(context).bottom),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [const Color(0xFF0A3A1C).withValues(alpha: 0.96), const Color(0xFF041C0D)],
+        ),
+        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.14))),
+      ),
+      child: Row(children: [
+        for (var i = 0; i < 4; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == index,
+              label: labels[i],
+              child: InkWell(
+                key: ValueKey('rd-nav-$i'),
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => onTap(i),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(i == index ? icons[i] : outline[i], color: i == index ? const Color(0xFFFFC83A) : Colors.white, size: 30),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(labels[i],
+                        maxLines: 1,
+                        style: TextStyle(
+                            color: i == index ? const Color(0xFFFFC83A) : Colors.white,
+                            fontSize: 14,
+                            fontWeight: i == index ? FontWeight.w700 : FontWeight.w500)),
+                  ),
+                ]),
               ),
             ),
           ),
@@ -1621,31 +1683,56 @@ class RdDisplayText extends StatelessWidget {
   final TextAlign align;
   final int maxLines;
   final Color color;
+  final String? family;
   const RdDisplayText(this.text,
-      {super.key, required this.size, this.gold = false, this.align = TextAlign.start, this.maxLines = 2, this.color = Colors.white});
+      {super.key,
+      required this.size,
+      this.gold = false,
+      this.align = TextAlign.start,
+      this.maxLines = 2,
+      this.color = Colors.white,
+      this.family});
 
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
+      fontFamily: family,
       fontSize: size,
       height: 1.02,
       fontWeight: FontWeight.w900,
       fontStyle: FontStyle.italic,
       color: gold ? Colors.white : color,
-      letterSpacing: -0.3,
+      letterSpacing: family == null ? -0.3 : 0,
       shadows: const [Shadow(blurRadius: 10, color: Color(0xAA000000), offset: Offset(0, 3))],
     );
     final t = Text(text, textAlign: align, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style);
     if (!gold) return t;
+    // Altın başlık: koyu kahve kontur + krem→altın degrade dolgu + gölge.
     return Stack(children: [
       t,
+      Text(text,
+          textAlign: align,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              fontFamily: family,
+              fontSize: size,
+              height: 1.02,
+              fontWeight: FontWeight.w900,
+              fontStyle: FontStyle.italic,
+              letterSpacing: style.letterSpacing,
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = size * 0.07
+                ..strokeJoin = StrokeJoin.round
+                ..color = const Color(0xFF5A3604))),
       ShaderMask(
         blendMode: BlendMode.srcIn,
         shaderCallback: (r) => const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFFF6C8), Color(0xFFFFD86A), Color(0xFFE8A91C), Color(0xFFFFE28A)],
-          stops: [0, 0.35, 0.7, 1],
+          colors: [Color(0xFFFFFDF2), Color(0xFFFFF0C2), Color(0xFFF3C766), Color(0xFFD99A2B)],
+          stops: [0, 0.4, 0.75, 1],
         ).createShader(r),
         child: Text(text, textAlign: align, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style.copyWith(shadows: const [])),
       ),

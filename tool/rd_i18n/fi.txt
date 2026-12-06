@@ -437,3 +437,4 @@ Päivän jako
 Erikoisjako
 Päivän haaste
 Pidä putki yllä
+Korttien ulkoasut

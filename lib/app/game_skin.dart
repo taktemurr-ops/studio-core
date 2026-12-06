@@ -30,6 +30,11 @@ class GameSkin {
   /// Oyuncunun sahip olduğu kozmetik kimlikleri.
   final Set<String> cosmetics;
 
+  /// Zengin görsel paketli merkez (tasarımdaki oyun ekranı): sade çuha
+  /// (kenarsız, ortada soluk maça) ve alt araç çubuğu (Yeni, İpucu, Geri Al…).
+  final bool plainTable;
+  final bool toolbar;
+
   const GameSkin({
     required this.felt,
     required this.trim,
@@ -38,6 +43,8 @@ class GameSkin {
     this.backPattern,
     this.goldTable = false,
     this.cosmetics = const {},
+    this.plainTable = false,
+    this.toolbar = false,
   });
 
   /// Kabuğun kurduğu geçerli tema (uygulamada tek merkez çalışır).
@@ -46,7 +53,7 @@ class GameSkin {
   static const gold = [Color(0xFFF2D38A), Color(0xFF9A7426)];
 
   /// Merkez paletinden (zemin degradesi, vurgu) ve kozmetiklerden tema kurar.
-  factory GameSkin.of({required List<Color> background, required Color accent, Iterable<String> cosmetics = const []}) {
+  factory GameSkin.of({required List<Color> background, required Color accent, Iterable<String> cosmetics = const [], bool rich = false}) {
     final set = cosmetics.toSet();
     final bg = background.isEmpty ? const [Color(0xFF1C6143)] : background;
     final mid = bg[bg.length ~/ 2];
@@ -74,6 +81,8 @@ class GameSkin {
       backPattern: pattern,
       goldTable: goldTable,
       cosmetics: set,
+      plainTable: rich,
+      toolbar: rich,
     );
   }
 }

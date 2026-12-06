@@ -895,6 +895,7 @@ class _RdAppShellState extends State<AppHubShell> {
         break;
       case RdTab.saved:
       case RdTab.themes:
+      case RdTab.cards:
       case RdTab.sections:
         if (favs.isEmpty) body.add(RdEmpty(rx.t('empty_saved_tools'), icon: Icons.favorite_border_rounded));
         for (final t in favs) {
