@@ -531,7 +531,8 @@ class FirebaseBackend implements OnlineBackend, SocialBackend {
 
   /// Sunucu (web) istemci kimliği: Android'de boşsa google-services.json'daki
   /// default_web_client_id kullanılır.
-  static const _serverClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static const _serverClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID',
+      defaultValue: '47358228923-p3sdvdeem6b29sp8g1j81cm7gsipgbb6.apps.googleusercontent.com');
   static bool _googleReady = false;
 
   /// Yalnız Google Play ve App Store derlemelerinde (AppGallery: HUAWEI ID,
