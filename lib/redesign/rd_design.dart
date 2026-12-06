@@ -566,6 +566,8 @@ const _kartKit = RdKit(
 // Blok, Masa, Bulmaca ve Eşleştirme merkezlerinin çizim paketleri (genel
 // düzen: ekranlar merkezin kendi düzeninde, görseller paketten).
 const _blokArt = RdKit(
+  heroWrap: true,
+  pagerGames: ['oyun-blok-doldurma', 'oyun-poliomino-yerlestirme'],
   font: 'RdFira',
   heroArt: 0.56,
   logo: 'assets/rd/logo.webp',
@@ -599,6 +601,7 @@ const _blokArt = RdKit(
 );
 
 const _masaArt = RdKit(
+  pagerGames: ['oyun-tavla', 'oyun-dama'],
   font: 'RdFira',
   heroArt: 0.58,
   logo: 'assets/rd/logo.webp',
@@ -622,6 +625,7 @@ const _masaArt = RdKit(
 );
 
 const _bulmacaArt = RdKit(
+  pagerGames: ['oyun-killer-sudoku', 'oyun-sudoku-cesitleri'],
   font: 'RdFira',
   heroArt: 0.55,
   logo: 'assets/rd/logo.webp',
@@ -644,6 +648,8 @@ const _bulmacaArt = RdKit(
 );
 
 const _eslestirmeArt = RdKit(
+  heroWrap: true,
+  pagerGames: ['oyun-uclu-birlestirme', 'oyun-tas-cikarma'],
   font: 'RdFira',
   heroArt: 0.6,
   logo: 'assets/rd/logo.webp',

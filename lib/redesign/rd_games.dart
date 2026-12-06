@@ -360,7 +360,7 @@ extension _RdArtSplash on RdSplashPage {
                             Text(d.splashSub.of(lang),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    color: p.lightBg ? p.text : Colors.white,
+                                    color: p.lightBg && p.splash == null ? p.text : Colors.white,
                                     fontSize: 17,
                                     height: 1.3,
                                     fontWeight: FontWeight.w600,
