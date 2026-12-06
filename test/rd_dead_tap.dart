@@ -330,6 +330,10 @@ Future<void> _audit(
     // tamamlansın, sonra ekran baştan açılsın.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
     await tester.pump(const Duration(milliseconds: 50));
+    // Önceki dokunuşun bildirimi (SnackBar) bir sonrakinin etkisini gizlemesin.
+    for (final m in tester.stateList<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))) {
+      m.clearSnackBars();
+    }
     await open();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await _settle(tester);
