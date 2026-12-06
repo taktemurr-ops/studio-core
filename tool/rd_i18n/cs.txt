@@ -588,3 +588,4 @@ Hrát hned
 Zdroje
 Růst
 Tažení
+Uživatel

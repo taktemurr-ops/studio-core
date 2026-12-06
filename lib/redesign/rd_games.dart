@@ -937,7 +937,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     await _gamePage(a, page);
   }
 
-  Future<void> _openShop() => _withAnchor((a) => _gamePage(a, const ShopScreen()));
+  Future<void> _openShop() => _withAnchor((a) async {
+        // Çocuk merkezinde mağaza ebeveyn kapısının arkasındadır.
+        if (kids && (!await parentalGate(context, a) || !mounted)) return;
+        await _gamePage(a, const ShopScreen());
+      });
 
   Future<void> _openSettings() => _withAnchor((a) async {
         // Çocuk merkezinde ayarlar ebeveyn kapısının arkasındadır.
@@ -1119,6 +1123,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     ));
   }
 
+  /// Üst çubuk düğmeleri: çocuk merkezinde ana sayfada mağaza (taç) yok
+  /// (satın alma vurgusu yok; mağaza menüde, ebeveyn kapısının arkasında).
+  /// Zil ve hediye ikisi de görevleri açıyorsa yalnız zil kalır.
+  List<RdTop> get _topIcons => [
+        for (final t in d.top)
+          if (!(kids && t == RdTop.crown) && !(t == RdTop.gift && d.special == RdSpecial.missions && d.top.contains(RdTop.bell))) t,
+      ];
+
   Widget _topIcon(RdTop t) {
     final k = d.kit;
     final ak = d.art;
@@ -1185,7 +1197,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       RdTitle.greet => const RdAvatar('', size: 44),
     };
     return ListView(key: const ValueKey('rd-home'), padding: const EdgeInsets.only(bottom: 16), children: [
-      RdTopBar(leading: leading, title: title, size: 21, actions: [for (final t in d.top) _topIcon(t)]),
+      RdTopBar(leading: leading, title: title, size: 21, actions: [for (final t in _topIcons) _topIcon(t)]),
       if (hero.isNotEmpty) _heroPager(hero),
       if (hero.isNotEmpty && d.art != null) const SizedBox(height: 4),
       ..._homeGrid(rest),
@@ -1209,7 +1221,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         title: hub.localized(hub.title, lang),
         size: 26,
         italic: false,
-        actions: [for (final t in d.top) _topIcon(t)],
+        actions: [for (final t in _topIcons) _topIcon(t)],
       ),
       if (hero != null) _kitHero(k, hero),
       const SizedBox(height: 6),
@@ -1616,10 +1628,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
               child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _push((c) => _selectPage(g))),
             ),
-            RdBoxRow([
-              for (final b in d.detailBoxes)
-                RdBoxTile(icon: b.icon, label: b.label.of(lang), iconColor: b.color, onTap: () => _detailAct(c, g, b.act)),
-            ]),
+            if (_realBoxes(g).isNotEmpty)
+              RdBoxRow([
+                for (final b in _realBoxes(g))
+                  RdBoxTile(icon: b.icon, label: b.label, iconColor: b.color, onTap: () => _detailAct(c, g, b.act)),
+              ]),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: RdButton(rx.t('game_menu'), icon: Icons.apps_rounded, secondary: true, height: 46, fontSize: 16, onTap: () => _open(g)),
@@ -1642,7 +1655,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 ),
               ),
             ],
-            _flowSetupButton(g),
           ]);
         }),
       );
@@ -1661,15 +1673,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         padding: const EdgeInsets.fromLTRB(22, 18, 22, 6),
         child: Text(_about(g), textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 17, height: 1.35, fontWeight: FontWeight.w500)),
       ),
-      RdBoxRow([
-        for (var i = 0; i < d.detailBoxes.length; i++)
-          RdBoxTile(
-              icon: d.detailBoxes[i].icon,
-              label: d.detailBoxes[i].label.of(lang),
-              iconColor: d.detailBoxes[i].color,
-              image: d.art!.icon('box$i'),
-              onTap: () => _detailAct(c, g, d.detailBoxes[i].act)),
-      ]),
+      if (_realBoxes(g).isNotEmpty)
+        RdBoxRow([
+          for (final b in _realBoxes(g))
+            RdBoxTile(icon: b.icon, label: b.label, iconColor: b.color, image: b.image, onTap: () => _detailAct(c, g, b.act)),
+        ]),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
         child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _push((c) => _selectPage(g))),
@@ -1732,7 +1740,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               child: big != null
                   ? RdKitImage(big, width: w * 0.94, height: w * 0.68)
                   : tile != null
-                      ? SizedBox(width: w * 0.62, height: w * 0.62, child: RdArtTile(image: tile, title: '', onTap: () {}))
+                      ? ClipRRect(borderRadius: BorderRadius.circular(16), child: RdKitImage(tile, width: w * 0.62, height: w * 0.62, fit: BoxFit.cover))
                       : _art(g, math.min(w - 80, 260), radius: 20, asset: true),
             ),
             const SizedBox(height: 4),
@@ -1770,10 +1778,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         showDragHandle: true,
         builder: (sc) => _scoped(SafeArea(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final b in d.detailBoxes)
+            for (final b in _realBoxes(g))
               ListTile(
                 leading: Icon(b.icon, color: const Color(0xFFFFC83A)),
-                title: Text(b.label.of(lang), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                title: Text(b.label, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
                 onTap: () {
                   Navigator.pop(sc);
                   _detailAct(c, g, b.act);
@@ -1787,24 +1795,50 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 _open(g);
               },
             ),
-            ListTile(
-              key: const ValueKey('rd-detail-controls'),
-              leading: const Icon(Icons.sports_esports_rounded, color: Color(0xFFFFC83A)),
-              title: Text(rdFlowTx('review_controls', lang), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
-              onTap: () {
-                Navigator.pop(sc);
-                _push((c) => _flowSetupPage(g));
-              },
-            ),
           ]),
         )),
       );
 
+  /// Detay sayfasının eylem kutuları: yalnız bu oyunda gerçekten olan
+  /// eylemler, eylemin kendi adıyla. Tasarımın sabit etiketleri ("Sınırsız
+  /// Oyun", "Zorlu Bölümler", "Klasik Oyun" gibi her oyunda aynı olanlar)
+  /// kullanılmaz; "Oyna" ile aynı yere giden (bölüm/zorluk seçimi) ve oyunda
+  /// karşılığı olmayan (sonsuz mod, günlük mod, çok oyunculu) kutular çıkar.
+  /// "Nasıl oynanır" kontrolleri de gösterir (ayrı "Kontrolleri incele"
+  /// düğmesi yok).
+  List<({IconData icon, String label, RdAct act, Color? color, String? image})> _realBoxes(GameConfig g) {
+    final modes = g.rules.modes;
+    final out = <({IconData icon, String label, RdAct act, Color? color, String? image})>[];
+    for (var i = 0; i < d.detailBoxes.length; i++) {
+      final b = d.detailBoxes[i];
+      if (out.any((o) => o.act == b.act)) continue;
+      final (IconData, String)? real = switch (b.act) {
+        RdAct.tutorial => (Icons.menu_book_rounded, rx.core('how_to_play')),
+        RdAct.stats => (Icons.bar_chart_rounded, rx.core('stats')),
+        RdAct.achievements => (Icons.emoji_events_rounded, rx.core('achievements')),
+        RdAct.endless => modes.contains(GameModeId.endless)
+            ? (Icons.all_inclusive_rounded, rx.core('mode_endless'))
+            : modes.contains(GameModeId.zen)
+                ? (Icons.spa_rounded, rx.core('mode_zen'))
+                : modes.contains(GameModeId.timeAttack)
+                    ? (Icons.timer_rounded, rx.core('mode_timeAttack'))
+                    : null,
+        RdAct.daily => modes.contains(GameModeId.daily) ? (Icons.calendar_month_rounded, rx.core('mode_daily')) : null,
+        RdAct.versus => modes.contains(GameModeId.versus) ? (Icons.groups_rounded, rx.core('players')) : null,
+        RdAct.collection => (Icons.collections_rounded, rx.core('collection')),
+        RdAct.levels || RdAct.select || RdAct.info => null,
+      };
+      if (real == null) continue;
+      out.add((icon: real.$1, label: real.$2, act: b.act, color: b.color, image: d.art?.icon('box$i')));
+    }
+    return out;
+  }
+
   Future<void> _detailAct(BuildContext c, GameConfig g, RdAct act) async {
     switch (act) {
       case RdAct.tutorial:
-        final a = await widget.services.stateFor(g);
-        if (c.mounted) await showTutorial(c, a);
+        // Nasıl oynanır: kontroller ve (varsa) adım adım öğretici tek sayfada.
+        await _push((c) => _flowSetupPage(g));
         break;
       case RdAct.stats:
         await _gameScreen(g, const ProfileScreen());
@@ -2943,14 +2977,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         leading: Icon(Icons.layers_rounded, color: p.button.first, size: 34),
         title: rx.core('collection'),
         subtitle: d.collectionSub?.of(lang),
-        actions: [
-          RdIconBtn(Icons.search_rounded,
-              tooltip: rx.t('search'),
-              onTap: () => setState(() {
-                    _tab = 1;
-                    _searchOpen = true;
-                  })),
-        ],
       ),
       if (tabs.length > 1)
         RdTabs(labels: [for (final t in tabs) t.$2.of(lang)], selected: i, onSelect: (k) => setState(() => _colTab = k)),
@@ -3058,23 +3084,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         RdStat.xp => (Icons.auto_awesome_rounded, rx.t('xp')),
       };
 
-  IconData _menuIcon(RdMenu m) => switch (m) {
-        RdMenu.achievements => Icons.emoji_events_rounded,
-        RdMenu.stats => Icons.bar_chart_rounded,
-        RdMenu.history => Icons.history_rounded,
-        RdMenu.settings => Icons.settings_rounded,
-        RdMenu.theme => Icons.palette_rounded,
-        RdMenu.notifications => Icons.notifications_rounded,
-        RdMenu.sound => Icons.volume_up_rounded,
-        RdMenu.about => Icons.info_outline_rounded,
-        RdMenu.help => Icons.help_outline_rounded,
-        RdMenu.privacy => Icons.shield_outlined,
-        RdMenu.favorites => Icons.bookmark_rounded,
-        RdMenu.collection => Icons.layers_rounded,
-        RdMenu.goals => Icons.track_changes_rounded,
-        RdMenu.missions => Icons.flag_rounded,
-      };
-
   /// Profil satırındaki anahtar (referanstaki gibi; [RdKit.sizes]
   /// 'switches'): Bildirimler = günlük hatırlatma bildirimi, Ses = ses
   /// efektleri. Gerçek tercihleri değiştirir; oyun durumu yoksa anahtar yok.
@@ -3111,51 +3120,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _menu(RdMenu m) async {
-    switch (m) {
-      case RdMenu.achievements:
-        await _withAnchor((a) => _gamePage(a, const AchievementsScreen()));
-        break;
-      case RdMenu.stats:
-        await _withAnchor((a) => _gamePage(a, const ProfileScreen()));
-        break;
-      case RdMenu.history:
-        await _push((c) => _historyPage());
-        break;
-      case RdMenu.settings:
-      case RdMenu.notifications:
-      case RdMenu.sound:
-      case RdMenu.privacy:
-        await _openSettings();
-        break;
-      case RdMenu.theme:
-        await _withAnchor((a) => _gamePage(a, const CollectionScreen()));
-        break;
-      case RdMenu.about:
-        showAboutDialog(
-          context: context,
-          applicationName: hub.localized(hub.title, lang),
-          applicationIcon: _scoped(const RdHubBadge(size: 48)),
-          children: [Text(hub.localized(hub.tagline, lang))],
-        );
-        break;
-      case RdMenu.help:
-        await _withAnchor((a) => showTutorial(context, a));
-        break;
-      case RdMenu.favorites:
-      case RdMenu.collection:
-        setState(() {
-          _tab = 2;
-          _colTab = math.max(0, d.tabs.indexWhere((t) => t.$1 == RdTab.saved));
-        });
-        break;
-      case RdMenu.goals:
-      case RdMenu.missions:
-        await _push((c) => _missionsPage());
-        break;
-    }
-  }
-
   Future<void> _editName() async {
     final v = await rdAskText(context,
         design: d, lang: lang, title: rx.t('edit_name'), initial: _name, ok: rx.core('ok'), cancel: rx.core('cancel'));
@@ -3168,7 +3132,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   /// Zengin paketli profil başı: büyük altın amblem, ad, ilerleme kartı ve
   /// oyun geçmişi (son açılan oyunlar).
   List<Widget> _kitProfileHead(RdKit k, double prog, AppState? a) {
-    final rec = [for (final id in _recent) if (_game(id) != null) _game(id)!];
     // Oyuncu seviyesi içindeki ilerleme (XP).
     var lvProg = prog;
     if (a != null) {
@@ -3221,47 +3184,32 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           ),
         ]),
       ),
-      RdHeader(const T('Oyun Geçmişi', 'Play History').of(lang), icon: Icons.history_rounded),
-      if (rec.isEmpty)
-        RdEmpty(rx.t('empty_recent'), icon: Icons.history_rounded)
-      else
-        RdCard(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          child: Column(children: [
-            for (var i = 0; i < math.min(3, rec.length); i++) ...[
-              if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
-              ListTile(
-                dense: true,
-                leading: k.icon('g:${rec[i].gameId}') != null
-                    ? RdKitIcon(k.icon('g:${rec[i].gameId}'), Icons.style_rounded, size: 34)
-                    : _art(rec[i], 34, radius: 8),
-                title: Text(_title(rec[i]), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white),
-                onTap: () => _push((c) => _detailPage(rec[i])),
-              ),
-            ],
-          ]),
-        ),
       const SizedBox(height: 4),
     ];
   }
 
-  /// Profilin "Diğer" bölümü (tasarımda olmayan ama uygulamada olan
-  /// özellikler). Zengin paketli merkezde profilin dişli düğmesiyle açılır.
-  List<Widget> _profileExtras() => [
-      if (d.kit != null)
-        RdBoxRow([
-          for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
-        ]),
-      // Tasarımda yer almayan ama uygulamada olan özellikler: aynı dille burada.
-      if (d.kit != null) StatefulBuilder(builder: (c, set) => _giftCard(set)),
+  /// Profil satırları: yalnız profile özgü girişler, her hedefe tek yol.
+  /// Alt gezinme sekmeleri (Koleksiyon, Keşfet), oyun geçmişi, oyun
+  /// detayındaki eylemler (nasıl oynanır, istatistik, başarımlar), Menü'deki
+  /// girişler (Görevler, Aile Turnuvası, Mağaza, Gizlilik) ve ana sayfanın
+  /// üst düğmeleriyle açılan sayfalar burada tekrarlanmaz.
+  List<Widget> _profileRows() {
+    final top = _topIcons;
+    return [
+      RdRow(
+        rowKey: const ValueKey('rd-fp-settings'),
+        art: RdKitIcon(d.art?.icon('m:settings'), Icons.settings_rounded, size: 30, color: p.button.first),
+        title: rx.core('settings'),
+        onTap: _flowOpenSettings,
+      ),
+      if (!top.contains(RdTop.bell))
+        RdRow(
+            rowKey: const ValueKey('rd-special-row'),
+            art: Icon(d.specialIcon, color: p.button.first),
+            title: d.specialTitle.of(lang),
+            onTap: () => _push((c) => _specialPage())),
       if (_dailyGames.isNotEmpty)
         RdRow(art: Icon(Icons.public_rounded, color: p.button.first), title: playTx('gd_title', lang), onTap: _openGlobalDaily),
-      if (hub.allGames.isNotEmpty && d.special != RdSpecial.tournament)
-        RdRow(art: Icon(Icons.emoji_events_rounded, color: p.button.first), title: playTx('tn_title', lang), onTap: _openTournament),
-      if (d.special != RdSpecial.missions)
-        RdRow(art: Icon(Icons.flag_rounded, color: p.button.first), title: rx.core('daily_missions'), onTap: () => _push((c) => _missionsPage())),
-      RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
       if (Online.instance.available && !kids)
         RdRow(art: Icon(Icons.leaderboard_rounded, color: p.button.first), title: rx.core('leaderboards'), onTap: _openLeaderboard),
       if (tvRemoteAvailable(hub.hubId, tv: TvMode.isTv, platform: defaultTargetPlatform))
@@ -3273,7 +3221,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             builder: (_) => TvMode.isTv ? TvRemoteHostScreen(lang: lang, name: hub.localized(hub.title, lang)) : TvRemotePadScreen(lang: lang),
           )),
         ),
-      if (kids)
+      if (kids && !_flowAreas().contains('parent'))
         RdRow(
           rowKey: const ValueKey('drawer-parent-dashboard'),
           art: Icon(Icons.family_restroom_rounded, color: p.button.first),
@@ -3304,16 +3252,18 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           title: rx.t('other_apps'),
           onTap: _openMoreApps,
         ),
-      ];
+    ];
+  }
 
-  Future<void> _openExtras() => _push((c) => _frame(
-        body: Builder(
-          builder: (c) => ListView(key: const ValueKey('rd-more'), padding: const EdgeInsets.only(bottom: 16), children: [
-            RdTopBar(leading: _back(c), title: rx.t('more')),
-            ..._profileExtras(),
-          ]),
-        ),
-      ));
+  /// Profil istatistikleri: aynı değeri iki kez gösteren kutu yok.
+  List<RdStat> get _realStats {
+    final out = <RdStat>[];
+    for (final s in d.stats) {
+      final k = s == RdStat.tools ? RdStat.played : s;
+      if (!out.contains(k)) out.add(k);
+    }
+    return out;
+  }
 
   Widget _profileTab() {
     final center = d.art?.profileCenter ?? false;
@@ -3324,7 +3274,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       RdTopBar(
         leading: Icon(Icons.person_rounded, color: p.button.first, size: 34),
         title: rx.core('profile'),
-        actions: [RdIconBtn(Icons.settings_rounded, tooltip: d.kit != null ? rx.t('more') : rx.core('settings'), onTap: d.kit != null ? _openExtras : _openSettings)],
       ),
       if (d.kit != null) ..._kitProfileHead(d.kit!, prog, a) else RdCard(
         colors: p.heroBg,
@@ -3371,10 +3320,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           ),
         ]),
       ),
-      if (d.kit == null)
-        RdBoxRow([
-          for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
-        ]),
+      RdBoxRow([
+        for (final s in _realStats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
+      ]),
       if (d.kids) ...[
         RdHeader(rx.t('progress'), icon: Icons.workspace_premium_rounded),
         for (var i = 0; i < hub.sections.length; i++)
@@ -3395,35 +3343,18 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               ]),
             ),
       ],
-      if (d.kit != null)
-        RdCard(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          child: Column(children: [
-            for (var i = 0; i < d.menu.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
-              ListTile(
-                key: ValueKey('rd-menu-${d.menu[i].$1.name}'),
-                leading: Icon(_menuIcon(d.menu[i].$1),
-                    color: const [Colors.white, Color(0xFFFFD9A0), Color(0xFFFFC83A)][i % 3], size: 30),
-                title: Text(d.menu[i].$2.of(lang), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w600)),
-                trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white),
-                onTap: () => _menu(d.menu[i].$1),
-              ),
-            ],
-          ]),
-        )
-      else
+      // Profildeki gerçek anahtarlar (Bildirimler = günlük hatırlatma, Ses).
       for (final m in d.menu)
-        RdRow(
-          rowKey: ValueKey('rd-menu-${m.$1.name}'),
-          art: RdKitIcon(d.art?.icon('m:${m.$1.name}'), _menuIcon(m.$1), size: 30, color: p.button.first),
-          title: m.$2.of(lang),
-          trailing: _menuSwitch(m.$1),
-          onTap: _menuSwitch(m.$1) != null ? () => _toggleMenu(m.$1) : () => _menu(m.$1),
-        ),
-      // Referanstaki profil satırları: Ayarlar, Mağaza, Gizlilik, Menü.
-      ..._flowProfileRows(),
-      if (d.kit == null) ..._profileExtras(),
+        if (_menuSwitch(m.$1) != null)
+          RdRow(
+            rowKey: ValueKey('rd-menu-${m.$1.name}'),
+            art: RdKitIcon(d.art?.icon('m:${m.$1.name}'), m.$1 == RdMenu.sound ? Icons.volume_up_rounded : Icons.notifications_rounded,
+                size: 30, color: p.button.first),
+            title: m.$2.of(lang),
+            trailing: _menuSwitch(m.$1),
+            onTap: () => _toggleMenu(m.$1),
+          ),
+      ..._profileRows(),
     ]);
   }
 }

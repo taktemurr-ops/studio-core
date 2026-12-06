@@ -588,3 +588,4 @@ Játék most
 Erőforrások
 Növekedés
 Hadjáratok
+Felhasználó

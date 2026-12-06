@@ -588,3 +588,4 @@ Play Now
 Resources
 Growth
 Campaigns
+User

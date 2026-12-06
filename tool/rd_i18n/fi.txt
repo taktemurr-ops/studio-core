@@ -588,3 +588,4 @@ Pelaa nyt
 Resurssit
 Kasvu
 Sotaretket
+Käyttäjä

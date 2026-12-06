@@ -227,10 +227,10 @@ void main() {
       await tester.runAsync(() => rdDebugOpen(ctx, 'flow:setup'));
       await _settle(tester);
       expect(find.text('Hücre seç'), findsOneWidget);
-      // Menü: referanstaki yedi satır.
+      // Menü: görevler, günün bulmacası, aile turnuvası, sıralama, mağaza (ayarlar profilde, gizlilik ayarlarda; her hedefe tek yol).
       await tester.runAsync(() => rdDebugOpen(ctx, 'flow:menu'));
       await _settle(tester);
-      for (final k in ['missions', 'daily', 'family', 'ranking', 'settings', 'shop', 'privacy']) {
+      for (final k in ['missions', 'daily', 'family', 'ranking', 'shop']) {
         await tester.scrollUntilVisible(find.byKey(ValueKey('rd-fm-$k')), 200, scrollable: find.byType(Scrollable).last);
         expect(find.byKey(ValueKey('rd-fm-$k')), findsOneWidget, reason: '$id menü $k');
       }

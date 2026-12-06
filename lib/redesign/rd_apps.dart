@@ -202,7 +202,7 @@ class _RdAppShellState extends State<AppHubShell> {
   int _uses(AppTool t) => _log.where((u) => u.id == t.id).length;
   int get _distinct => {for (final u in _log) u.id}.length;
   int get _activeDays => {for (final u in _log) _rdDay(u.time)}.length;
-  String get _playerName => _name.isNotEmpty ? _name : rx.t('player');
+  String get _playerName => _name.isNotEmpty ? _name : const T('Kullanıcı', 'User').of(lang);
 
   // ---------------------------------------------------------------- araç açma
 
@@ -274,7 +274,7 @@ class _RdAppShellState extends State<AppHubShell> {
                 }));
       case RdTop.crown:
       case RdTop.gift:
-        return RdIconBtn(Icons.workspace_premium_rounded, tooltip: core('shop'), onTap: () => _push((c) => _settingsPage()));
+        return RdIconBtn(Icons.workspace_premium_rounded, tooltip: core('shop'), onTap: () => _push((c) => _flowShopPage()));
     }
   }
 
@@ -546,22 +546,12 @@ class _RdAppShellState extends State<AppHubShell> {
             ),
             if (t.disclaimer != AppDisclaimer.none)
               Padding(padding: const EdgeInsets.only(top: 10), child: AppDisclaimerBanner(kind: t.disclaimer, lang: lang)),
-            RdBoxRow([
-              for (final b in d.detailBoxes) RdBoxTile(icon: b.icon, label: b.label.of(lang), iconColor: b.color),
-            ]),
+            // Araç detayında yalnız gerçek bilgi ve tek "Aç" düğmesi: tasarımın
+            // sabit özellik kutuları (Hızlı/Pratik/Günlük vb.) ve ayrı
+            // "Kontrolleri incele" düğmesi yok.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _open(t)),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: RdButton(rdFlowTx('review_controls', lang),
-                  icon: Icons.tune_rounded,
-                  secondary: true,
-                  height: 46,
-                  fontSize: 16,
-                  buttonKey: const ValueKey('rd-detail-controls'),
-                  onTap: () => _push((c) => _flowSetupPage(t))),
             ),
             RdCard(
               child: Row(children: [
@@ -1010,14 +1000,6 @@ class _RdAppShellState extends State<AppHubShell> {
         leading: _aicon('collection', Icons.layers_rounded, size: 34),
         title: core('collection'),
         subtitle: d.collectionSub?.of(lang),
-        actions: [
-          RdIconBtn(Icons.search_rounded,
-              tooltip: rx.t('search'),
-              onTap: () => setState(() {
-                    _tab = 1;
-                    _searchOpen = true;
-                  })),
-        ],
       ),
       if (tabs.length > 1) RdTabs(labels: [for (final t in tabs) t.$2.of(lang)], selected: i, onSelect: (k) => setState(() => _colTab = k)),
       ...body,
@@ -1073,47 +1055,6 @@ class _RdAppShellState extends State<AppHubShell> {
         _ => (Icons.bar_chart_rounded, rx.t('uses')),
       };
 
-  IconData _menuIcon(RdMenu m) => switch (m) {
-        RdMenu.history => Icons.history_rounded,
-        RdMenu.settings => Icons.settings_rounded,
-        RdMenu.theme => Icons.palette_rounded,
-        RdMenu.notifications => Icons.notifications_rounded,
-        RdMenu.about => Icons.info_outline_rounded,
-        RdMenu.privacy => Icons.cloud_rounded,
-        RdMenu.favorites => Icons.star_rounded,
-        RdMenu.collection => Icons.layers_rounded,
-        RdMenu.goals => Icons.track_changes_rounded,
-        _ => Icons.chevron_right_rounded,
-      };
-
-  Future<void> _menu(RdMenu m) async {
-    switch (m) {
-      case RdMenu.history:
-        await _push((c) => _historyPage());
-        break;
-      case RdMenu.favorites:
-      case RdMenu.collection:
-        setState(() {
-          _tab = 2;
-          _colTab = math.max(0, d.tabs.indexWhere((t) => t.$1 == RdTab.saved));
-        });
-        break;
-      case RdMenu.goals:
-        await _push((c) => d.special == RdSpecial.weekly ? _weeklyPage() : _todayPage());
-        break;
-      case RdMenu.about:
-        showAboutDialog(
-          context: context,
-          applicationName: config.localized(config.title, lang),
-          applicationIcon: _scoped(const RdHubBadge(size: 48)),
-          children: [Text(config.localized(config.tagline, lang))],
-        );
-        break;
-      default:
-        await _push((c) => _settingsPage());
-    }
-  }
-
   /// Yasal Bilgiler: koşullar (kabul edilen sürüm), gizlilik politikası, KVKK
   /// aydınlatma metni, verileri silme.
   Future<void> _openLegal() async {
@@ -1143,7 +1084,6 @@ class _RdAppShellState extends State<AppHubShell> {
       RdTopBar(
         leading: _aicon('profile', Icons.person_rounded, size: 34),
         title: core('profile'),
-        actions: [RdIconBtn(Icons.settings_rounded, tooltip: core('settings'), onTap: () => _push((c) => _settingsPage()))],
       ),
       RdCard(
         colors: p.heroBg,
@@ -1181,19 +1121,27 @@ class _RdAppShellState extends State<AppHubShell> {
           ),
         ]),
       ),
-      RdBoxRow([for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s))]),
-      for (final m in d.menu)
+      RdBoxRow([
+        for (final s in _realStats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
+      ]),
+      // Profilde yalnız profile özgü girişler, her hedefe tek yol: Ayarlar,
+      // Yasal Bilgiler, Diğer uygulamalarımız. Alt gezinme sekmeleri
+      // (Koleksiyon, Keşfet), kullanım geçmişi, kategoriler ve Menü'deki
+      // girişler (Mağaza, Gizlilik) burada tekrarlanmaz.
+      RdRow(
+        rowKey: const ValueKey('rd-fp-settings'),
+        art: _aicon('m:settings', Icons.settings_rounded, size: 28),
+        title: core('settings'),
+        onTap: () => _push((c) => _settingsPage()),
+      ),
+      // Hedefler (bugünkü hedef) başka yoldan açılmıyorsa.
+      if (d.menu.any((m) => m.$1 == RdMenu.goals) && d.special != RdSpecial.weekly && d.special != RdSpecial.today)
         RdRow(
-          rowKey: ValueKey('rd-menu-${m.$1.name}'),
-          art: _aicon('m:${m.$1.name}', _menuIcon(m.$1), size: 28),
-          title: m.$2.of(lang),
-          onTap: () => _menu(m.$1),
+          rowKey: const ValueKey('rd-menu-goals'),
+          art: _aicon('m:goals', Icons.track_changes_rounded, size: 28),
+          title: d.menu.firstWhere((m) => m.$1 == RdMenu.goals).$2.of(lang),
+          onTap: () => _push((c) => _todayPage()),
         ),
-      // Referanstaki profil satırları: Ayarlar, Mağaza, Gizlilik, Reklam
-      // tercihleri, Geri bildirim, Verileri sil.
-      ..._flowProfileRows(),
-      RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
-      RdRow(art: Icon(Icons.grid_view_rounded, color: p.button.first), title: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),
       RdRow(
         rowKey: const ValueKey('rd-legal-row'),
         art: Icon(Icons.gavel_rounded, color: p.button.first),
@@ -1210,79 +1158,63 @@ class _RdAppShellState extends State<AppHubShell> {
     ]);
   }
 
-  /// Ayarlar: dil, reklam tercihleri, geri bildirim, gizlilik, mağaza,
-  /// satın alımları geri yükleme, verileri silme, hakkında (eski Profil sekmesi).
-  Widget _settingsPage() {
-    return StatefulBuilder(builder: (c, set) {
-      return _frame(body: Builder(builder: (c) {
-        final t = Strings(lang);
-        final owned = services.entitlements;
-        Widget tile(IconData i, String title, {String? sub, VoidCallback? onTap, Widget? trailing, Key? key}) => RdRow(
-              rowKey: key,
-              art: Icon(i, color: p.button.first),
-              title: title,
-              sub: sub,
-              trailing: trailing,
-              onTap: onTap,
-            );
-        Widget product(String id, String title, String desc) {
-          final isOwned = owned.contains(id);
-          return tile(
-            id == Products.premium ? Icons.workspace_premium_rounded : Icons.block_rounded,
-            title,
-            sub: desc,
-            trailing: isOwned ? Text(core('owned'), style: TextStyle(color: p.accent, fontWeight: FontWeight.w800)) : null,
-            onTap: isOwned || !services.purchases.available ? null : () => services.buy(id),
-          );
-        }
-
-        return ListView(key: const ValueKey('rd-settings'), padding: const EdgeInsets.only(bottom: 24), children: [
-          RdTopBar(leading: _back(c), title: t.t('settings')),
-          tile(Icons.language_rounded, t.t('language'), sub: Strings.languageNames[lang] ?? lang, onTap: _pickLanguage),
-          tile(Icons.privacy_tip_rounded, t.t('ad_settings'), onTap: () async {
-            await services.ads.openPrivacyOptions();
-            if (!c.mounted) return;
-            await showRdDialog<void>(c,
-                design: d,
-                lang: lang,
-                builder: (dc) => RdDialog(
-                      key: const ValueKey('rd-consent-dialog'),
-                      art: const RdDialogArt(Icons.privacy_tip_rounded, color: Color(0xFF2E9E78)),
-                      title: t.t('consent_title'),
-                      actions: [
-                        RdDialogAction(t.t('accept_all'), kind: RdActionKind.primary, icon: Icons.check_rounded, onTap: () {
-                          services.setConsent(true);
-                          Navigator.pop(dc);
-                        }),
-                        RdDialogAction(t.t('essential_only'), icon: Icons.shield_outlined, onTap: () {
-                          services.setConsent(false);
-                          Navigator.pop(dc);
-                        }),
-                      ],
-                    ));
-          }),
-          tile(Icons.forum_rounded, fbTx(lang, 'Send feedback'),
-              key: const ValueKey('apps-feedback'),
-              onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
-          RdHeader(t.t('shop'), icon: Icons.storefront_rounded),
-          product(Products.removeAds, t.t('remove_ads'), t.t('remove_ads_desc')),
-          product(Products.premium, t.t('premium_pack'), t.t('premium_desc')),
-          tile(Icons.restore_rounded, t.t('restore_purchases'), onTap: services.purchases.available ? services.restore : null),
-          if (!services.purchases.available)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(t.t('store_unavailable'), style: TextStyle(color: p.sub)),
-            ),
-          RdHeader(t.t('privacy'), icon: Icons.shield_outlined),
-          tile(Icons.delete_forever_rounded, t.t('delete_data'), onTap: () async {
-            await _confirmDelete(c);
-            set(() {});
-          }),
-          tile(Icons.info_outline_rounded, t.t('about'), sub: config.localized(config.tagline, lang)),
-        ]);
-      }));
-    });
+  /// Profil istatistikleri: her biri ayrı ve gerçek bir değer (aynı değeri
+  /// iki kez gösteren kutu yok).
+  List<RdStat> get _realStats {
+    final out = <RdStat>[];
+    for (final s in d.stats) {
+      final k = switch (s) { RdStat.uses || RdStat.tools || RdStat.days || RdStat.favorites => s, _ => RdStat.uses };
+      if (!out.contains(k)) out.add(k);
+    }
+    return out;
   }
+
+  void _about() => showAboutDialog(
+        context: context,
+        applicationName: config.localized(config.title, lang),
+        applicationIcon: _scoped(const RdHubBadge(size: 48)),
+        children: [Text(config.localized(config.tagline, lang))],
+      );
+
+  /// Ayarlar (tek sayfa, yalnız ayar): dil, reklam tercihleri, geri
+  /// bildirim, verileri sil, hakkında. Mağaza ayrı ekrandır (Menü), gizlilik
+  /// metni Menü'dedir; iç içe "Tüm ayarlar" sayfası yok.
+  Widget _settingsPage() => _flowFrame(
+        pageKey: 'rd-flow-settings',
+        title: _ft('settings'),
+        rows: (c) => [
+          RdFlowRow(
+              rowKey: const ValueKey('rd-flow-lang'),
+              icon: Icons.language_rounded,
+              title: _ft('lang_pick'),
+              sub: Strings.languageNames[lang] ?? lang,
+              onTap: () => _push((c) => _flowLanguagePage())),
+          RdFlowRow(
+              rowKey: const ValueKey('rd-flow-prefs-row'),
+              icon: Icons.tune_rounded,
+              title: _ft('ad_prefs'),
+              sub: _ft('ad_prefs_sub'),
+              onTap: () => _push((c) => _flowPrefsPage())),
+          RdFlowRow(
+              rowKey: const ValueKey('apps-feedback'),
+              icon: Icons.forum_rounded,
+              title: _ft('feedback'),
+              sub: _ft('feedback_row'),
+              onTap: () => _push((c) => _flowFeedbackPage())),
+          RdFlowRow(
+              rowKey: const ValueKey('rd-flow-delete-row'),
+              icon: Icons.delete_forever_rounded,
+              title: _ft('delete'),
+              sub: _ft('delete_row'),
+              onTap: () => _push((c) => _flowDeletePage())),
+          RdFlowRow(
+              rowKey: const ValueKey('rd-flow-about'),
+              icon: Icons.info_outline_rounded,
+              title: core('about'),
+              sub: config.localized(config.tagline, lang),
+              onTap: _about),
+        ],
+      );
 
   Future<void> _pickLanguage() async {
     final picked = await showDialog<String>(
@@ -1363,6 +1295,9 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
     // Tasarımda karşılığı olmayan ekranlar (aynı tasarım diliyle çizilir).
     case 'settings':
       unawaited(s._push((c) => s._settingsPage()));
+      break;
+    case 'shop':
+      unawaited(s._push((c) => s._flowShopPage()));
       break;
     case 'history':
       unawaited(s._push((c) => s._historyPage()));

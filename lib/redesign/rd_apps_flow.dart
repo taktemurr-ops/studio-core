@@ -71,12 +71,8 @@ extension _RdAppFlow on _RdAppShellState {
         sub: _ft('full_catalog'),
         onTap: () => _push((c) => _flowCatalogPage()),
       ),
-      RdFlowRow(
-        rowKey: const ValueKey('rd-to-special'),
-        icon: Icons.south_rounded,
-        title: _ft('to_special'),
-        onTap: () => _push((c) => _flowAreasPage()),
-      ),
+      // "Merkeze özel alanlara in" yok: oradaki girişler (Son Açılanlar,
+      // Kategori filtresi) Koleksiyon ve Keşfet sekmelerini tekrar ediyordu.
     ];
   }
 
@@ -194,8 +190,6 @@ extension _RdAppFlow on _RdAppShellState {
     _setTab(0);
   }
 
-  bool _menuHas(Set<RdMenu> ms) => d.menu.any((m) => ms.contains(m.$1));
-
   void _toCollection(BuildContext c, RdTab tab) {
     Navigator.of(c).popUntil((r) => r.isFirst);
     _rdSet(() {
@@ -209,24 +203,12 @@ extension _RdAppFlow on _RdAppShellState {
     _setTab(1);
   }
 
-  void _toProfile(BuildContext c) {
-    Navigator.of(c).popUntil((r) => r.isFirst);
-    _setTab(3);
-  }
-
   Widget _flowMenuPage() => _flowFrame(
         pageKey: 'rd-flow-menu-page',
         title: _ft('menu'),
         sub: _ft('menu_sub'),
         menu: false,
         rows: (c) => [
-          RdFlowRow(
-              rowKey: const ValueKey('rd-fm-settings'),
-              icon: Icons.settings_rounded,
-              image: d.appArt?.icons['m:settings'],
-              title: _ft('settings'),
-              sub: _ft('settings_row'),
-              onTap: () => _push((c) => _flowSettingsPage())),
           RdFlowRow(
               rowKey: const ValueKey('rd-fm-shop'),
               icon: Icons.storefront_rounded,
@@ -243,74 +225,7 @@ extension _RdAppFlow on _RdAppShellState {
         ],
       );
 
-  /// Profil sekmesindeki referans satırları.
-  List<Widget> _flowProfileRows() => [
-        // Profildeki tasarım menüsünde aynı hedef varsa satır tekrarlanmaz.
-        if (!_menuHas({RdMenu.settings, RdMenu.sound, RdMenu.notifications, RdMenu.theme}))
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-settings'),
-            icon: Icons.settings_rounded,
-            title: _ft('settings'),
-            sub: _ft('settings_profile'),
-            onTap: () => _push((c) => _flowSettingsPage())),
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-shop'),
-            icon: Icons.storefront_rounded,
-            title: _ft('shop'),
-            sub: _ft('shop_profile'),
-            onTap: () => _push((c) => _flowShopPage())),
-        if (!_menuHas({RdMenu.privacy}))
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-privacy'),
-            icon: Icons.shield_rounded,
-            title: _ft('privacy'),
-            sub: _ft('privacy_profile'),
-            onTap: () => _push((c) => _flowPrivacyPage())),
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-ads'),
-            icon: Icons.tune_rounded,
-            title: _ft('ad_prefs'),
-            sub: _ft('ad_prefs_sub'),
-            onTap: () => _push((c) => _flowPrefsPage())),
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-feedback'),
-            icon: Icons.forum_rounded,
-            title: _ft('feedback'),
-            sub: _ft('feedback_row'),
-            onTap: () => _push((c) => _flowFeedbackPage())),
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-delete'),
-            icon: Icons.delete_forever_rounded,
-            title: _ft('delete'),
-            sub: _ft('delete_row'),
-            onTap: () => _push((c) => _flowDeletePage())),
-      ];
-
-  Widget _flowSettingsPage() => _flowFrame(
-        pageKey: 'rd-flow-settings',
-        title: _ft('settings'),
-        sub: _ft('settings_sub'),
-        rows: (c) => [
-          RdFlowRow(
-              rowKey: const ValueKey('rd-flow-lang'),
-              icon: Icons.language_rounded,
-              title: _ft('lang_pick'),
-              sub: '${_ft('lang_list')} · ${Strings.languageNames[lang] ?? lang}',
-              onTap: () => _push((c) => _flowLanguagePage())),
-          RdFlowRow(
-              rowKey: const ValueKey('rd-flow-privacy-row'),
-              icon: Icons.shield_rounded,
-              title: _ft('privacy'),
-              sub: _ft('privacy_row'),
-              onTap: () => _push((c) => _flowPrivacyPage())),
-          RdFlowRow(
-              rowKey: const ValueKey('rd-flow-all-settings'),
-              icon: Icons.settings_rounded,
-              title: _ft('all_settings'),
-              onTap: () => _push((c) => _settingsPage())),
-          RdFlowRow(rowKey: const ValueKey('rd-flow-back-profile'), icon: Icons.person_rounded, title: _ft('back_profile'), onTap: () => _toProfile(c)),
-        ],
-      );
+  Widget _flowSettingsPage() => _settingsPage();
 
   Widget _flowLanguagePage() => _flowFrame(
         pageKey: 'rd-flow-language',
@@ -332,34 +247,57 @@ extension _RdAppFlow on _RdAppShellState {
         ),
       );
 
-  Widget _flowShopPage() => StatefulBuilder(builder: (c, set) {
+  /// Mağaza (Ayarlar'dan ayrı): reklamları kaldır, premium paket ve
+  /// satın alımları geri yükleme. Fiyatlar mağazanın yerel fiyatıdır; mağaza
+  /// bazı ürünleri bulamazsa yalnız bulunanlar gösterilir, hiçbiri yoksa
+  /// nedeni yazılır.
+  Widget _flowShopPage() => ValueListenableBuilder<int>(
+      valueListenable: services.changes,
+      builder: (c, _, __) {
         final t = Strings(lang);
-        Widget product(String id, String title, String desc) {
-          final owned = services.entitlements.contains(id);
+        final owned = services.entitlements;
+        final ready = services.purchases.available;
+        final prices = {for (final pr in services.purchases.products) pr.id: pr.price};
+        final ids = [
+          for (final id in const [Products.removeAds, Products.premium])
+            if (!ready || prices.isEmpty || prices.containsKey(id) || owned.contains(id)) id,
+        ];
+        Widget product(String id) {
+          final isOwned = owned.contains(id);
+          final price = prices[id];
           return RdFlowRow(
             rowKey: ValueKey('rd-flow-product-$id'),
             icon: id == Products.premium ? Icons.workspace_premium_rounded : Icons.block_rounded,
-            title: title,
-            sub: desc,
-            trailing: owned ? Text(core('owned'), style: TextStyle(color: p.accent, fontWeight: FontWeight.w800)) : null,
-            onTap: owned || !services.purchases.available ? null : () => services.buy(id),
+            title: t.t(id == Products.premium ? 'premium_pack' : 'remove_ads'),
+            sub: appTx(id == Products.premium ? 'shop_premium_desc' : 'shop_remove_ads_desc', lang),
+            trailing: isOwned
+                ? Text(core('owned'), style: TextStyle(color: p.accent, fontWeight: FontWeight.w800))
+                : price != null
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: LinearGradient(colors: p.button)),
+                        child: Text(price, style: TextStyle(color: p.onButton, fontWeight: FontWeight.w900)),
+                      )
+                    : const SizedBox.shrink(),
+            onTap: isOwned || price == null ? null : () => services.buy(id),
           );
         }
 
         return _flowFrame(
           pageKey: 'rd-flow-shop',
           title: _ft('shop'),
-          sub: _ft('shop_sub'),
           rows: (c) => [
-            product(Products.removeAds, t.t('remove_ads'), t.t('remove_ads_desc')),
-            product(Products.premium, t.t('premium_pack'), t.t('premium_desc')),
+            for (final id in ids) product(id),
+            if (!ready || prices.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                child: Text(ready ? appTx('shop_no_products', lang) : t.t('store_unavailable'), style: TextStyle(color: p.sub)),
+              ),
             RdFlowRow(
                 rowKey: const ValueKey('rd-flow-restore'),
                 icon: Icons.restore_rounded,
                 title: _ft('restore'),
-                sub: _ft('results_conn'),
                 onTap: () => _push((c) => _flowRestorePage())),
-            RdFlowRow(rowKey: const ValueKey('rd-flow-shop-profile'), icon: Icons.person_rounded, title: _ft('back_profile'), onTap: () => _toProfile(c)),
           ],
         );
       });
@@ -411,7 +349,6 @@ extension _RdAppFlow on _RdAppShellState {
             ]),
           ),
           RdFlowRow(rowKey: const ValueKey('rd-flow-restore-retry'), icon: Icons.refresh_rounded, title: _ft('retry'), onTap: state == 0 ? null : run),
-          RdFlowRow(rowKey: const ValueKey('rd-flow-restore-profile'), icon: Icons.person_rounded, title: _ft('back_profile'), onTap: () => _toProfile(c)),
         ],
       );
     });
@@ -483,7 +420,6 @@ extension _RdAppFlow on _RdAppShellState {
               title: _ft('send_feedback'),
               sub: _ft('feedback_row'),
               onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
-          RdFlowRow(rowKey: const ValueKey('rd-flow-feedback-profile'), icon: Icons.person_rounded, title: _ft('back_profile'), onTap: () => _toProfile(c)),
         ],
       );
 
@@ -507,8 +443,7 @@ extension _RdAppFlow on _RdAppShellState {
                     final after = _log.length + services.favorites.length + services.recents.length;
                     if (after < before || after == 0) set(() => deleted = true);
                   }),
-            ] else
-              RdFlowRow(rowKey: const ValueKey('rd-flow-delete-profile'), icon: Icons.person_rounded, title: _ft('back_profile'), onTap: () => _toProfile(c)),
+            ],
           ],
         ));
   }

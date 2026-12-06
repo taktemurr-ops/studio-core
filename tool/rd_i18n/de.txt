@@ -588,3 +588,4 @@ Jetzt spielen
 Ressourcen
 Wachstum
 Feldzüge
+Nutzer

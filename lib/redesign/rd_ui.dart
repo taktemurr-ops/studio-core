@@ -257,10 +257,14 @@ class RdIconBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
     final light = p.lightBg;
-    return Tooltip(
+    // Pasif düğme soluk çizilir (dokunulabilir görünüp bir şey yapmayan düğme yok).
+    return Opacity(
+      opacity: onTap == null ? 0.35 : 1,
+      child: Tooltip(
       message: tooltip,
       child: Semantics(
         button: true,
+        enabled: onTap != null,
         label: tooltip,
         child: InkResponse(
           onTap: onTap,
@@ -283,6 +287,7 @@ class RdIconBtn extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -824,7 +829,8 @@ class RdRow extends StatelessWidget {
           ]),
         ),
         if (trailing != null) const SizedBox(width: 8),
-        trailing ?? Icon(Icons.chevron_right_rounded, color: p.cardText.withValues(alpha: 0.85), size: 28),
+        // Dokunulamayan satırda ok yok (gezinme varmış gibi görünmesin).
+        trailing ?? (onTap == null ? const SizedBox.shrink() : Icon(Icons.chevron_right_rounded, color: p.cardText.withValues(alpha: 0.85), size: 28)),
       ]),
     );
   }

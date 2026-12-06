@@ -588,3 +588,4 @@ Jogar agora
 Recursos
 Crescimento
 Campanhas
+Usuário

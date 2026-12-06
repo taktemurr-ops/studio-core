@@ -588,3 +588,4 @@ Spill nå
 Ressurser
 Vekst
 Felttog
+Bruker

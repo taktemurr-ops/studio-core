@@ -245,9 +245,28 @@ extension _RdGameFlow on _RdGameShellState {
 
   // ------------------------------------------------------------ özel alanlar
 
+  /// Merkeze özel alanlar: her hedefe tek yol. Menü'de (Günün Bulmacası,
+  /// Aile Turnuvası, Sıralama), ana sayfada (tüm oyunlar, öne çıkan oyun)
+  /// ya da ana sayfanın zil düğmesinde (merkeze özel ekran) zaten olan
+  /// hedefler burada tekrarlanmaz; aynı sayfaya giden iki alan tek kalır.
   List<String> _flowAreas() {
-    final out = [...?_kRdHubAreas[hub.hubId]];
-    if (kids) out.removeWhere((a) => a == 'score_rank');
+    String target(String a) => switch (a) {
+          'progress' || 'mind_stats' => 'progress',
+          'daily' => 'menu',
+          'family' => 'menu',
+          'score_rank' => 'menu',
+          'quiz_cats' => 'home',
+          'play_now' => 'home',
+          'weekly' => 'missions',
+          'reward' => 'reward',
+          'parent' => 'parent',
+          _ => 'special',
+        };
+    final seen = <String>{'menu', 'home', if (_topIcons.contains(RdTop.bell)) 'special', if (_topIcons.contains(RdTop.bell) && d.special == RdSpecial.missions) 'missions'};
+    final out = <String>[];
+    for (final a in _kRdHubAreas[hub.hubId] ?? const <String>[]) {
+      if (seen.add(target(a))) out.add(a);
+    }
     return out;
   }
 
@@ -351,60 +370,14 @@ extension _RdGameFlow on _RdGameShellState {
               sub: _ft('ranking_row'),
               onTap: () => _push((c) => _flowRankingPage())),
           RdFlowRow(
-              rowKey: const ValueKey('rd-fm-settings'),
-              icon: Icons.settings_rounded,
-              image: _pack?.icon(_flowIcon('settings')),
-              title: _ft('settings'),
-              sub: _ft('settings_row'),
-              onTap: _flowOpenSettings),
-          RdFlowRow(
               rowKey: const ValueKey('rd-fm-shop'),
               icon: Icons.storefront_rounded,
               image: _pack?.icon(_flowIcon('shop')),
               title: _ft('shop'),
               sub: _ft('shop_row'),
-              onTap: () => _push((c) => _flowShopPage())),
-          RdFlowRow(
-              rowKey: const ValueKey('rd-fm-privacy'),
-              icon: Icons.shield_rounded,
-              image: _pack?.icon(_flowIcon('privacy')),
-              title: _ft('privacy'),
-              sub: _ft('privacy_row'),
-              onTap: () => _push((c) => _flowPrivacyPage())),
+              onTap: _openShop),
         ],
       );
-
-  /// Profil sekmesindeki referans satırları (Ayarlar, Mağaza, Gizlilik).
-  bool _menuHas(Set<RdMenu> ms) => d.menu.any((m) => ms.contains(m.$1));
-
-  /// Tasarım menüsünde aynı hedef (ayarlar / gizlilik) varsa satır tekrarlanmaz.
-  List<Widget> _flowProfileRows() => [
-        if (!_menuHas({RdMenu.settings, RdMenu.sound, RdMenu.notifications}))
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-settings'),
-            icon: Icons.settings_rounded,
-            title: _ft('settings'),
-            sub: _ft('settings_profile'),
-            onTap: _flowOpenSettings),
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-shop'),
-            icon: Icons.storefront_rounded,
-            title: _ft('shop'),
-            sub: _ft('shop_profile'),
-            onTap: () => _push((c) => _flowShopPage())),
-        if (!_menuHas({RdMenu.privacy}))
-        RdFlowRow(
-            rowKey: const ValueKey('rd-fp-privacy'),
-            icon: Icons.shield_rounded,
-            title: _ft('privacy'),
-            sub: _ft('privacy_profile'),
-            onTap: () => _push((c) => _flowPrivacyPage())),
-      ];
-
-  void _toProfile(BuildContext c) {
-    Navigator.of(c).popUntil((r) => r.isFirst);
-    _rdSet(() => _tab = 3);
-  }
 
   void _toHome(BuildContext c) {
     Navigator.of(c).popUntil((r) => r.isFirst);
@@ -650,11 +623,6 @@ extension _RdGameFlow on _RdGameShellState {
               title: _ft('all_settings'),
               sub: _ft('all_settings_sub'),
               onTap: () => _withAnchor((a) => _gamePage(a, const SettingsScreen()))),
-          RdFlowRow(
-              rowKey: const ValueKey('rd-flow-back-profile'),
-              icon: Icons.person_rounded,
-              title: _ft('back_profile'),
-              onTap: () => _toProfile(c)),
         ],
       );
 
@@ -704,11 +672,6 @@ extension _RdGameFlow on _RdGameShellState {
                 if (a != null && !await parentalGate(context, a)) return;
                 if (mounted) await _push((c) => _flowRestorePage());
               }),
-          RdFlowRow(
-              rowKey: const ValueKey('rd-flow-shop-profile'),
-              icon: Icons.person_rounded,
-              title: _ft('back_profile'),
-              onTap: () => _toProfile(c)),
         ],
       );
 
@@ -761,7 +724,6 @@ extension _RdGameFlow on _RdGameShellState {
             ]),
           ),
           RdFlowRow(rowKey: const ValueKey('rd-flow-restore-retry'), icon: Icons.refresh_rounded, title: _ft('retry'), onTap: state == 0 ? null : run),
-          RdFlowRow(rowKey: const ValueKey('rd-flow-restore-profile'), icon: Icons.person_rounded, title: _ft('back_profile'), onTap: () => _toProfile(c)),
         ],
       );
     });
@@ -847,24 +809,19 @@ extension _RdGameFlow on _RdGameShellState {
         rows: (c) => [
           for (final ctl in rdControlsFor(hub.localized(g.title, 'tr'), g.gameId))
             RdFlowRow(icon: ctl.icon, title: ctl.label.of(lang), trailing: const SizedBox.shrink()),
+          if (g.tutorial.isNotEmpty)
+            RdFlowRow(
+                rowKey: const ValueKey('rd-flow-setup-tutorial'),
+                icon: Icons.menu_book_rounded,
+                title: rx.core('how_to_play'),
+                onTap: () async {
+                  final a = await widget.services.stateFor(g);
+                  if (c.mounted) await showTutorial(c, a);
+                }),
           RdFlowButton(_ft('continue'), primary: true, buttonKey: const ValueKey('rd-flow-setup-continue'), onTap: () => _push((c) => _selectPage(g))),
-          RdFlowButton(_ft('back_catalog'), buttonKey: const ValueKey('rd-flow-setup-catalog'), onTap: () {
-            Navigator.of(c).popUntil((r) => r.isFirst);
-            _push((c) => _flowCatalogPage());
-          }),
         ],
       );
 
-  Widget _flowSetupButton(GameConfig g) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-        child: RdButton(_ft('review_controls'),
-            icon: Icons.sports_esports_rounded,
-            secondary: true,
-            height: 46,
-            fontSize: 16,
-            buttonKey: const ValueKey('rd-detail-controls'),
-            onTap: () => _push((c) => _flowSetupPage(g))),
-      );
 }
 
 /// Test ve ekran görüntüsü için akış ekranlarını açar.

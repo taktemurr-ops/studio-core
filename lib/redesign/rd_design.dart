@@ -1411,11 +1411,8 @@ const List<RdDesign> _designs = [
     icon: Icons.shield_rounded,
     iconColor: Color(0xFFFFC83A),
     splashSub: T('Strateji ve Roguelike Merkezi', 'Strategy & Roguelike Hub'),
-    splashBoxes: [
-      RdBox(Icons.menu_book_rounded, T('Rehber', 'Guide')),
-      RdBox(Icons.emoji_events_rounded, _tAch),
-      RdBox(Icons.settings_rounded, _tSettings),
-    ],
+    // Giriş ekranında menü gibi görünüp bir şey yapmayan kutular (Rehber,
+    // Başarımlar, Ayarlar) yok.
     title: RdTitle.home,
     explore: RdExplore.list,
     chips: [RdChip(T('Roguelike', 'Roguelike'), 0), RdChip(T('Strateji', 'Strategy'), 1), RdChip(T('Kur', 'Build'), 2)],

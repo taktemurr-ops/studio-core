@@ -141,6 +141,8 @@ class AppServices {
       try {
         await purchases.init(_onPurchase);
       } catch (_) {/* mağaza olmadan da çalışır */}
+      // Mağaza bağlantısı ve yerel fiyatlar geldi: mağaza ekranı yenilenir.
+      _changed();
     }
   }
 

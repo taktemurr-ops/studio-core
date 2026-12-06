@@ -588,3 +588,4 @@ Spil nu
 Ressourcer
 Vækst
 Felttog
+Bruger
