@@ -1149,6 +1149,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     ]);
   }
 
+  /// İki satırlık kahraman başlığı: en uzun sözcük satıra sığacak boyut.
+  static double _wrapSize(String title, double? width) {
+    if (width == null) return 34;
+    final longest = title.split(' ').fold<int>(1, (a, w) => math.max(a, w.length));
+    return (width / (longest * 0.72)).clamp(22.0, 34.0);
+  }
+
   Widget _kitHero(RdKit k, GameConfig g) {
     final ts = MediaQuery.textScalerOf(context).scale(1);
     // heroArt tanımlıysa kart görselin oranındadır ve yazı, çizimin başladığı
@@ -1195,7 +1202,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                         children: [
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         textBox(k.heroWrap
-                            ? RdDisplayText(_title(g), size: 34, maxLines: 2)
+                            ? RdDisplayText(_title(g), size: _wrapSize(_title(g), textW), maxLines: 2)
                             : FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
