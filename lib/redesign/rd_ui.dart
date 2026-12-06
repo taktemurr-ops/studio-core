@@ -53,7 +53,6 @@ class RdTx {
     'medium_d': T('Dengeli zorluk', 'Balanced difficulty'),
     'hard_d': T('Gerçek meydan okuma', 'A real challenge'),
     'standard_d': T('Uyarlanır zorluk', 'Adaptive difficulty'),
-    'medium_d': T('Dengeli zorluk', 'Balanced difficulty'),
     'classic_n': T('Klasik {0}', 'Classic {0}'),
     'draw_n': T('{0} Kart Çek', 'Draw {0}'),
     'mode_for': T('{0} için oyun modunu seç', 'Choose the game mode for {0}'),
