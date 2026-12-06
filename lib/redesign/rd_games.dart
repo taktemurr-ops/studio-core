@@ -203,6 +203,7 @@ extension _RdKitSplash on RdSplashPage {
   /// simgeleri, kart yelpazesi + fişler, parlak "Başla".
   Widget _kitSplash(BuildContext context, RdKit k, RdTx rx) {
     final p = RdScope.p(context);
+    final d = RdScope.d(context);
     final words = title.split(' ');
     final split = (words.length / 2).ceil();
     final line1 = words.take(split).join(' ');
@@ -219,7 +220,7 @@ extension _RdKitSplash on RdSplashPage {
                   gradient: RadialGradient(
                     center: const Alignment(0, -0.45),
                     radius: 0.9,
-                    colors: [const Color(0xFF3FCB6E).withValues(alpha: 0.35), Colors.transparent],
+                    colors: [k.glow.withValues(alpha: 0.35), Colors.transparent],
                   ),
                 ),
               ),
@@ -254,7 +255,16 @@ extension _RdKitSplash on RdSplashPage {
                             ),
                           ),
                         ),
-                        Transform.translate(offset: Offset(0, -logo * 0.1), child: RdKitImage(k.suits, width: w * 0.42, height: w * 0.09)),
+                        if (k.suits != null)
+                          Transform.translate(offset: Offset(0, -logo * 0.1), child: RdKitImage(k.suits!, width: w * 0.42, height: w * 0.09))
+                        else if (d.splashSub.of(rx.lang).isNotEmpty)
+                          Transform.translate(
+                            offset: Offset(0, -logo * 0.08),
+                            child: Text(d.splashSub.of(rx.lang),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700, height: 1.25,
+                                    shadows: [Shadow(blurRadius: 8, color: Color(0xAA000000))])),
+                          ),
                       ]),
                       RdKitImage(k.splashHero, width: w * 0.96, height: math.min(w * 0.82, h * 0.34)),
                       Column(children: [
@@ -984,7 +994,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     final hero = feat.isNotEmpty ? feat.first : null;
     final rest = feat.skip(1).toList();
     final grid = rest.take(4).toList();
-    final wide = rest.length > 4 ? rest[4] : null;
+    final wide = d.home == RdHome.grid4wide && rest.length > 4 ? rest[4] : null;
     return ListView(key: const ValueKey('rd-home'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
         leading: RdKitIcon(k.icon('spade'), Icons.style_rounded, size: 40),
@@ -1014,7 +1024,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
-              BoxShadow(color: const Color(0xFF5CFF8A).withValues(alpha: 0.25), blurRadius: 18),
+              BoxShadow(color: k.heroGlow.withValues(alpha: 0.25), blurRadius: 18),
               BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 6)),
             ],
           ),
@@ -1381,7 +1391,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             Center(child: RdDisplayText(_title(g), size: 40, align: TextAlign.center, maxLines: 1)),
             const SizedBox(height: 4),
             Text(k.taglines[g.gameId]?.of(lang) ?? _tagline(g),
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 17, fontWeight: FontWeight.w600)),
             if (preview != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
@@ -1398,6 +1408,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
               child: RdGlossButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _push((c) => _selectPage(g))),
             ),
+            if (k.detailBoxes)
+              RdBoxRow([
+                for (final b in d.detailBoxes)
+                  RdBoxTile(icon: b.icon, label: b.label.of(lang), iconColor: b.color, onTap: () => _detailAct(c, g, b.act)),
+              ]),
           ]);
         }),
       );
@@ -1605,10 +1620,18 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       final mm = (r.seconds ~/ 60).toString().padLeft(2, '0');
       final ss = (r.seconds % 60).toString().padLeft(2, '0');
       final w = MediaQuery.sizeOf(c).width;
+      final score = MaterialLocalizations.of(c).formatDecimal(r.score);
       final rows = <(String?, IconData, String, String)>[
-        (k.icon('time'), Icons.timer_rounded, rx.t('time'), '$mm:$ss'),
-        (k.icon('moves'), Icons.swap_horiz_rounded, rx.t('moves'), '${r.moves}'),
-        if (r.score > 0) (k.icon('points'), Icons.star_rounded, rx.t('score'), MaterialLocalizations.of(c).formatDecimal(r.score)) else (k.icon('points'), Icons.star_rounded, rx.t('stars'), '${r.stars}'),
+        for (final key in k.resultRows)
+          (switch (key) {
+            'time' => (k.icon('time'), Icons.timer_rounded, rx.t('time'), '$mm:$ss'),
+            'moves' => (k.icon('moves'), Icons.swap_horiz_rounded, rx.t('moves'), '${r.moves}'),
+            'stars' => (k.icon('points'), Icons.star_rounded, rx.t('stars'), '${r.stars}'),
+            'score' => (k.icon('score') ?? k.icon('points'), Icons.bolt_rounded, rx.t('score'), score),
+            _ => r.score > 0
+                ? (k.icon('points'), Icons.star_rounded, rx.t('score'), score)
+                : (k.icon('points'), Icons.star_rounded, rx.t('stars'), '${r.stars}'),
+          }),
       ];
       return ListView(key: const ValueKey('rd-result'), padding: const EdgeInsets.only(bottom: 20), children: [
         Padding(
@@ -1620,7 +1643,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF0E4A25),
+                color: k.deep,
                 border: Border.all(color: const Color(0xFFFFD86A), width: 1.5),
               ),
               child: RdKitIcon(k.icon('spade'), Icons.style_rounded, size: 28),
@@ -1632,8 +1655,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         Center(child: RdKitImage(k.trophy, width: w * 0.98, height: w * 0.78)),
         Transform.translate(offset: const Offset(0, -18), child: _goldRibbon(banner, w)),
         Text(r.won ? rx.t('game_done') : rx.t('try_again_d'),
-            textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+            textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 17, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
+        if (k.resultBoxes)
+          RdBoxRow([
+            for (final row in rows) RdBoxTile(icon: row.$2, label: row.$3, value: row.$4, iconColor: p.button.first),
+          ])
+        else
         RdCard(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Column(children: [
@@ -1644,8 +1672,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 child: Row(children: [
                   RdKitIcon(rows[i].$1, rows[i].$2, size: 30),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(rows[i].$3, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600))),
-                  Text(rows[i].$4, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                  Expanded(child: Text(rows[i].$3, style: TextStyle(color: p.cardText, fontSize: 18, fontWeight: FontWeight.w600))),
+                  Text(rows[i].$4, style: TextStyle(color: p.cardText, fontSize: 20, fontWeight: FontWeight.w800)),
                 ]),
               ),
             ],
@@ -1669,6 +1697,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   /// Altın kurdele (iki uçlu bant) ve üstünde koyu italik yazı.
   Widget _goldRibbon(String text, double w) {
+    final gl = d.kit?.gloss;
     return SizedBox(
       height: 78,
       child: Stack(alignment: Alignment.center, children: [
@@ -1682,7 +1711,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 height: 46,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
-                  gradient: const LinearGradient(colors: [Color(0xFF9A6A0A), Color(0xFFD99A12)]),
+                  gradient: LinearGradient(
+                      colors: gl == null
+                          ? const [Color(0xFF9A6A0A), Color(0xFFD99A12)]
+                          : [Color.lerp(gl[3], Colors.black, 0.35)!, gl[3]]),
                 ),
               ),
             ),
@@ -1693,20 +1725,20 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFF0A0), Color(0xFFFFCC33), Color(0xFFE09A0C)],
+              colors: gl == null ? const [Color(0xFFFFF0A0), Color(0xFFFFCC33), Color(0xFFE09A0C)] : [gl[0], gl[1], gl[3]],
             ),
-            border: Border.all(color: const Color(0xFFFFF6C8), width: 1.5),
+            border: Border.all(color: gl == null ? const Color(0xFFFFF6C8) : Color.lerp(gl[0], Colors.white, 0.5)!, width: 1.5),
             boxShadow: [
-              BoxShadow(color: const Color(0xFFFFC83A).withValues(alpha: 0.5), blurRadius: 18),
+              BoxShadow(color: (gl == null ? const Color(0xFFFFC83A) : gl[1]).withValues(alpha: 0.5), blurRadius: 18),
               BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 8, offset: const Offset(0, 4)),
             ],
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: FittedBox(fit: BoxFit.scaleDown, child: RdDisplayText(text, size: 38, color: const Color(0xFF3A2400), maxLines: 1)),
+            child: FittedBox(fit: BoxFit.scaleDown, child: RdDisplayText(text, size: 38, color: d.kit?.onGloss ?? const Color(0xFF3A2400), maxLines: 1)),
           ),
         ),
       ]),
@@ -1961,7 +1993,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               ]),
             ),
             Text(g != null ? rx.t('daily_sub', [_title(g)]) : (d.specialSub?.of(lang) ?? ''),
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
+                textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 16, fontWeight: FontWeight.w500)),
             Center(child: RdKitImage(k.calendar, width: w * 0.86, height: w * 0.62)),
             RdCard(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
@@ -1969,9 +2001,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 Row(children: [
                   RdKitIcon(k.icon('spade'), Icons.style_rounded, size: 34),
                   const SizedBox(width: 10),
-                  Expanded(child: RdDisplayText(rx.t('todays_deal'), size: 25, maxLines: 1)),
+                  Expanded(child: RdDisplayText(rx.t('todays_deal'), size: 25, maxLines: 1, color: p.cardText)),
                 ]),
-                Divider(height: 18, color: Colors.white.withValues(alpha: 0.12)),
+                Divider(height: 18, color: p.cardText.withValues(alpha: 0.12)),
                 for (final row in [
                   (k.icon('gift'), Icons.card_giftcard_rounded, rx.t('special_deal')),
                   (k.icon('target'), Icons.track_changes_rounded, rx.t('daily_challenge')),
@@ -1982,7 +2014,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                     child: Row(children: [
                       RdKitIcon(row.$1, row.$2, size: 30),
                       const SizedBox(width: 14),
-                      Expanded(child: Text(row.$3, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500))),
+                      Expanded(child: Text(row.$3, style: TextStyle(color: p.cardText, fontSize: 18, fontWeight: FontWeight.w500))),
                     ]),
                   ),
               ]),
@@ -2006,7 +2038,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 Row(children: [
                   RdKitIcon(k.icon('flame'), Icons.local_fire_department_rounded, size: 32),
                   const SizedBox(width: 8),
-                  Text(rx.t('daily_streak'), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700)),
+                  Text(rx.t('daily_streak'), style: TextStyle(color: p.cardText, fontSize: 19, fontWeight: FontWeight.w700)),
                 ]),
                 const SizedBox(height: 12),
                 RdStreak(days),
@@ -2622,7 +2654,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const RadialGradient(colors: [Color(0xFF1E7A3E), Color(0xFF0A3A1C)]),
+                gradient: RadialGradient(colors: k.emblem),
                 border: Border.all(color: const Color(0xFFFFD86A), width: 4),
                 boxShadow: [BoxShadow(color: const Color(0xFFFFC83A).withValues(alpha: 0.5), blurRadius: 16)],
               ),
@@ -2643,16 +2675,20 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             ),
             child: Column(children: [
               Row(children: [
-                Expanded(child: Text(rx.t('progress'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700))),
+                Expanded(child: Text(rx.t('progress'), style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700))),
                 Text(a == null ? '%${(prog * 100).round()}' : rx.t('player_level', [a.session.playerLevel]),
-                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
               ]),
               const SizedBox(height: 8),
-              RdBar(lvProg, color: const Color(0xFF3BE07A), height: 14),
+              RdBar(lvProg, color: k.bar, height: 14),
             ]),
           ),
         ]),
       ),
+      if (k.profileStats)
+        RdBoxRow([
+          for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
+        ]),
       RdHeader(const T('Oyun Geçmişi', 'Play History').of(lang), icon: Icons.history_rounded),
       if (rec.isEmpty)
         RdEmpty(rx.t('empty_recent'), icon: Icons.history_rounded)
@@ -2661,14 +2697,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Column(children: [
             for (var i = 0; i < math.min(3, rec.length); i++) ...[
-              if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
+              if (i > 0) Divider(height: 1, color: p.cardText.withValues(alpha: 0.1)),
               ListTile(
                 dense: true,
                 leading: k.icon('g:${rec[i].gameId}') != null
                     ? RdKitIcon(k.icon('g:${rec[i].gameId}'), Icons.style_rounded, size: 34)
                     : _art(rec[i], 34, radius: 8),
-                title: Text(_title(rec[i]), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                title: Text(_title(rec[i]), style: TextStyle(color: p.cardText, fontSize: 17, fontWeight: FontWeight.w700)),
+                trailing: Icon(Icons.chevron_right_rounded, color: p.cardText),
                 onTap: () => _push((c) => _detailPage(rec[i])),
               ),
             ],
@@ -2681,7 +2717,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   /// Profilin "Diğer" bölümü (tasarımda olmayan ama uygulamada olan
   /// özellikler). Zengin paketli merkezde profilin dişli düğmesiyle açılır.
   List<Widget> _profileExtras() => [
-      if (d.kit != null)
+      if (d.kit != null && !d.kit!.profileStats)
         RdBoxRow([
           for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s)),
         ]),
@@ -2824,13 +2860,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Column(children: [
             for (var i = 0; i < d.menu.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
+              if (i > 0) Divider(height: 1, color: p.cardText.withValues(alpha: 0.1)),
               ListTile(
                 key: ValueKey('rd-menu-${d.menu[i].$1.name}'),
                 leading: Icon(_menuIcon(d.menu[i].$1),
-                    color: const [Colors.white, Color(0xFFFFD9A0), Color(0xFFFFC83A)][i % 3], size: 30),
-                title: Text(d.menu[i].$2.of(lang), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w600)),
-                trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                    color: p.lightCard ? p.button.last : const [Colors.white, Color(0xFFFFD9A0), Color(0xFFFFC83A)][i % 3], size: 30),
+                title: Text(d.menu[i].$2.of(lang), style: TextStyle(color: p.cardText, fontSize: 19, fontWeight: FontWeight.w600)),
+                trailing: Icon(Icons.chevron_right_rounded, color: p.cardText),
                 onTap: () => _menu(d.menu[i].$1),
               ),
             ],
@@ -3068,7 +3104,7 @@ class _RdSelectState extends State<_RdSelect> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF0E4A25),
+                    color: kit.deep,
                     border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.5),
                   ),
                   child: RdKitIcon(kit.icon('spade'), Icons.style_rounded, size: 40),

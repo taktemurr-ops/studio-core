@@ -365,8 +365,12 @@ class RdKit {
   /// Giriş ekranı büyük başlığının yazı tipi (ör. ağır italik serifli).
   final String? titleFont;
 
-  /// Giriş amblemi, giriş kahramanı, takım simgeleri şeridi.
-  final String logo, splashHero, suits;
+  /// Giriş amblemi, giriş kahramanı.
+  final String logo, splashHero;
+
+  /// Giriş başlığının altındaki süs şeridi (ör. kart takımları); yoksa
+  /// merkezin giriş alt başlığı yazılır.
+  final String? suits;
 
   /// Ana sayfa kahraman kartı görseli (öne çıkan oyun) ve kısa tanıtımı.
   final String homeHero;
@@ -396,12 +400,36 @@ class RdKit {
   /// calendar, flame, time, moves, points, history.
   final Map<String, String> icons;
 
+  /// Kit renkleri (varsayılanlar Kart pilotunun yeşil-altın tonlarıdır):
+  /// giriş ışıması, kahraman kartı ışıması, küçük amblem zemini, profil
+  /// amblemi zemini, ilerleme çubuğu.
+  final Color glow, heroGlow, deep, bar;
+  final List<Color> emblem;
+
+  /// Parlak düğme ve kurdele degradesi (4 renk, yukarıdan aşağı) ve yazı
+  /// rengi; null ise altın.
+  final List<Color>? gloss;
+  final Color? onGloss;
+
+  /// Detayda "Oyna"nın altında bilgi kutuları (tasarımdaki 3-4 kutu).
+  final bool detailBoxes;
+
+  /// Sonuçta satır listesi yerine yan yana kutular.
+  final bool resultBoxes;
+
+  /// Sonuç satırları/kutuları: time, moves, points (puan ya da yıldız),
+  /// stars, score.
+  final List<String> resultRows;
+
+  /// Profilde istatistik kutuları (d.stats).
+  final bool profileStats;
+
   const RdKit({
     this.font,
     this.titleFont,
     required this.logo,
     required this.splashHero,
-    required this.suits,
+    this.suits,
     required this.homeHero,
     this.heroSub,
     required this.trophy,
@@ -414,6 +442,17 @@ class RdKit {
     this.abouts = const {},
     this.homeGames = const [],
     this.icons = const {},
+    this.glow = const Color(0xFF3FCB6E),
+    this.heroGlow = const Color(0xFF5CFF8A),
+    this.deep = const Color(0xFF0E4A25),
+    this.bar = const Color(0xFF3BE07A),
+    this.emblem = const [Color(0xFF1E7A3E), Color(0xFF0A3A1C)],
+    this.gloss,
+    this.onGloss,
+    this.detailBoxes = false,
+    this.resultBoxes = false,
+    this.resultRows = const ['time', 'moves', 'points'],
+    this.profileStats = false,
   });
 
   String? icon(String name) => icons[name];
