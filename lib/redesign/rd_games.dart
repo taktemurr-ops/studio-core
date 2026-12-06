@@ -1152,8 +1152,20 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   /// İki satırlık kahraman başlığı: en uzun sözcük satıra sığacak boyut.
   static double _wrapSize(String title, double? width) {
     if (width == null) return 34;
-    final longest = title.split(' ').fold<int>(1, (a, w) => math.max(a, w.length));
-    return (width / (longest * 0.72)).clamp(22.0, 34.0);
+    // İki satıra en dengeli bölünüşte en uzun satır (üç ve daha çok
+    // sözcüklü başlıklar da kesilmeden iki satıra sığar).
+    final words = title.split(' ');
+    var longest = words.fold<int>(1, (a, w) => math.max(a, w.length));
+    if (words.length > 2) {
+      var best = title.length;
+      for (var i = 1; i < words.length; i++) {
+        final a = words.take(i).join(' ').length;
+        final b = words.skip(i).join(' ').length;
+        best = math.min(best, math.max(a, b));
+      }
+      longest = math.max(longest, best);
+    }
+    return (width / (longest * 0.72)).clamp(20.0, 34.0);
   }
 
   Widget _kitHero(RdKit k, GameConfig g) {
