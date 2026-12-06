@@ -1387,6 +1387,25 @@ const List<RdDesign> _designs = [
     tabs: [(RdTab.achievements, T('Kazanılanlar', 'Earned')), (RdTab.recent, _tRecent)],
     stats: [RdStat.uses, RdStat.tools],
     menu: [(RdMenu.history, T('Geçmişim', 'My History')), (RdMenu.settings, _tSettings), (RdMenu.about, _tAbout)],
+    appArt: RdAppArt(
+      logo: 'assets/rd/logo.webp',
+      splash: 'assets/rd/splash.webp',
+      trophy: 'assets/rd/trophy.webp',
+      font: 'RdFira',
+      home: ['uyg-tarih-zaman-cizelgesi', 'uyg-periyodik-tablo', 'uyg-bilgi-kartlari', 'uyg-ev-bakim-plani', 'uyg-dunya-atlasi', 'uyg-deneme-net-hesaplayici', 'uyg-arap-harfleri'],
+      tools: {
+      'uyg-tarih-zaman-cizelgesi': 'assets/rd/t_tarih_zaman_cizelgesi.webp',
+      'uyg-ev-bakim-plani': 'assets/rd/t_ev_bakim_plani.webp',
+      'uyg-dunya-atlasi': 'assets/rd/t_dunya_atlasi.webp',
+      'uyg-deneme-net-hesaplayici': 'assets/rd/t_deneme_net_hesaplayici.webp',
+      'uyg-arap-harfleri': 'assets/rd/t_arap_harfleri.webp',
+      'uyg-periyodik-tablo': 'assets/rd/t_periyodik_tablo.webp',
+      'uyg-bilgi-kartlari': 'assets/rd/t_bilgi_kartlari.webp',
+      'uyg-namaz-vakitleri': 'assets/rd/t_namaz_vakitleri.webp',
+      'uyg-sinav-geri-sayimi': 'assets/rd/t_sinav_geri_sayimi.webp',
+      'uyg-formul-kitabi': 'assets/rd/t_formul_kitabi.webp',
+      },
+    ),
   ),
   // 21 Finans ve Hesaplama
   RdDesign(
@@ -1424,6 +1443,22 @@ const List<RdDesign> _designs = [
     tabs: [(RdTab.saved, T('Kaydedilen Araçlar', 'Saved Tools')), (RdTab.recent, _tRecent)],
     stats: [RdStat.uses, RdStat.tools],
     menu: [(RdMenu.history, T('Kullanım Geçmişi', 'Usage History')), (RdMenu.goals, T('Hedeflerim', 'My Goals')), (RdMenu.settings, _tSettings), (RdMenu.about, _tAbout)],
+    appArt: RdAppArt(
+      logo: 'assets/rd/logo.webp',
+      splash: 'assets/rd/splash.webp',
+      trophy: 'assets/rd/trophy.webp',
+      font: 'RdFira',
+      home: ['uyg-butce-ve-harcama-takibi', 'uyg-kredi-hesaplayici', 'uyg-faiz-ve-birikim-hesaplayici', 'uyg-altin-gunu', 'uyg-birikim-hedefi', 'uyg-abonelik-takibi', 'uyg-indirim-ve-kdv-hesaplayici'],
+      tools: {
+      'uyg-butce-ve-harcama-takibi': 'assets/rd/t_butce_ve_harcama_takibi.webp',
+      'uyg-kredi-hesaplayici': 'assets/rd/t_kredi_hesaplayici.webp',
+      'uyg-faiz-ve-birikim-hesaplayici': 'assets/rd/t_faiz_ve_birikim_hesaplayici.webp',
+      'uyg-altin-gunu': 'assets/rd/t_altin_gunu.webp',
+      'uyg-birikim-hedefi': 'assets/rd/t_birikim_hedefi.webp',
+      'uyg-abonelik-takibi': 'assets/rd/t_abonelik_takibi.webp',
+      'uyg-indirim-ve-kdv-hesaplayici': 'assets/rd/t_indirim_ve_kdv_hesaplayici.webp',
+      },
+    ),
   ),
   // 22 Fotoğraf, Video ve Ses
   RdDesign(
@@ -1464,6 +1499,22 @@ const List<RdDesign> _designs = [
     profileTag: T('Medya Araçları', 'Media Tools'),
     stats: [RdStat.uses, RdStat.tools],
     menu: [(RdMenu.history, T('Geçmiş', 'History')), (RdMenu.settings, _tSettings), (RdMenu.about, T('Uygulama Hakkında', 'About the App'))],
+    appArt: RdAppArt(
+      logo: 'assets/rd/logo.webp',
+      splash: 'assets/rd/splash.webp',
+      trophy: 'assets/rd/trophy.webp',
+      font: 'RdFira',
+      home: ['uyg-fotograf-duzenleyici', 'uyg-kolaj', 'uyg-filtreli-kamera', 'uyg-podcast-kaydi', 'uyg-ekolayzir', 'uyg-zaman-atlamali-video', 'uyg-video-kirp-ve-birlestir'],
+      tools: {
+      'uyg-fotograf-duzenleyici': 'assets/rd/t_fotograf_duzenleyici.webp',
+      'uyg-kolaj': 'assets/rd/t_kolaj.webp',
+      'uyg-filtreli-kamera': 'assets/rd/t_filtreli_kamera.webp',
+      'uyg-podcast-kaydi': 'assets/rd/t_podcast_kaydi.webp',
+      'uyg-ekolayzir': 'assets/rd/t_ekolayzir.webp',
+      'uyg-zaman-atlamali-video': 'assets/rd/t_zaman_atlamali_video.webp',
+      'uyg-video-kirp-ve-birlestir': 'assets/rd/t_video_kirp_ve_birlestir.webp',
+      },
+    ),
   ),
 ];
 
