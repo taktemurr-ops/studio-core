@@ -329,10 +329,16 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(900, 2000);
     addTearDown(tester.view.reset);
-    expect(visibleLinkKinds(platform: TargetPlatform.android), {LinkKind.email});
+    // Play derlemesi (STORE boş / google): Google en üstte, sonra e-posta.
+    expect(visibleLinkKinds(platform: TargetPlatform.android).toList(), [LinkKind.google, LinkKind.email]);
+    expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'google').toList(), [LinkKind.google, LinkKind.email]);
+    expect(visibleLinkKinds(platform: TargetPlatform.iOS, store: 'apple').toList(), [LinkKind.google, LinkKind.apple, LinkKind.email]);
+    expect(visibleLinkKinds(platform: TargetPlatform.macOS), {LinkKind.apple, LinkKind.email});
+    expect(visibleLinkKinds(platform: TargetPlatform.windows), {LinkKind.email});
     expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'huawei'), {LinkKind.email});
+    expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'amazon'), {LinkKind.email});
     expect(visibleLinkKinds(platform: TargetPlatform.android, store: 'huawei', storeSignIn: true), {LinkKind.huawei, LinkKind.email});
-    expect(visibleLinkKinds(platform: TargetPlatform.android, storeSignIn: true), {LinkKind.email});
+    expect(visibleLinkKinds(platform: TargetPlatform.android, storeSignIn: true), {LinkKind.google, LinkKind.email});
     SocialPrefs.backend = kv.MemoryBackend();
     await tester.runAsync(_world);
     late BuildContext ctx;
@@ -348,6 +354,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('signin-offer')), findsOneWidget);
     expect(find.byKey(const ValueKey('signin-email')), findsOneWidget);
+    // Logolu Google düğmesi en üstte.
+    expect(find.byKey(const ValueKey('signin-google')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('signin-google')), matching: find.byType(GoogleGLogo)), findsOneWidget);
+    expect(tester.getTopLeft(find.byKey(const ValueKey('signin-google'))).dy, lessThan(tester.getTopLeft(find.byKey(const ValueKey('signin-email'))).dy));
+    expect(find.text('Google ile devam et'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('signin-email')), matching: find.byIcon(Icons.mail_outline_rounded)), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('signin-later')));
     await tester.pumpAndSettle();
     await f;

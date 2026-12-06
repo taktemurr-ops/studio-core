@@ -461,16 +461,24 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     super.dispose();
   }
 
-  /// Açılışta sessiz / tek dokunuşla giriş (Android: Credential Manager,
-  /// telefondaki Google hesabı). Hesap yoksa ya da vazgeçilirse misafir
-  /// sürer ve bir daha sessiz denenmez; bir kez giriş önerisi gösterilir.
+  /// Açılışta (koşullar kabul edildikten sonra) sessiz / tek dokunuşla giriş:
+  /// Android'de Credential Manager telefondaki Google hesabını önerir, tek
+  /// dokunuşla anonim hesaba bağlanır (hesap yoksa Firebase'de oluşur).
+  /// Vazgeçilirse misafir sürer, bir daha sessiz denenmez ve bu açılışta
+  /// başka giriş önerisi gösterilmez; aksi halde bir kez logolu öneri açılır.
   Future<void> _quickSignIn() async {
     final quick = socialQuickSignIn;
     if (quick != null && Online.instance.available && await SocialPrefs.read('signin.quick.off') == null) {
       if (await Online.instance.start()) {
         final r = await quick(silent: true);
-        if (r == LinkResult.linked || r == LinkResult.switched) return;
-        if (r == LinkResult.cancelled) await SocialPrefs.write('signin.quick.off', '1');
+        if (r == LinkResult.linked || r == LinkResult.switched) {
+          await CloudSync.sync(ask: (l, c) async => mounted ? askCloudConflict(context, lang, l, c) : null).catchError((Object _) => null);
+          return;
+        }
+        if (r == LinkResult.cancelled) {
+          await SocialPrefs.write('signin.quick.off', '1');
+          return;
+        }
       }
     }
     if (mounted) await maybeOfferSignIn(context, lang, kids: kids);

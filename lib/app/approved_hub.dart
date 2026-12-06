@@ -32,7 +32,6 @@ import '../online/deep_links.dart';
 import '../online/legal.dart';
 import '../online/online_ui.dart';
 import '../online/social.dart' show StoreIds, LinkKind, LinkResult, socialQuickSignIn;
-import '../online/social_texts.dart' show sx;
 import '../online/social_ui.dart';
 import '../online/tournament_service.dart' show TourneyService;
 import 'game_skin.dart';
@@ -418,8 +417,8 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   @override
   void didChangeMetrics() => Adaptive.applyOrientationPolicy();
 
-  /// Giriş ekranında "Google/Apple/HUAWEI ID ile devam et" (çocuk merkezinde
-  /// hesap girişi yok; e-posta girişi burada sunulmaz). Başla = misafir.
+  /// Giriş ekranında logolu "Google/Apple/HUAWEI ID ile devam et" (çocuk
+  /// merkezinde hesap girişi yok; e-posta girişi burada sunulmaz). Başla = misafir.
   List<Widget> Function(BuildContext)? _splashSignIn(String lang) {
     if (_kidsHub(widget.hub) || !Online.instance.available) return null;
     final kinds = [for (final k in visibleLinkKinds()) if (k != LinkKind.email) k];
@@ -428,23 +427,11 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
           for (final k in kinds)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: RdButton(
-                sx(lang, switch (k) {
-                  LinkKind.google => 'Continue with Google',
-                  LinkKind.apple => 'Continue with Apple',
-                  LinkKind.huawei => 'Continue with HUAWEI ID',
-                  LinkKind.email => 'Continue with e-mail',
-                }),
+              child: SignInProviderButton(
+                kind: k,
+                lang: lang,
                 buttonKey: ValueKey('rd-signin-${k.name}'),
-                icon: switch (k) {
-                  LinkKind.google => Icons.g_mobiledata_rounded,
-                  LinkKind.apple => Icons.apple,
-                  _ => Icons.account_circle_rounded,
-                },
-                secondary: true,
-                height: 50,
-                fontSize: 17,
-                onTap: () async {
+                onPressed: () async {
                   await linkAccount(c, lang, k);
                   if (mounted) setState(() => _started = true);
                 },

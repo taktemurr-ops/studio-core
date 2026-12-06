@@ -786,15 +786,16 @@ String _resultText(String lang, LinkResult r) => switch (r) {
       _ => sx(lang, 'Something went wrong. Please try again.'),
     };
 
-/// Hangi giriş düğmeleri gösterilir: derleme ayarı + platform. iOS'ta Google
-/// varsa Apple da zorunludur (App Store 4.8); Huawei/Amazon sürümlerinde
-/// Google yok (yalnız e-posta).
+/// Hangi giriş düğmeleri gösterilir: derleme ayarı + platform. Google yalnız
+/// Android/iOS'ta (yerel hesap seçici); iOS'ta Google varsa Apple da
+/// zorunludur (App Store 4.8); Huawei/Amazon sürümlerinde Google yok.
 Set<LinkKind> visibleLinkKinds({TargetPlatform? platform, String store = const String.fromEnvironment('STORE'), bool? storeSignIn}) {
   final p = platform ?? defaultTargetPlatform;
   final k = enabledLinkKinds();
   final out = <LinkKind>{};
   final googleStore = store.isEmpty || store == 'google' || store == 'apple';
-  if (k.contains(LinkKind.google) && googleStore && !kIsWeb) out.add(LinkKind.google);
+  final mobile = p == TargetPlatform.android || p == TargetPlatform.iOS;
+  if (k.contains(LinkKind.google) && googleStore && mobile && !kIsWeb) out.add(LinkKind.google);
   if (k.contains(LinkKind.apple) && (p == TargetPlatform.iOS || p == TargetPlatform.macOS)) out.add(LinkKind.apple);
   if (out.contains(LinkKind.google) && (p == TargetPlatform.iOS || p == TargetPlatform.macOS) && !out.contains(LinkKind.apple)) {
     out.remove(LinkKind.google);
@@ -872,7 +873,143 @@ Future<(String, String)?> _askEmail(BuildContext context, String lang) {
   );
 }
 
-/// Giriş düğmeleri (öneri sayfası ve hesap ekranı ortak).
+/// Google'ın çok renkli "G" işareti (resmi g-logo.svg yolları, 48×48;
+/// renk ve oran değiştirilmez).
+class GoogleGLogo extends StatelessWidget {
+  final double size;
+  const GoogleGLogo({super.key, this.size = 20});
+  @override
+  Widget build(BuildContext context) => SizedBox.square(dimension: size, child: const CustomPaint(painter: _GoogleGPainter()));
+}
+
+class _GoogleGPainter extends CustomPainter {
+  const _GoogleGPainter();
+
+  static final List<(Color, Path)> _parts = [
+    (const Color(0xFFEA4335), Path()
+      ..moveTo(24, 9.5)
+      ..cubicTo(27.54, 9.5, 30.71, 10.72, 33.21, 13.1)
+      ..lineTo(40.06, 6.25)
+      ..cubicTo(35.9, 2.38, 30.47, 0, 24, 0)
+      ..cubicTo(14.62, 0, 6.51, 5.38, 2.56, 13.22)
+      ..lineTo(10.54, 19.41)
+      ..cubicTo(12.43, 13.72, 17.74, 9.5, 24, 9.5)
+      ..close()
+    ),
+    (const Color(0xFF4285F4), Path()
+      ..moveTo(46.98, 24.55)
+      ..cubicTo(46.98, 22.98, 46.83, 21.46, 46.6, 20)
+      ..lineTo(24, 20)
+      ..lineTo(24, 29.02)
+      ..lineTo(36.94, 29.02)
+      ..cubicTo(36.36, 31.98, 34.68, 34.5, 32.16, 36.2)
+      ..lineTo(39.89, 42.2)
+      ..cubicTo(44.4, 38.02, 46.98, 31.84, 46.98, 24.55)
+      ..close()
+    ),
+    (const Color(0xFFFBBC05), Path()
+      ..moveTo(10.53, 28.59)
+      ..cubicTo(10.05, 27.14, 9.77, 25.6, 9.77, 24)
+      ..cubicTo(9.77, 22.4, 10.04, 20.86, 10.53, 19.41)
+      ..lineTo(2.55, 13.22)
+      ..cubicTo(0.92, 16.46, 0, 20.12, 0, 24)
+      ..cubicTo(0, 27.88, 0.92, 31.54, 2.56, 34.78)
+      ..lineTo(10.53, 28.59)
+      ..close()
+    ),
+    (const Color(0xFF34A853), Path()
+      ..moveTo(24, 48)
+      ..cubicTo(30.48, 48, 35.93, 45.87, 39.89, 42.19)
+      ..lineTo(32.16, 36.19)
+      ..cubicTo(30.01, 37.64, 27.24, 38.49, 24, 38.49)
+      ..cubicTo(17.74, 38.49, 12.43, 34.27, 10.53, 28.58)
+      ..lineTo(2.55, 34.77)
+      ..cubicTo(6.51, 42.62, 14.62, 48, 24, 48)
+      ..close()
+    ),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 48, size.height / 48);
+    for (final (c, path) in _parts) {
+      canvas.drawPath(path, Paint()..color = c..isAntiAlias = true);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// Giriş türünün düğme metni (33 dil, social_texts.dart).
+String signInLabel(String lang, LinkKind k) => sx(lang, switch (k) {
+      LinkKind.google => 'Continue with Google',
+      LinkKind.apple => 'Continue with Apple',
+      LinkKind.email => 'Continue with e-mail',
+      LinkKind.huawei => 'Continue with HUAWEI ID',
+    });
+
+/// Logolu giriş düğmesi: Google (beyaz/koyu zemin, "G" işareti; marka
+/// yönergesi), Apple (siyah/beyaz zemin, Apple logosu), e-posta (zarf).
+class SignInProviderButton extends StatelessWidget {
+  final LinkKind kind;
+  final String lang;
+  final VoidCallback? onPressed;
+  final Key? buttonKey;
+  const SignInProviderButton({super.key, required this.kind, required this.lang, this.onPressed, this.buttonKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final label = Text(signInLabel(lang, kind), maxLines: 1, overflow: TextOverflow.ellipsis);
+    const shape = StadiumBorder();
+    const size = Size.fromHeight(50);
+    const text = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+    switch (kind) {
+      case LinkKind.google:
+        return OutlinedButton.icon(
+          key: buttonKey,
+          style: OutlinedButton.styleFrom(
+            minimumSize: size,
+            shape: shape,
+            textStyle: text,
+            backgroundColor: dark ? const Color(0xFF131314) : Colors.white,
+            foregroundColor: dark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F),
+            side: BorderSide(color: dark ? const Color(0xFF8E918F) : const Color(0xFF747775)),
+          ),
+          icon: const GoogleGLogo(),
+          label: label,
+          onPressed: onPressed,
+        );
+      case LinkKind.apple:
+        return FilledButton.icon(
+          key: buttonKey,
+          style: FilledButton.styleFrom(
+            minimumSize: size,
+            shape: shape,
+            textStyle: text,
+            backgroundColor: dark ? Colors.white : Colors.black,
+            foregroundColor: dark ? Colors.black : Colors.white,
+          ),
+          icon: const Icon(Icons.apple, size: 22),
+          label: label,
+          onPressed: onPressed,
+        );
+      case LinkKind.email:
+      case LinkKind.huawei:
+        return FilledButton.tonalIcon(
+          key: buttonKey,
+          style: FilledButton.styleFrom(minimumSize: size, shape: shape, textStyle: text),
+          icon: Icon(kind == LinkKind.email ? Icons.mail_outline_rounded : Icons.account_circle_rounded),
+          label: label,
+          onPressed: onPressed,
+        );
+    }
+  }
+}
+
+/// Giriş düğmeleri (öneri sayfası ve hesap ekranı ortak): Google en üstte,
+/// sonra Apple (iOS/macOS), HUAWEI ID, e-posta.
 class SignInButtons extends StatelessWidget {
   final String lang;
   final VoidCallback? onDone;
@@ -887,11 +1024,10 @@ class SignInButtons extends StatelessWidget {
         if (!linked.contains(k))
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: FilledButton.tonalIcon(
-              key: ValueKey('signin-${k.name}'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-              icon: Icon(switch (k) { LinkKind.google => Icons.g_mobiledata_rounded, LinkKind.apple => Icons.apple, LinkKind.email => Icons.mail_rounded, LinkKind.huawei => Icons.account_circle_rounded }),
-              label: Text(sx(lang, switch (k) { LinkKind.google => 'Continue with Google', LinkKind.apple => 'Continue with Apple', LinkKind.email => 'Continue with e-mail', LinkKind.huawei => 'Continue with HUAWEI ID' })),
+            child: SignInProviderButton(
+              kind: k,
+              lang: lang,
+              buttonKey: ValueKey('signin-${k.name}'),
               onPressed: () async {
                 final r = await linkAccount(context, lang, k);
                 if (r == LinkResult.linked || r == LinkResult.switched) onDone?.call();
@@ -906,8 +1042,10 @@ class SignInButtons extends StatelessWidget {
 /// Firebase yapılandırılmamışsa ya da gösterilecek giriş türü yoksa açılmaz.
 Future<void> maybeOfferSignIn(BuildContext context, String lang, {bool kids = false}) async {
   if (kids || !Online.instance.available || visibleLinkKinds().isEmpty) return;
-  if (await SocialPrefs.read('signin.offered') != null) return;
-  await SocialPrefs.write('signin.offered', '1');
+  // v2: önceki sürümlerde öneri yalnız e-postayla açılmıştı; Google/Apple
+  // düğmeleriyle bir kez daha gösterilir.
+  if (await SocialPrefs.read('signin.offered.v2') != null) return;
+  await SocialPrefs.write('signin.offered.v2', '1');
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,

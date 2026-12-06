@@ -282,13 +282,14 @@ enum LinkResult {
   failed,
 }
 
-/// Hangi giriş türleri derlemede açık: `--dart-define=AUTH_GOOGLE=true`,
-/// `AUTH_APPLE=true`; e-posta Firebase yapılandırılmışsa açıktır
-/// (`AUTH_EMAIL=false` ile kapatılır). Google/Apple, Firebase konsolunda ve
-/// uygulama kimliklerinde ayar ister (bkz. ship/ek6_kullanici.md).
+/// Hangi giriş türleri derlemede açık. Google, Apple ve e-posta varsayılan
+/// olarak açıktır (Firebase'de sağlayıcılar ve uygulama parmak izleri
+/// tanımlı); `--dart-define=AUTH_GOOGLE=false` / `AUTH_APPLE=false` /
+/// `AUTH_EMAIL=false` ile kapatılır. Platform ve mağaza süzgeci
+/// [visibleLinkKinds]'tadır (bkz. ship/ek6_kullanici.md).
 Set<LinkKind> enabledLinkKinds({
-  bool google = const bool.fromEnvironment('AUTH_GOOGLE'),
-  bool apple = const bool.fromEnvironment('AUTH_APPLE'),
+  bool google = const bool.fromEnvironment('AUTH_GOOGLE', defaultValue: true),
+  bool apple = const bool.fromEnvironment('AUTH_APPLE', defaultValue: true),
   bool email = const bool.fromEnvironment('AUTH_EMAIL', defaultValue: true),
   bool appleDevice = false,
 }) =>
