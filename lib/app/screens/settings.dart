@@ -177,20 +177,6 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
             ListTile(
-              leading: badge(Icons.policy_rounded, const Color(0xFF3C6E8F)),
-              title: Text(app.t('privacy_policy')),
-              trailing: app.config.effectivePrivacyUrl.isEmpty
-                  ? null
-                  : const Icon(Icons.open_in_new_rounded, color: Colors.white70),
-              onTap: app.config.effectivePrivacyUrl.isEmpty
-                  ? null
-                  : () async {
-                      // Çocuk oyunlarında dış bağlantı ebeveyn kapısının arkasındadır.
-                      if (!await parentalGate(context, app)) return;
-                      await launchUrl(Uri.parse(app.config.effectivePrivacyUrl), mode: LaunchMode.externalApplication);
-                    },
-            ),
-            ListTile(
               leading: badge(Icons.delete_forever_rounded, StudioLook.bad),
               title: Text(app.t('delete_data'), style: const TextStyle(color: Color(0xFFFF9A9A), fontWeight: FontWeight.w700)),
               onTap: () async {

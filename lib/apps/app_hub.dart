@@ -90,7 +90,9 @@ class _AppHubAppState extends State<AppHubApp> {
   void initState() {
     super.initState();
     if (rdHasTerms(rdDesignFor(widget.config.hubId))) {
-      RdTermsRecord.needed(widget.services.backend).then((v) {
+      RdTermsRecord.needed(widget.services.backend).then((v) async {
+        // Koşullar önceden kabul edildiyse ayrı reklam onayı ekranı açılmaz.
+        if (!v && widget.services.consent == null) await widget.services.setConsent(true);
         if (mounted) setState(() => _terms = v);
       });
     } else {
@@ -155,6 +157,8 @@ class _AppHubAppState extends State<AppHubApp> {
                       privacyUrl: widget.config.privacyUrl ?? '',
                       onAccept: () async {
                         await RdTermsRecord.accept(s.backend, rdPackageOf(widget.config.hubId));
+                        // Tek onay ekranı: koşulların kabulü reklam/ölçüm onayını da kapsar.
+                        if (s.consent == null) await s.setConsent(true);
                         if (mounted) setState(() => _terms = false);
                       },
                     ),

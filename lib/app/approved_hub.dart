@@ -398,6 +398,8 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
     });
     if (rdHasTerms(rdDesignFor(widget.hub.hubId))) {
       RdTermsRecord.needed(widget.services.backend).then((v) async {
+        // Koşullar önceden kabul edildiyse ayrı reklam onayı ekranı açılmaz.
+        if (!v && widget.services.consent == null) await widget.services.setConsent(!_kidsHub(widget.hub));
         if (mounted) setState(() => _terms = v);
         // Önceki kabul, sonradan giriş yapılmışsa buluta da yazılır.
         if (!v) await (await RdTermsRecord.read(widget.services.backend))?.sync();
@@ -515,6 +517,10 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
                   onAccept: () async {
                     await RdTermsRecord.accept(widget.services.backend, rdPackageOf(widget.hub.hubId));
                     await LegalConsent.accept();
+                    // Tek onay ekranı: koşulların kabulü reklam/ölçüm onayını da
+                    // kapsar (çocuk merkezinde kişiselleştirilmemiş kalır);
+                    // tercih Ayarlar > Gizlilik'ten değiştirilebilir.
+                    if (widget.services.consent == null) await widget.services.setConsent(!_kidsHub(widget.hub));
                     if (mounted) setState(() => _terms = false);
                   },
                 ),

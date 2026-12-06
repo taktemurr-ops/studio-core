@@ -1256,9 +1256,6 @@ class _RdAppShellState extends State<AppHubShell> {
           tile(Icons.forum_rounded, fbTx(lang, 'Send feedback'),
               key: const ValueKey('apps-feedback'),
               onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
-          if (config.privacyUrl != null)
-            tile(Icons.policy_rounded, t.t('privacy_policy'),
-                onTap: () => launchUrl(Uri.parse(config.privacyUrl!), mode: LaunchMode.externalApplication)),
           RdHeader(t.t('shop'), icon: Icons.storefront_rounded),
           product(Products.removeAds, t.t('remove_ads'), t.t('remove_ads_desc')),
           product(Products.premium, t.t('premium_pack'), t.t('premium_desc')),

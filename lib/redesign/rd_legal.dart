@@ -12,7 +12,6 @@ library;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../app/parental_gate.dart';
 import '../core/save_store.dart';
@@ -155,7 +154,6 @@ class RdTermsTextPage extends StatelessWidget {
   }
 }
 
-Future<void> _openUrl(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
 /// İlk açılıştaki kabul ekranı. [onAccept] yalnız "Kabul Et ve Devam Et" ile
 /// çağrılır; geri tuşu ve kapatma hiçbir kayıt oluşturmaz. "Şimdi Değil"
@@ -225,7 +223,6 @@ class _RdTermsPageState extends State<RdTermsPage> {
             link(Icons.description_rounded, rdLegalTx('terms', lang),
                 () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RdScope(design: d, lang: lang, child: RdTermsTextPage(hubId: widget.hubId)))),
                 'rd-terms-open'),
-            if (widget.privacyUrl.isNotEmpty) link(Icons.privacy_tip_rounded, rdLegalTx('privacy', lang), () => _openUrl(widget.privacyUrl), 'rd-terms-privacy'),
             if (kvkk)
               link(Icons.gavel_rounded, rdLegalTx('kvkk', lang),
                   () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -299,13 +296,6 @@ class RdLegalPage extends StatelessWidget {
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute<void>(builder: (_) => RdScope(design: d, lang: lang, child: RdTermsTextPage(hubId: hubId)))),
             ),
-            if (privacyUrl.isNotEmpty)
-              RdRow(
-                art: Icon(Icons.privacy_tip_rounded, color: p.button.first, size: 26),
-                title: rdLegalTx('privacy', lang),
-                trailing: Icon(Icons.open_in_new_rounded, color: p.cardText, size: 18),
-                onTap: () => _openUrl(privacyUrl),
-              ),
             if (kvkk)
               RdRow(
                 rowKey: const ValueKey('rd-legal-kvkk'),
