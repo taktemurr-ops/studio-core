@@ -506,7 +506,8 @@ class RdAppArt {
 // ---------------------------------------------------------------- görsel paketler
 
 const _kartKit = RdKit(
-  heroArt: 0.46,
+  heroAspect: 1600 / 1190,
+  heroArt: 0.5,
   font: 'RdFira',
   titleFont: 'RdSerif',
   logo: 'assets/rd/logo.webp',

@@ -1187,7 +1187,12 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                       errorBuilder: (_, __, ___) => ColoredBox(color: p.card.first)),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 18, 12, 16),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    // Kart pilotu (tasarımdaki uzun kahraman): yazı ve düğme
+                    // birlikte sol altta, çizim sağ üstte.
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: d.kit != null && fit ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween,
+                        children: [
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         textBox(k.heroWrap
                             ? RdDisplayText(_title(g), size: 34, maxLines: 2)
@@ -1208,6 +1213,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                           ),
                         ),
                       ]),
+                      if (d.kit != null && fit) const SizedBox(height: 16),
                       SizedBox(
                         width: textW == null ? 186.0 : math.min(186.0, math.max(textW, w * 0.46)),
                         child: RdGlossButton(d.play.of(lang), height: math.min(52.0, h * 0.26), fontSize: 23, onTap: () => _push((c) => _detailPage(g))),
