@@ -56,6 +56,7 @@ import 'services/audio.dart';
 import 'services/cloud_telemetry.dart';
 import 'services/prefs_backend.dart';
 import 'services/purchases.dart';
+import 'services/reminders.dart';
 import 'studio_apps.dart';
 import 'studio_look.dart';
 import 'tournament_ui.dart';

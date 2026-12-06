@@ -486,7 +486,8 @@ class RdKit {
   /// kutuları en/boy; verilirse kutular yazısız çizim), 'detail' (detay
   /// büyük çizimi en/boy), 'select' / 'special' / 'trophy' (seçim, özel ekran
   /// ve sonuç çiziminin yüksekliği, dp; genişlik ekran), 'wide' (geniş kutu
-  /// en/boy).
+  /// en/boy), 'levelDots' (seviye seçiminde sayfa noktaları ve kenar oklar), 'switches'
+  /// (profilde Bildirimler / Ses satırları anahtarlı).
   final Map<String, double> sizes;
 
   const RdKit({
@@ -706,7 +707,7 @@ const _blokArt = RdKit(
     'oyun-kum-bloklari',
   ],
   icons: {'hub': 'assets/rd/ic_hub.png', 'crown': 'assets/rd/ic_crown.png'},
-  sizes: {'tile': 186 / 281, 'quick': 186 / 166, 'detail': 561 / 534, 'select': 150, 'special': 170, 'trophy': 180},
+  sizes: {'tile': 186 / 281, 'quick': 186 / 166, 'detail': 561 / 534, 'select': 150, 'special': 170, 'trophy': 180, 'levelDots': 1},
 );
 
 const _masaArt = RdKit(
@@ -736,6 +737,7 @@ const _masaArt = RdKit(
     'oyun-satranc-bulmacalari': 'assets/rd/tile_bulmaca.webp',
   },
   detailArt: {'oyun-satranc': 'assets/rd/detail_satranc.webp'},
+  previews: {'oyun-satranc': 'assets/rd/preview_satranc.webp'},
   homeGames: ['oyun-satranc', 'oyun-turk-damasi', 'oyun-reversi', 'oyun-dortle', 'oyun-hex', 'oyun-xox'],
   icons: {'hub': 'assets/rd/ic_hub.png'},
   sizes: {'tile': 292 / 275, 'quick': 192 / 244, 'detail': 634 / 398, 'special': 220, 'trophy': 170},

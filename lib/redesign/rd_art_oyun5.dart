@@ -45,7 +45,7 @@ const rdArcadeArt = RdKit(
     'oyun-asteroit',
   ],
   icons: {'hub': 'assets/rd/ic_hub.png'},
-  sizes: {'tile': 283 / 225, 'wide': 590 / 197, 'detail': 592 / 466, 'special': 180, 'trophy': 180},
+  sizes: {'tile': 283 / 225, 'wide': 590 / 197, 'detail': 592 / 466, 'special': 180, 'trophy': 180, 'switches': 1},
 );
 
 /// Kelime Oyunları (çizimler görsel referans ekranlarından kesildi).

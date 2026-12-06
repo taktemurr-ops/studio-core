@@ -142,6 +142,20 @@ class HubServices {
   /// Şu an açık olan oyun: tüketilen ürünler (altın, ipucu) ona yazılır.
   AppState? active;
 
+  /// Merkezin seçili dili (Dil Seçimi / merkez kabuğu): verilirse açılan her
+  /// oyun bu dilde çalışır (oyun içi metinler, düğmeler, nasıl oynanır).
+  String? lang;
+
+  /// Yüklü oyun durumları (merkez geneli ayarları hepsine uygulamak için).
+  Iterable<AppState> get loadedStates => _states.values;
+
+  void _applyLang(AppState state) {
+    final l = lang;
+    if (l == null || l.isEmpty || state.session.save.language == l) return;
+    // Yalnız dil (ses/müzik ayarlarına dokunmadan); kayıt oyunun olağan akışıyla.
+    state.session.save.language = l;
+  }
+
   /// Son geçiş reklamı (tüm oyunlar için ortak); en az 3 dakika ara.
   int lastInterstitialMs = 0;
   static const _adGap = Duration(minutes: 3);
@@ -233,7 +247,10 @@ class HubServices {
   /// Lazily starts a game's session the first time it is opened.
   Future<AppState> stateFor(GameConfig config) async {
     final cached = _states[config.gameId];
-    if (cached != null) return cached;
+    if (cached != null) {
+      _applyLang(cached);
+      return cached;
+    }
     final session = GameSession(
       rules: config.rules,
       store: SaveStore(backend, prefix: config.gameId),
@@ -256,6 +273,7 @@ class HubServices {
       perf: perf,
     )..startup = report;
     _states[config.gameId] = state;
+    _applyLang(state);
     final c = consent;
     if (c != null && !session.save.ageGateDone) state.applyConsent(c == 'granted');
     state
