@@ -309,6 +309,11 @@ class RdDesign {
   /// uygulamasının assets/ klasöründedir. Null ise programatik çizimler.
   final RdKit? kit;
 
+  /// Uygulama merkezinin çizim paketi (araç çizimleri, amblem, giriş ve
+  /// sonuç çizimleri); merkez uygulamasının assets/ klasöründedir. Null ise
+  /// programatik simgeler.
+  final RdAppArt? appArt;
+
   const RdDesign({
     required this.hubId,
     required this.p,
@@ -346,6 +351,7 @@ class RdDesign {
     this.kids = false,
     this.tint = RdTint.none,
     this.kit,
+    this.appArt,
   });
 }
 
@@ -411,6 +417,32 @@ class RdKit {
   });
 
   String? icon(String name) => icons[name];
+}
+
+/// Uygulama merkezinin çizim paketi: tasarımdaki parlak 3B çizimlerin kodla
+/// (SVG) yeniden çizilmiş PNG/WebP'leri. Yalnız uygulama merkezi kabuğu
+/// (rd_apps.dart) ve ortak giriş/amblem kullanır; [RdKit]'in oyun merkezi
+/// davranışlarını açmaz. Yollar merkez uygulamasının varlıklarıdır.
+class RdAppArt {
+  /// Merkez amblemi (üst çubuk rozeti, hakkında).
+  final String? logo;
+
+  /// Giriş ekranının büyük çizimi.
+  final String? splash;
+
+  /// Sonuç ekranının çizimi.
+  final String? trophy;
+
+  /// Araç kimliği -> şeffaf zeminli kare çizim (kutu, satır, detay, kahraman).
+  final Map<String, String> tools;
+
+  /// Ana sayfadaki araçlar (sırasıyla; ilk üçü kahraman kartı).
+  final List<String> home;
+
+  /// Paketli yazı tipi ailesi (pubspec fonts); null ise sistem yazı tipi.
+  final String? font;
+
+  const RdAppArt({this.logo, this.splash, this.trophy, this.tools = const {}, this.home = const [], this.font});
 }
 
 // ---------------------------------------------------------------- görsel paketler

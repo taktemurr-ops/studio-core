@@ -83,7 +83,7 @@ ApprovedHubStyle rdLookStyle(RdDesign d, ApprovedHubStyle base) {
     rdBorder: p.lightCard ? Colors.white.withValues(alpha: 0.45) : p.border.withValues(alpha: 0.7),
     rdItalic: d.italic,
     rdPattern: _rdPatterns[d.hubId] ?? 'dots',
-    rdFont: d.kit?.font,
+    rdFont: d.kit?.font ?? d.appArt?.font,
   );
 }
 

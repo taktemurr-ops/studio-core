@@ -345,6 +345,12 @@ class RdHubBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = RdScope.d(context);
+    final logo = d.appArt?.logo;
+    if (logo != null) return RdKitImage(logo, width: size * 1.15, height: size * 1.15, fallback: _plain(d));
+    return _plain(d);
+  }
+
+  Widget _plain(RdDesign d) {
     return Container(
       width: size,
       height: size,
@@ -1410,6 +1416,10 @@ class RdSplashArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = RdScope.d(context);
     final s = size;
+    final splash = d.appArt?.splash;
+    if (splash != null) {
+      return ExcludeSemantics(child: RdKitImage(splash, width: s * 1.2, height: s * 1.05));
+    }
     final pos = [const Offset(-0.36, 0.22), const Offset(0.36, 0.18), const Offset(0.0, 0.40)];
     return ExcludeSemantics(
       child: SizedBox(

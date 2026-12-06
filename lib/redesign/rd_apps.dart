@@ -124,8 +124,11 @@ class _RdAppShellState extends State<AppHubShell> {
 
   String _title(AppTool t) => config.localized(t.title, lang);
   String _tagline(AppTool t) => config.localized(t.tagline, lang);
-  Widget _art(AppTool t, double size, {double? radius}) =>
-      RdArt(color: t.color, icon: t.icon, size: size, radius: radius ?? size * 0.22);
+  Widget _art(AppTool t, double size, {double? radius}) {
+    final plain = RdArt(color: t.color, icon: t.icon, size: size, radius: radius ?? size * 0.22);
+    final img = d.appArt?.tools[t.id];
+    return img == null ? plain : RdKitImage(img, width: size, height: size, fallback: plain);
+  }
   Widget _scoped(Widget c) => RdScope(design: d, lang: lang, child: c);
   List<String> get _navLabels => [rx.t('home'), rx.t('explore'), core('collection'), core('profile')];
 
@@ -155,10 +158,11 @@ class _RdAppShellState extends State<AppHubShell> {
   }
 
   List<AppTool> get _featured {
-    final out = <AppTool>[
-      for (final id in config.featured)
-        if (config.tool(id) != null) config.tool(id)!,
-    ];
+    final out = <AppTool>[];
+    for (final id in [...?d.appArt?.home, ...config.featured]) {
+      final t = config.tool(id);
+      if (t != null && !out.contains(t)) out.add(t);
+    }
     for (final t in config.tools) {
       if (!out.contains(t)) out.add(t);
     }
@@ -507,10 +511,12 @@ class _RdAppShellState extends State<AppHubShell> {
             const SizedBox(height: 14),
             Center(
               child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [BoxShadow(color: t.color.withValues(alpha: 0.5), blurRadius: 30)],
-                ),
+                decoration: d.appArt?.tools[t.id] != null
+                    ? null
+                    : BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [BoxShadow(color: t.color.withValues(alpha: 0.5), blurRadius: 30)],
+                      ),
                 child: _art(t, math.min(MediaQuery.sizeOf(c).width * 0.6, 240), radius: 28),
               ),
             ),
@@ -593,7 +599,11 @@ class _RdAppShellState extends State<AppHubShell> {
       final fav = services.isFavorite(t.id);
       return ListView(key: const ValueKey('rd-result'), padding: const EdgeInsets.only(bottom: 20), children: [
         RdTopBar(leading: _back(c), title: d.resultHead.of(lang), center: true, actions: const [SizedBox(width: 44)]),
-        Center(child: RdTrophy(icon: d.resultIcon, size: 140, color: const Color(0xFF3BE07A))),
+        Center(
+          child: d.appArt?.trophy != null
+              ? RdKitImage(d.appArt!.trophy!, width: 230, height: 190, fallback: RdTrophy(icon: d.resultIcon, size: 140, color: const Color(0xFF3BE07A)))
+              : RdTrophy(icon: d.resultIcon, size: 140, color: const Color(0xFF3BE07A)),
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(d.resultBanner.of(lang),
