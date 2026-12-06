@@ -1700,6 +1700,7 @@ class RdDisplayText extends StatelessWidget {
   final int maxLines;
   final Color color;
   final String? family;
+  final bool italic;
   const RdDisplayText(this.text,
       {super.key,
       required this.size,
@@ -1707,7 +1708,8 @@ class RdDisplayText extends StatelessWidget {
       this.align = TextAlign.start,
       this.maxLines = 2,
       this.color = Colors.white,
-      this.family});
+      this.family,
+      this.italic = true});
 
   @override
   Widget build(BuildContext context) {
@@ -1716,7 +1718,7 @@ class RdDisplayText extends StatelessWidget {
       fontSize: size,
       height: 1.02,
       fontWeight: FontWeight.w900,
-      fontStyle: FontStyle.italic,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
       color: gold ? Colors.white : color,
       letterSpacing: family == null ? -0.3 : 0,
       shadows: const [Shadow(blurRadius: 10, color: Color(0xAA000000), offset: Offset(0, 3))],
@@ -1735,7 +1737,7 @@ class RdDisplayText extends StatelessWidget {
               fontSize: size,
               height: 1.02,
               fontWeight: FontWeight.w900,
-              fontStyle: FontStyle.italic,
+              fontStyle: italic ? FontStyle.italic : FontStyle.normal,
               letterSpacing: style.letterSpacing,
               foreground: Paint()
                 ..style = PaintingStyle.stroke
@@ -1894,6 +1896,9 @@ class RdArtTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Açık (pastel) kutulu görsel paketli merkez: koyu yazı, beyaz kontur.
+    final light = RdScope.d(context).kit == null && RdScope.p(context).lightCard;
+    final ink = RdScope.p(context).cardText;
     return Semantics(
       button: true,
       label: title,
@@ -1913,6 +1918,7 @@ class RdArtTile extends StatelessWidget {
                 onTap: onTap,
                 child: Stack(fit: StackFit.expand, children: [
                   RdKitImage(image, fit: BoxFit.cover, fallback: const ColoredBox(color: Color(0xFF14522A))),
+                  if (!light)
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -1940,18 +1946,18 @@ class RdArtTile extends StatelessWidget {
                                 ..style = PaintingStyle.stroke
                                 ..strokeWidth = fs * 0.16
                                 ..strokeJoin = StrokeJoin.round
-                                ..color = const Color(0xE6101A12),
+                                ..color = light ? Colors.white : const Color(0xE6101A12),
                             )),
                         Text(title,
                             textAlign: TextAlign.center,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: Colors.white,
+                              color: light ? ink : Colors.white,
                               fontSize: fs,
                               height: 1.0,
                               fontWeight: FontWeight.w800,
-                              shadows: const [Shadow(blurRadius: 8, color: Color(0xDD000000), offset: Offset(0, 2))],
+                              shadows: light ? null : const [Shadow(blurRadius: 8, color: Color(0xDD000000), offset: Offset(0, 2))],
                             )),
                       ]),
                     ),

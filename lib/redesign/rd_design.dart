@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import '../core/strings.dart';
 import 'rd_art_oyun5.dart';
+import 'rd_art_oyun5b.dart';
 import 'rd_i18n.dart';
 
 /// Türkçe + İngilizce metin; diğer 31 dil üretilmiş [kRdI18n] tablosundan
@@ -1105,6 +1106,8 @@ const List<RdDesign> _designs = [
   // 11 Parti ve Aile
   RdDesign(
     hubId: 'merkez-parti-ve-aile',
+    art: rdPartiArt,
+    italic: false,
     p: RdPalette(
       bg: [Color(0xFF3E0A4C), Color(0xFF2A0438), Color(0xFF22032E)],
       card: [Color(0xFF6E1A6E), Color(0xFF420A4C)],
@@ -1143,6 +1146,8 @@ const List<RdDesign> _designs = [
   // 12 Özgün Oyunlar
   RdDesign(
     hubId: 'merkez-ozgun-oyunlar',
+    art: rdOzgunArt,
+    italic: false,
     p: RdPalette(
       bg: [Color(0xFF102A40), Color(0xFF08182A), Color(0xFF04101F)],
       card: [Color(0xFF173A52), Color(0xFF0C2234)],
@@ -1178,6 +1183,8 @@ const List<RdDesign> _designs = [
   // 13 Boşta ve Simülasyon
   RdDesign(
     hubId: 'merkez-bosta-ve-simulasyon',
+    art: rdBostaArt,
+    italic: false,
     p: RdPalette(
       bg: [Color(0xFF1E3A10), Color(0xFF0A270A), Color(0xFF051B07)],
       card: [Color(0xFF24501C), Color(0xFF0F2E0E)],
@@ -1218,6 +1225,7 @@ const List<RdDesign> _designs = [
   // 14 Strateji ve Roguelike
   RdDesign(
     hubId: 'merkez-strateji-ve-roguelike',
+    art: rdStratejiArt,
     p: RdPalette(
       bg: [Color(0xFF3E1020), Color(0xFF210911), Color(0xFF17060D)],
       card: [Color(0xFF4A1828), Color(0xFF2A0C16)],
@@ -1261,6 +1269,8 @@ const List<RdDesign> _designs = [
   // 15 Eğitici Çocuk Oyunları (çocuk merkezi, açık tema)
   RdDesign(
     hubId: 'merkez-egitici-ve-cocuk',
+    art: rdEgiticiArt,
+    italic: false,
     tint: RdTint.pastel,
     p: RdPalette(
       bg: [Color(0xFF4CC4FB), Color(0xFF9FDDFB), Color(0xFFD7F1FE)],

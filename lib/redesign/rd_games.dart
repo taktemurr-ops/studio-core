@@ -347,11 +347,11 @@ extension _RdArtSplash on RdSplashPage {
                                 child: Column(children: [
                                   FittedBox(
                                       fit: BoxFit.scaleDown,
-                                      child: RdDisplayText(line1, size: fs, align: TextAlign.center, maxLines: 1, family: k.titleFont)),
+                                      child: RdDisplayText(line1, size: fs, align: TextAlign.center, maxLines: 1, family: k.titleFont, italic: d.italic)),
                                   if (line2.isNotEmpty)
                                     FittedBox(
                                         fit: BoxFit.scaleDown,
-                                        child: RdDisplayText(line2, size: fs, gold: true, align: TextAlign.center, maxLines: 1, family: k.titleFont)),
+                                        child: RdDisplayText(line2, size: fs, gold: true, align: TextAlign.center, maxLines: 1, family: k.titleFont, italic: d.italic)),
                                 ]),
                               ),
                             ),
