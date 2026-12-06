@@ -146,7 +146,7 @@ class RdSplashPage extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: ExcludeSemantics(
-                            child: RdKitImage(emblem, width: math.min(130, box.maxWidth * 0.32), height: math.min(130, box.maxWidth * 0.32)),
+                            child: RdKitImage(emblem, width: math.min(240, box.maxWidth * 0.6), height: math.min(130, box.maxWidth * 0.32)),
                           ),
                         ),
                       _rdSplashTitleRow(
@@ -154,7 +154,8 @@ class RdSplashPage extends StatelessWidget {
                         math.min(110, box.maxWidth * 0.26),
                         Semantics(
                         header: true,
-                        child: Text.rich(
+                        // Uzun tek sözcüklü satırlar (ör. Kişiselleştirme) bölünmeden sığar.
+                        child: FittedBox(fit: BoxFit.scaleDown, child: Text.rich(
                           TextSpan(children: [
                             for (var i = 0; i < words.length; i++)
                               TextSpan(
@@ -172,7 +173,7 @@ class RdSplashPage extends StatelessWidget {
                             fontStyle: d.italic ? FontStyle.italic : FontStyle.normal,
                             shadows: const [Shadow(blurRadius: 10, color: Color(0x99000000), offset: Offset(0, 3))],
                           ),
-                        ),
+                        )),
                       )),
                       const SizedBox(height: 10),
                       if (d.splashSub.tr.isNotEmpty)
