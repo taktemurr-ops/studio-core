@@ -465,8 +465,8 @@ class _AppHubShellState extends State<AppHubShell> {
       AppPanel(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(children: [
-          _product(Products.removeAds, t.t('remove_ads'), t.t('remove_ads_desc'), owned.contains(Products.removeAds)),
-          _product(Products.premium, t.t('premium_pack'), t.t('premium_desc'), owned.contains(Products.premium)),
+          _product(Products.removeAds, t.t('remove_ads'), appTx('shop_remove_ads_desc', lang), owned.contains(Products.removeAds)),
+          _product(Products.premium, t.t('premium_pack'), appTx('shop_premium_desc', lang), owned.contains(Products.premium)),
           ListTile(
             leading: const Icon(Icons.restore_rounded),
             title: Text(t.t('restore_purchases')),

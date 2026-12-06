@@ -134,7 +134,9 @@ class AppServices {
         await ads.init(underAge: false, personalized: c == 'granted');
       } catch (_) {/* reklam olmadan da çalışır */}
     }
-    if (!_purchasesStarted && purchases.available) {
+    // Mağaza bağlantısı yalnız init içinde kurulur (available ondan sonra
+    // anlam kazanır); önceden available'a bakmak mağazayı hiç başlatmıyordu.
+    if (!_purchasesStarted) {
       _purchasesStarted = true;
       try {
         await purchases.init(_onPurchase);
@@ -179,21 +181,21 @@ class AppServices {
   }
 
   Future<void> buy(String productId) async {
+    await startServices();
     if (!purchases.available) {
       notices.add(const AppNotice('store_unavailable'));
       return;
     }
-    await startServices();
     final ok = await purchases.buy(productId);
     if (!ok) notices.add(const AppNotice('store_unavailable'));
   }
 
   Future<void> restore() async {
+    await startServices();
     if (!purchases.available) {
       notices.add(const AppNotice('store_unavailable'));
       return;
     }
-    await startServices();
     await purchases.restore();
   }
 
