@@ -426,3 +426,14 @@ Votre équipe devine
 {0} sélectionnés
 {0} fois
 {0} outils
+L’expérience classique du solitaire
+Le solitaire le plus populaire
+{0} classique
+Piocher {0}
+Choisissez le mode de jeu pour {0}
+Retour au menu
+Vous avez terminé la partie
+Donne du jour
+Donne spéciale
+Défi quotidien
+Gardez votre série

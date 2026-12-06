@@ -426,3 +426,14 @@ Hry: {0}
 Vybráno: {0}
 Krát: {0}
 Nástroje: {0}
+Klasický solitaire
+Nejoblíbenější solitaire
+Klasický {0}
+Brát po {0}
+Vyber herní režim pro {0}
+Zpět do menu
+Dokončil jsi hru
+Dnešní rozdání
+Zvláštní rozdání
+Denní výzva
+Udrž si sérii

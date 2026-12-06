@@ -426,3 +426,14 @@ Dein Team rät
 {0} ausgewählt
 {0}-mal
 {0} Werkzeuge
+Das klassische Solitär-Erlebnis
+Das beliebteste Solitär-Spiel
+Klassisches {0}
+{0} Karte(n) ziehen
+Wähle den Spielmodus für {0}
+Zurück zum Menü
+Du hast das Spiel abgeschlossen
+Heutige Verteilung
+Besondere Verteilung
+Tägliche Herausforderung
+Halte deine Serie

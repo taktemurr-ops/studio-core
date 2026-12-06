@@ -40,6 +40,10 @@ class StudioLook extends ThemeExtension<StudioLook> {
   /// 'paper' (kâğıt), 'dots' (nokta); null: düz.
   final String? pattern;
 
+  /// Yeni tasarımda merkezin yazı tipi ailesi (merkez uygulamasında paketli,
+  /// ör. ağır italik başlıklar için); null: varsayılan yazı tipi.
+  final String? font;
+
   const StudioLook({
     this.background = const [Color(0xFF2A1A6E), Color(0xFF15104A), Color(0xFF0B0A2E)],
     this.accent = const Color(0xFF2FD3F5),
@@ -52,6 +56,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
     this.border,
     this.italic = false,
     this.pattern,
+    this.font,
   });
 
   /// Yeni tasarım paleti etkin mi.
@@ -152,6 +157,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
     border: border,
     italic: italic,
     pattern: pattern,
+    font: font,
   );
 
   @override
@@ -171,6 +177,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
       border: t < 0.5 ? border : other.border,
       italic: t < 0.5 ? italic : other.italic,
       pattern: t < 0.5 ? pattern : other.pattern,
+      font: t < 0.5 ? font : other.font,
     );
   }
 
@@ -185,6 +192,7 @@ class StudioLook extends ThemeExtension<StudioLook> {
       other.border == border &&
       other.italic == italic &&
       other.pattern == pattern &&
+      other.font == font &&
       _sameList(other.background, background) &&
       _sameList(other.button ?? const [], button ?? const []) &&
       _sameList(other.cardColors ?? const [], cardColors ?? const []);
@@ -279,6 +287,7 @@ ThemeData buildStudioTheme(StudioLook look) {
     );
   }
   return ThemeData(
+    fontFamily: look.font,
     colorScheme: scheme,
     brightness: Brightness.dark,
     useMaterial3: true,

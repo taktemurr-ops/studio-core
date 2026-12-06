@@ -426,3 +426,14 @@ Trò chơi và vật phẩm đã lưu của bạn
 Đã chọn {0}
 {0} lần
 {0} công cụ
+Trải nghiệm xếp bài cổ điển
+Trò xếp bài phổ biến nhất
+{0} cổ điển
+Rút {0} lá
+Chọn chế độ chơi cho {0}
+Về menu
+Bạn đã hoàn thành ván chơi
+Ván chia hôm nay
+Ván chia đặc biệt
+Thử thách hằng ngày
+Giữ chuỗi ngày

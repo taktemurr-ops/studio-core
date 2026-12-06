@@ -426,3 +426,14 @@ La tua squadra indovina
 {0} selezionati
 {0} volte
 {0} strumenti
+L’esperienza classica del solitario
+Il solitario più popolare
+{0} classico
+Pesca {0}
+Scegli la modalità di gioco per {0}
+Torna al menu
+Hai completato la partita
+Smazzata di oggi
+Smazzata speciale
+Sfida giornaliera
+Mantieni la serie

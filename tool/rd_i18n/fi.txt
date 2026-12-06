@@ -426,3 +426,14 @@ Joukkueesi arvaa
 {0} valittu
 {0} kertaa
 {0} työkalua
+Klassinen pasianssikokemus
+Suosituin pasianssi
+Klassinen {0}
+Nosta {0}
+Valitse pelitila: {0}
+Takaisin valikkoon
+Suoritit pelin
+Päivän jako
+Erikoisjako
+Päivän haaste
+Pidä putki yllä

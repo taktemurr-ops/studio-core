@@ -426,3 +426,14 @@ Hula ng iyong koponan
 {0} ang napili
 {0} beses
 {0} tool
+Ang klasikong karanasan sa solitaire
+Ang pinakasikat na solitaire
+Klasikong {0}
+Bumunot ng {0}
+Piliin ang mode ng laro para sa {0}
+Bumalik sa menu
+Natapos mo ang laro
+Hati ngayong araw
+Espesyal na hati
+Pang-araw-araw na hamon
+Panatilihin ang sunod-sunod mo

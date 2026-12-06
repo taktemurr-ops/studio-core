@@ -426,3 +426,14 @@ Je team raadt
 {0} geselecteerd
 {0} keer
 {0} tools
+De klassieke patience-ervaring
+Het populairste patiencespel
+Klassiek {0}
+{0} trekken
+Kies de spelmodus voor {0}
+Terug naar menu
+Je hebt het spel voltooid
+Deling van vandaag
+Speciale deling
+Dagelijkse uitdaging
+Houd je reeks vast

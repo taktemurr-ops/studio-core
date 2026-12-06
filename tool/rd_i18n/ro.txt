@@ -426,3 +426,14 @@ Echipa ta ghicește
 {0} selectate
 de {0} ori
 {0} instrumente
+Experiența clasică de solitaire
+Cel mai popular solitaire
+{0} clasic
+Trage {0}
+Alege modul de joc pentru {0}
+Înapoi la meniu
+Ai terminat jocul
+Împărțirea zilei
+Împărțire specială
+Provocare zilnică
+Păstrează-ți seria

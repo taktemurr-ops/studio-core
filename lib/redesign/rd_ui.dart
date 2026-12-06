@@ -53,6 +53,10 @@ class RdTx {
     'medium_d': T('Dengeli zorluk', 'Balanced difficulty'),
     'hard_d': T('Gerçek meydan okuma', 'A real challenge'),
     'standard_d': T('Uyarlanır zorluk', 'Adaptive difficulty'),
+    'medium_d': T('Dengeli zorluk', 'Balanced difficulty'),
+    'classic_n': T('Klasik {0}', 'Classic {0}'),
+    'draw_n': T('{0} Kart Çek', 'Draw {0}'),
+    'mode_for': T('{0} için oyun modunu seç', 'Choose the game mode for {0}'),
     'levels': T('Bölümler', 'Levels'),
     'hard_mode': T('Zor Mod', 'Hard Mode'),
     'level_n': T('Bölüm {0}', 'Level {0}'),
@@ -70,6 +74,13 @@ class RdTx {
     'auto': T('Otomatik', 'Automatic'),
     'manual': T('Manuel', 'Manual'),
     'new_game': T('Yeni Oyun', 'New Game'),
+    'to_menu': T('Menüye Dön', 'Back to Menu'),
+    'game_done': T('Oyunu Tamamladınız', 'You completed the game'),
+    'todays_deal': T('Bugünün Dağıtımı', "Today's Deal"),
+    'special_deal': T('Özel dağıtım', 'Special deal'),
+    'daily_challenge': T('Günlük meydan okuma', 'Daily challenge'),
+    'keep_streak': T('Serini koru', 'Keep your streak'),
+    'saved_games': T('Kayıtlı Oyunlar', 'Saved Games'),
     'play_again': T('Tekrar Oyna', 'Play Again'),
     'next_level': T('Sonraki Bölüm', 'Next Level'),
     'continue': T('Devam Et', 'Continue'),
@@ -352,6 +363,11 @@ class RdButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
+    // Zengin görsel paketli merkez: parlak altın düğme.
+    if (RdScope.d(context).kit != null) {
+      return RdGlossButton(label,
+          icon: icon, onTap: onTap, height: height < 50 ? height : height + 4, fontSize: fontSize + (height < 50 ? 0 : 3), buttonKey: buttonKey, secondary: secondary);
+    }
     final fg = secondary ? (p.lightBg ? p.text : Colors.white) : p.onButton;
     return Semantics(
       button: true,
@@ -1085,17 +1101,21 @@ class RdStreak extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
+    final kit = RdScope.d(context).kit != null;
+    final sz = kit ? 40.0 : 28.0;
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       for (final on in days)
         Container(
-          width: 28,
-          height: 28,
+          width: sz,
+          height: sz,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: on ? const Color(0xFF2FC45A) : Colors.transparent,
-            border: Border.all(color: on ? Colors.white : p.cardText.withValues(alpha: 0.5), width: 2),
+            color: on ? const Color(0xFF2FC45A) : (kit ? Colors.black.withValues(alpha: 0.25) : Colors.transparent),
+            gradient: on && kit ? const RadialGradient(center: Alignment(-0.3, -0.4), colors: [Color(0xFF9CF5A0), Color(0xFF2BB34A), Color(0xFF0B6A22)]) : null,
+            border: Border.all(color: on ? Colors.white : p.cardText.withValues(alpha: kit ? 0.35 : 0.5), width: 2),
+            boxShadow: on && kit ? [BoxShadow(color: const Color(0xFF5CFF7A).withValues(alpha: 0.45), blurRadius: 8)] : null,
           ),
-          child: on ? const Icon(Icons.check_rounded, color: Colors.white, size: 18) : null,
+          child: on ? Icon(Icons.check_rounded, color: Colors.white, size: sz * 0.62) : null,
         ),
     ]);
   }
@@ -1573,4 +1593,259 @@ class RdMoreAppsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+// ---------------------------------------------------------------- zengin görsel paketi (RdKit)
+
+/// Kit görseli (merkez uygulamasının varlığı); yüklenemezse [fallback].
+class RdKitImage extends StatelessWidget {
+  final String path;
+  final double? width, height;
+  final BoxFit fit;
+  final Widget? fallback;
+  const RdKitImage(this.path, {super.key, this.width, this.height, this.fit = BoxFit.contain, this.fallback});
+
+  @override
+  Widget build(BuildContext context) => Image.asset(path,
+      width: width,
+      height: height,
+      fit: fit,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, __, ___) => fallback ?? SizedBox(width: width, height: height));
+}
+
+/// Başlık metni: ağır italik, isteğe bağlı altın degrade dolgu ve gölge.
+class RdDisplayText extends StatelessWidget {
+  final String text;
+  final double size;
+  final bool gold;
+  final TextAlign align;
+  final int maxLines;
+  final Color color;
+  const RdDisplayText(this.text,
+      {super.key, required this.size, this.gold = false, this.align = TextAlign.start, this.maxLines = 2, this.color = Colors.white});
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontSize: size,
+      height: 1.02,
+      fontWeight: FontWeight.w900,
+      fontStyle: FontStyle.italic,
+      color: gold ? Colors.white : color,
+      letterSpacing: -0.3,
+      shadows: const [Shadow(blurRadius: 10, color: Color(0xAA000000), offset: Offset(0, 3))],
+    );
+    final t = Text(text, textAlign: align, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style);
+    if (!gold) return t;
+    return Stack(children: [
+      t,
+      ShaderMask(
+        blendMode: BlendMode.srcIn,
+        shaderCallback: (r) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFF6C8), Color(0xFFFFD86A), Color(0xFFE8A91C), Color(0xFFFFE28A)],
+          stops: [0, 0.35, 0.7, 1],
+        ).createShader(r),
+        child: Text(text, textAlign: align, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: style.copyWith(shadows: const [])),
+      ),
+    ]);
+  }
+}
+
+/// Parlak altın düğme: degrade, iç parlama, dış ışıma ve gölge.
+class RdGlossButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final double height;
+  final double fontSize;
+  final Key? buttonKey;
+  final bool secondary;
+  const RdGlossButton(this.label,
+      {super.key, this.icon = Icons.play_arrow_rounded, this.onTap, this.height = 58, this.fontSize = 24, this.buttonKey, this.secondary = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = RdScope.p(context);
+    final r = BorderRadius.circular(height / 2);
+    final fg = secondary ? Colors.white : const Color(0xFF2A1A00);
+    return Semantics(
+      button: true,
+      label: label,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          borderRadius: r,
+          boxShadow: secondary
+              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, 4))]
+              : [
+                  BoxShadow(color: const Color(0xFFFFC83A).withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1),
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 5)),
+                ],
+        ),
+        child: Material(
+          key: buttonKey,
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: r,
+            onTap: onTap,
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: r,
+                gradient: secondary
+                    ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [p.card.first, p.card.last])
+                    : const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFF0A0), Color(0xFFFFD233), Color(0xFFF2A60C), Color(0xFFE08E00)],
+                        stops: [0, 0.35, 0.8, 1],
+                      ),
+                border: Border.all(color: secondary ? p.border.withValues(alpha: 0.6) : const Color(0xFFFFF3B0), width: 1.6),
+              ),
+              child: Stack(children: [
+                if (!secondary)
+                  Positioned(
+                    left: height * 0.4,
+                    right: height * 0.4,
+                    top: 3,
+                    height: height * 0.36,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(height),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.white.withValues(alpha: 0.65), Colors.white.withValues(alpha: 0)],
+                        ),
+                      ),
+                    ),
+                  ),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (icon != null) Icon(icon, color: fg, size: fontSize * 1.35),
+                        if (icon != null) const SizedBox(width: 8),
+                        Text(label,
+                            style: TextStyle(
+                                color: fg,
+                                fontSize: fontSize,
+                                fontWeight: FontWeight.w800,
+                                shadows: secondary ? null : const [Shadow(blurRadius: 2, color: Color(0x66FFFFFF), offset: Offset(0, 1))])),
+                      ]),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Resimli oyun kartı: kit görseli tüm kutuyu kaplar, ad altta görselin
+/// üstünde (kalın italik), isteğe bağlı kalp.
+class RdArtTile extends StatelessWidget {
+  final String image;
+  final String title;
+  final VoidCallback onTap;
+  final bool? fav;
+  final Key? tileKey;
+  final double radius;
+  final Alignment textAlign;
+  final double fontScale;
+  const RdArtTile(
+      {super.key,
+      required this.image,
+      required this.title,
+      required this.onTap,
+      this.fav,
+      this.tileKey,
+      this.radius = 16,
+      this.textAlign = Alignment.bottomCenter,
+      this.fontScale = 1});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: title,
+      child: LayoutBuilder(builder: (c, box) {
+        final fs = (box.maxWidth * 0.13).clamp(14.0, 26.0) * fontScale;
+        return Container(
+          key: tileKey,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 5))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                child: Stack(fit: StackFit.expand, children: [
+                  RdKitImage(image, fit: BoxFit.cover, fallback: const ColoredBox(color: Color(0xFF14522A))),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x00000000), Color(0x99000000)],
+                        stops: [0, 0.55, 1],
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: textAlign,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(8, 8, textAlign == Alignment.centerRight ? fs : 8, fav != null ? fs * 1.5 : fs * 0.55),
+                      child: Text(title,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: fs,
+                            height: 1.0,
+                            fontWeight: FontWeight.w800,
+                            shadows: const [Shadow(blurRadius: 8, color: Color(0xDD000000), offset: Offset(0, 2))],
+                          )),
+                    ),
+                  ),
+                  if (fav != null)
+                    Positioned(
+                      bottom: 6,
+                      right: 6,
+                      child: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                          color: fav! ? const Color(0xFFFF4D5E) : Colors.white, size: 22, shadows: const [Shadow(blurRadius: 6, color: Colors.black)]),
+                    ),
+                ]),
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// Kit simgesi kutusu (24-48 px; parlak 3B simge).
+class RdKitIcon extends StatelessWidget {
+  final String? path;
+  final IconData fallback;
+  final double size;
+  final Color color;
+  const RdKitIcon(this.path, this.fallback, {super.key, this.size = 32, this.color = const Color(0xFFFFC83A)});
+
+  @override
+  Widget build(BuildContext context) => path == null
+      ? Icon(fallback, size: size, color: color)
+      : RdKitImage(path!, width: size, height: size, fallback: Icon(fallback, size: size, color: color));
 }

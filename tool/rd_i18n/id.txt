@@ -426,3 +426,14 @@ Timmu menebak
 {0} dipilih
 {0} kali
 {0} alat
+Pengalaman solitaire klasik
+Solitaire paling populer
+{0} klasik
+Ambil {0}
+Pilih mode permainan untuk {0}
+Kembali ke menu
+Kamu menyelesaikan permainan
+Bagian hari ini
+Bagian spesial
+Tantangan harian
+Pertahankan rentetanmu

@@ -426,3 +426,14 @@ Pasukan anda meneka
 {0} dipilih
 {0} kali
 {0} alat
+Pengalaman solitaire klasik
+Solitaire paling popular
+{0} klasik
+Cabut {0}
+Pilih mod permainan untuk {0}
+Kembali ke menu
+Anda telah menamatkan permainan
+Agihan hari ini
+Agihan istimewa
+Cabaran harian
+Kekalkan rentetan anda

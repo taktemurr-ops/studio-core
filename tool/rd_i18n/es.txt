@@ -426,3 +426,14 @@ Tu equipo adivina
 {0} seleccionados
 {0} veces
 {0} herramientas
+La experiencia clásica del solitario
+El solitario más popular
+{0} clásico
+Robar {0}
+Elige el modo de juego para {0}
+Volver al menú
+Has completado la partida
+Reparto de hoy
+Reparto especial
+Desafío diario
+Mantén tu racha

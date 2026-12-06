@@ -228,6 +228,9 @@ class ApprovedHubStyle {
   final List<Color>? rdCard;
   final Color? rdBorder;
   final bool rdItalic;
+
+  /// Yeni tasarım: merkezin paketli yazı tipi ailesi (yoksa null).
+  final String? rdFont;
   final String? rdPattern;
 
   const ApprovedHubStyle({
@@ -253,6 +256,7 @@ class ApprovedHubStyle {
     this.rdCard,
     this.rdBorder,
     this.rdItalic = false,
+    this.rdFont,
     this.rdPattern,
   });
 }
@@ -271,6 +275,7 @@ extension ApprovedLook on ApprovedHubStyle {
         cardColors: rdCard,
         border: rdBorder,
         italic: rdItalic,
+        font: rdFont,
         pattern: rdPattern,
       );
 }

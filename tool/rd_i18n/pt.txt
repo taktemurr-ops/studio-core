@@ -426,3 +426,14 @@ Sua equipe adivinha
 {0} selecionados
 {0} vezes
 {0} ferramentas
+A experiência clássica de paciência
+A paciência mais popular
+{0} clássico
+Comprar {0}
+Escolha o modo de jogo para {0}
+Voltar ao menu
+Você concluiu o jogo
+Distribuição de hoje
+Distribuição especial
+Desafio diário
+Mantenha sua sequência

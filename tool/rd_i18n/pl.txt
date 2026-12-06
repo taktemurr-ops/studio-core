@@ -426,3 +426,14 @@ Gry: {0}
 Wybrano: {0}
 Razy: {0}
 Narzędzia: {0}
+Klasyczny pasjans
+Najpopularniejszy pasjans
+Klasyczny {0}
+Dobieraj {0}
+Wybierz tryb gry dla {0}
+Powrót do menu
+Ukończyłeś grę
+Rozdanie dnia
+Specjalne rozdanie
+Codzienne wyzwanie
+Utrzymaj serię

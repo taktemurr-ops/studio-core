@@ -426,3 +426,14 @@ Dit hold gætter
 {0} valgt
 {0} gange
 {0} værktøjer
+Den klassiske kabaleoplevelse
+Den mest populære kabale
+Klassisk {0}
+Træk {0}
+Vælg spiltilstand for {0}
+Tilbage til menuen
+Du har gennemført spillet
+Dagens giv
+Særligt giv
+Daglig udfordring
+Hold din stime

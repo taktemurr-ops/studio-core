@@ -426,3 +426,14 @@ A csapatod tippel
 {0} kiválasztva
 {0} alkalommal
 {0} eszköz
+A klasszikus pasziánszélmény
+A legnépszerűbb pasziánsz
+Klasszikus {0}
+{0} lap húzása
+Válassz játékmódot ehhez: {0}
+Vissza a menübe
+Teljesítetted a játékot
+A mai leosztás
+Különleges leosztás
+Napi kihívás
+Őrizd meg a sorozatod

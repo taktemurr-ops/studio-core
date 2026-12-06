@@ -426,3 +426,14 @@ Your team guesses
 {0} selected
 {0} times
 {0} tools
+The classic solitaire experience
+The most popular solitaire game
+Classic {0}
+Draw {0}
+Choose the game mode for {0}
+Back to Menu
+You completed the game
+Today's Deal
+Special deal
+Daily challenge
+Keep your streak

@@ -426,3 +426,14 @@ Ditt lag gissar
 {0} valda
 {0} gånger
 {0} verktyg
+Den klassiska patiensupplevelsen
+Den populäraste patiensen
+Klassisk {0}
+Dra {0}
+Välj spelläge för {0}
+Tillbaka till menyn
+Du klarade spelet
+Dagens giv
+Specialgiv
+Daglig utmaning
+Behåll din svit

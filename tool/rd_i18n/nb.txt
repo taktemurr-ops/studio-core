@@ -426,3 +426,14 @@ Laget ditt gjetter
 {0} valgt
 {0} ganger
 {0} verktøy
+Den klassiske kabalopplevelsen
+Den mest populære kabalen
+Klassisk {0}
+Trekk {0}
+Velg spillmodus for {0}
+Tilbake til menyen
+Du fullførte spillet
+Dagens utdeling
+Spesiell utdeling
+Daglig utfordring
+Hold på rekken din

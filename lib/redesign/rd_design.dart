@@ -305,6 +305,10 @@ class RdDesign {
   /// Izgara kutularının zemini.
   final RdTint tint;
 
+  /// Zengin görsel paketi (yüksek çözünürlüklü çizimler + yazı tipi); merkez
+  /// uygulamasının assets/ klasöründedir. Null ise programatik çizimler.
+  final RdKit? kit;
+
   const RdDesign({
     required this.hubId,
     required this.p,
@@ -341,8 +345,116 @@ class RdDesign {
     required this.menu,
     this.kids = false,
     this.tint = RdTint.none,
+    this.kit,
   });
 }
+
+/// Merkezin zengin görsel paketi: tasarımdaki parlak 3B çizimlerin kodla
+/// (SVG) yeniden çizilmiş yüksek çözünürlüklü PNG'leri ve paketli yazı tipi.
+/// Yollar merkez uygulamasının varlıklarıdır (assets/rd/...).
+class RdKit {
+  /// Yazı tipi ailesi (pubspec fonts; ör. ağır italik başlıklar).
+  final String? font;
+
+  /// Giriş amblemi, giriş kahramanı, takım simgeleri şeridi.
+  final String logo, splashHero, suits;
+
+  /// Ana sayfa kahraman kartı görseli (öne çıkan oyun) ve kısa tanıtımı.
+  final String homeHero;
+  final T? heroSub;
+
+  /// Sonuç kupası ve günlük takvim çizimi.
+  final String trophy, calendar;
+
+  /// Oyun kimliği -> kare resimli kart; geniş kart; detay önizlemesi.
+  final Map<String, String> tiles;
+  final Map<String, String> wide;
+  final Map<String, String> previews;
+
+  /// Oyun kimliği -> detay sayfasının büyük (zeminsiz) çizimi.
+  final Map<String, String> detailArt;
+
+  /// Oyun kimliği -> detay alt başlığı.
+  final Map<String, T> taglines;
+
+  /// Ana sayfadaki oyunlar (sırasıyla; ilki kahraman).
+  final List<String> homeGames;
+
+  /// Simgeler: crown, leaf, bars, bolt, cards1, cards3, spade, gift, target,
+  /// calendar, flame, time, moves, points, history.
+  final Map<String, String> icons;
+
+  const RdKit({
+    this.font,
+    required this.logo,
+    required this.splashHero,
+    required this.suits,
+    required this.homeHero,
+    this.heroSub,
+    required this.trophy,
+    required this.calendar,
+    this.tiles = const {},
+    this.wide = const {},
+    this.previews = const {},
+    this.detailArt = const {},
+    this.taglines = const {},
+    this.homeGames = const [],
+    this.icons = const {},
+  });
+
+  String? icon(String name) => icons[name];
+}
+
+// ---------------------------------------------------------------- görsel paketler
+
+const _kartKit = RdKit(
+  font: 'RdFira',
+  logo: 'assets/rd/logo.webp',
+  splashHero: 'assets/rd/splash_hero.webp',
+  suits: 'assets/rd/suits.png',
+  homeHero: 'assets/rd/home_hero.webp',
+  heroSub: T('Klasik Soliter Deneyimi', 'The classic solitaire experience'),
+  trophy: 'assets/rd/trophy.webp',
+  calendar: 'assets/rd/calendar.webp',
+  tiles: {
+    'oyun-klondike-solitaire': 'assets/rd/tile_klondike.webp',
+    'oyun-spider-solitaire': 'assets/rd/tile_spider.webp',
+    'oyun-freecell': 'assets/rd/tile_freecell.webp',
+    'oyun-pyramid-solitaire': 'assets/rd/tile_pyramid.webp',
+    'oyun-tripeaks-solitaire': 'assets/rd/tile_tripeaks.webp',
+    'oyun-golf-solitaire': 'assets/rd/tile_golf.webp',
+  },
+  wide: {'oyun-golf-solitaire': 'assets/rd/wide_golf.webp'},
+  previews: {'oyun-klondike-solitaire': 'assets/rd/preview_klondike.webp'},
+  detailArt: {'oyun-klondike-solitaire': 'assets/rd/detail_klondike.webp'},
+  taglines: {'oyun-klondike-solitaire': T('En popüler soliter oyunu', 'The most popular solitaire game')},
+  homeGames: [
+    'oyun-klondike-solitaire',
+    'oyun-spider-solitaire',
+    'oyun-freecell',
+    'oyun-pyramid-solitaire',
+    'oyun-tripeaks-solitaire',
+    'oyun-golf-solitaire',
+  ],
+  icons: {
+    'crown': 'assets/rd/ic_crown.png',
+    'leaf': 'assets/rd/ic_leaf.png',
+    'bars': 'assets/rd/ic_bars.png',
+    'bolt': 'assets/rd/ic_bolt.png',
+    'cards1': 'assets/rd/ic_cards1.png',
+    'cards3': 'assets/rd/ic_cards3.png',
+    'spade': 'assets/rd/ic_spade.png',
+    'gift': 'assets/rd/ic_gift.png',
+    'target': 'assets/rd/ic_target.png',
+    'calendar': 'assets/rd/ic_calendar.png',
+    'flame': 'assets/rd/ic_flame.png',
+    'time': 'assets/rd/ic_crown.png',
+    'moves': 'assets/rd/ic_cards3.png',
+    'points': 'assets/rd/ic_star.png',
+    'history': 'assets/rd/ic_clock.png',
+    'spider': 'assets/rd/ic_spider.png',
+  },
+);
 
 // ---------------------------------------------------------------- ortak metin
 
@@ -438,7 +550,7 @@ const List<RdDesign> _designs = [
     top: [RdTop.crown, RdTop.bell],
     home: RdHome.grid4wide,
     exploreSub: T('Tüm kart oyunlarını keşfet', 'Discover all card games'),
-    chips: [RdChip(T('Soliter', 'Solitaire'), 0), RdChip(T('Klasik', 'Classic'), 1), RdChip(T('Aile', 'Family'), 2), RdChip(T('Remi', 'Rummy'), 3), RdChip(T('Hızlı', 'Fast'), 4), RdChip(T('Zeka', 'Brain'), 5)],
+    chips: [RdChip(T('Soliter', 'Solitaire'), 0), RdChip(T('Klasik', 'Classic'), 1), RdChip(T('Zeka', 'Brain'), 5), RdChip(T('Hızlı', 'Fast'), 4), RdChip(T('Aile', 'Family'), 2), RdChip(T('Remi', 'Rummy'), 3)],
     detailBoxes: [
       RdBox(Icons.menu_book_rounded, _tTutorial, RdAct.tutorial),
       RdBox(Icons.bar_chart_rounded, _tStats, RdAct.stats),
@@ -457,6 +569,7 @@ const List<RdDesign> _designs = [
     tabs: [(RdTab.all, _tAll), (RdTab.saved, _tGames), (RdTab.themes, T('Arka Plan', 'Backgrounds')), (RdTab.achievements, _tAch)],
     stats: [RdStat.level, RdStat.completed, RdStat.streak],
     menu: [(RdMenu.settings, _tSettings), (RdMenu.theme, T('Görünüm', 'Appearance')), (RdMenu.notifications, _tNotif)],
+    kit: _kartKit,
   ),
   // 03 Masa Oyunları
   RdDesign(
