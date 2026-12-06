@@ -1096,8 +1096,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   Widget _homeTab() {
     if (d.kit != null) return _kitHome(d.kit!);
     final feat = _featured();
-    final hero = feat.take(3).toList();
-    final rest = feat.skip(hero.length).toList();
+    final pager = [for (final id in d.art?.pagerGames ?? const <String>[]) if (_game(id) != null) _game(id)!];
+    final hero = pager.isEmpty || feat.isEmpty ? feat.take(3).toList() : [feat.first, ...pager.where((g) => g.gameId != feat.first.gameId)];
+    final rest = pager.isEmpty
+        ? feat.skip(hero.length).toList()
+        : feat.skip(1).where((g) => !hero.any((h) => h.gameId == g.gameId)).toList();
     final title = switch (d.title) {
       RdTitle.hub => hub.localized(hub.title, lang),
       RdTitle.home => rx.t('home'),
@@ -1186,11 +1189,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                     padding: const EdgeInsets.fromLTRB(18, 18, 12, 16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        textBox(FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: RdDisplayText(_title(g), size: 38, maxLines: 1),
-                        )),
+                        textBox(k.heroWrap
+                            ? RdDisplayText(_title(g), size: 34, maxLines: 2)
+                            : FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: RdDisplayText(_title(g), size: 38, maxLines: 1),
+                              )),
                         const SizedBox(height: 6),
                         textBox(
                           FittedBox(

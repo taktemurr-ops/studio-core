@@ -417,6 +417,14 @@ class RdKit {
   /// zemini; yoksa programatik kupa / düz zemin.
   final String? selectArt;
 
+  /// Genel düzende kahraman sayfalarının 2. ve sonraki oyunları (verilirse
+  /// ızgara kahramandan hemen sonraki oyunla başlar; bu oyunlar ızgaraya
+  /// girmez). Boşsa ilk üç oyun kahramandır.
+  final List<String> pagerGames;
+
+  /// Kahraman başlığı sığmazsa iki satıra iner (küçülmek yerine).
+  final bool heroWrap;
+
   const RdKit({
     this.font,
     this.titleFont,
@@ -439,6 +447,8 @@ class RdKit {
     this.heroAspect = 1600 / 880,
     this.heroArt,
     this.selectArt,
+    this.pagerGames = const [],
+    this.heroWrap = false,
   });
 
   String? icon(String name) => icons[name];

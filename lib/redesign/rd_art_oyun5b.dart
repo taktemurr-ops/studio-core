@@ -9,6 +9,8 @@ const _hero = 'assets/rd/home_hero.webp';
 
 /// Parti ve Aile.
 const rdPartiArt = RdKit(
+  pagerGames: ['oyun-ben-kimim', 'oyun-ciz-tahmin'],
+  heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
@@ -45,6 +47,8 @@ const rdPartiArt = RdKit(
 
 /// Özgün Oyunlar.
 const rdOzgunArt = RdKit(
+  pagerGames: ['oyun-tezhip', 'oyun-lale-bahcesi'],
+  heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
@@ -81,6 +85,8 @@ const rdOzgunArt = RdKit(
 
 /// Boşta ve Simülasyon.
 const rdBostaArt = RdKit(
+  pagerGames: ['oyun-bosta-uzay', 'oyun-restoran-isletme'],
+  heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
@@ -115,6 +121,8 @@ const rdBostaArt = RdKit(
 
 /// Strateji ve Roguelike.
 const rdStratejiArt = RdKit(
+  pagerGames: ['oyun-kale-kusatmasi', 'oyun-sira-tabanli-taktik'],
+  heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdSerif',
   logo: 'assets/rd/logo.webp',
@@ -148,6 +156,8 @@ const rdStratejiArt = RdKit(
 
 /// Eğitici Çocuk Oyunları (açık tema, pastel kutular).
 const rdEgiticiArt = RdKit(
+  pagerGames: ['oyun-hayvanlar-ve-sesleri', 'oyun-mevsimler-ve-hava'],
+  heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
