@@ -61,7 +61,7 @@ const rdOzgunArt = RdKit(
   suits: '',
   homeHero: _hero,
   heroAspect: 1290 / 842,
-  heroArt: 0.47,
+  heroArt: 0.55,
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/trophy.webp',
   avatar: 'assets/rd/avatar.webp',
@@ -166,20 +166,26 @@ const rdStratejiArt = RdKit(
   ],
 );
 
-/// Eğitici Çocuk Oyunları (açık tema, pastel kutular).
+/// Eğitici Çocuk Oyunları (açık tema, pastel kutular). Çizimler görsel
+/// referans ekranlarından kesilmiştir; karakter yüzleri (çocuk, hayvanlar)
+/// kullanılmaz, yalnız nesneler (harfler, sayılar, şekiller, güneş, yıldız).
+/// Kahramandaki ABC tam görünür (sağda kesilmez).
 const rdEgiticiArt = RdKit(
   pagerGames: ['oyun-hayvanlar-ve-sesleri', 'oyun-mevsimler-ve-hava'],
   heroWrap: true,
   font: 'RdFira',
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
+  logoAspect: 474 / 444,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.88, 0.12],
   suits: '',
   homeHero: _hero,
-  heroAspect: 1200 / 880,
-  heroArt: 0.5,
+  heroAspect: 1432 / 848,
+  heroArt: 0.52,
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/trophy.webp',
+  tileFallback: 'assets/rd/box.webp',
   tiles: {
     'oyun-alfabe-ogrenme': 'assets/rd/tile_alfabe.webp',
     'oyun-harf-izleme': 'assets/rd/tile_harf.webp',
@@ -188,11 +194,10 @@ const rdEgiticiArt = RdKit(
     'oyun-geometri-sekilleri': 'assets/rd/tile_geometri.webp',
     'oyun-sayi-ogrenme': 'assets/rd/tile_sayi.webp',
     'oyun-sekil-ve-renk-esleme': 'assets/rd/tile_renk.webp',
-    'oyun-hayvanlar-ve-sesleri': 'assets/rd/tile_hayvan.webp',
     'oyun-mevsimler-ve-hava': 'assets/rd/tile_mevsim.webp',
     'oyun-cocuk-labirenti-ve-yapbozu': 'assets/rd/tile_yapboz.webp',
   },
-  detailArt: {'oyun-alfabe-ogrenme': _hero},
+  detailArt: {'oyun-alfabe-ogrenme': 'assets/rd/detail_abc.webp'},
   homeGames: [
     'oyun-alfabe-ogrenme',
     'oyun-harf-izleme',
