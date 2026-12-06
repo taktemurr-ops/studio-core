@@ -1690,7 +1690,7 @@ const List<RdDesign> _designs = [
       trophy: 'assets/rd/trophy.webp',
       avatar: 'assets/rd/avatar.webp',
       font: 'RdFira',
-      home: ['uyg-hesap-makinesi', 'uyg-qr-ve-barkod-okuyucu', 'uyg-el-feneri', 'uyg-bilimsel-hesap-makinesi', 'uyg-birim-cevirici', 'uyg-dokunmatik-ve-tus-testi', 'uyg-kronometre'],
+      home: ['uyg-hesap-makinesi', 'uyg-bilimsel-hesap-makinesi', 'uyg-birim-cevirici', 'uyg-dokunmatik-ve-tus-testi', 'uyg-kronometre', 'uyg-cetvel-ve-olcum', 'uyg-aci-olcer'],
       toolFallback: 'assets/rd/tool_generic.webp',
       tools: {
         'uyg-aci-olcer': 'assets/rd/t_uyg-aci-olcer.webp',
@@ -1792,7 +1792,7 @@ const List<RdDesign> _designs = [
       trophy: 'assets/rd/trophy.webp',
       avatar: 'assets/rd/avatar.webp',
       font: 'RdFira',
-      home: ['uyg-kosu-takibi', 'uyg-yoga-akislari', 'uyg-nefes-ve-meditasyon', 'uyg-antrenman-zamanlayici', 'uyg-adim-sayar', 'uyg-su-icme-hatirlatici', 'uyg-yuruyus-rotalari', 'uyg-ev-egzersiz-programi', 'uyg-esneme-rutinleri'],
+      home: ['uyg-kosu-takibi', 'uyg-esneme-rutinleri', 'uyg-ev-egzersiz-programi', 'uyg-antrenman-zamanlayici', 'uyg-adim-sayar', 'uyg-su-icme-hatirlatici', 'uyg-nabiz-olcer', 'uyg-30-gun-meydan-okuma', 'uyg-yoga-akislari'],
       toolFallback: 'assets/rd/tool_generic.webp',
       tools: {
         'uyg-30-gun-meydan-okuma': 'assets/rd/t_uyg-30-gun-meydan-okuma.webp',
@@ -1898,7 +1898,7 @@ const List<RdDesign> _designs = [
       trophy: 'assets/rd/trophy.webp',
       avatar: 'assets/rd/avatar.webp',
       font: 'RdFira',
-      home: ['uyg-tarih-zaman-cizelgesi', 'uyg-periyodik-tablo', 'uyg-bilgi-kartlari', 'uyg-ev-bakim-plani', 'uyg-dunya-atlasi', 'uyg-deneme-net-hesaplayici', 'uyg-arap-harfleri'],
+      home: ['uyg-tarih-zaman-cizelgesi', 'uyg-formul-kitabi', 'uyg-cevrimdisi-sozluk', 'uyg-ev-bakim-plani', 'uyg-dunya-atlasi', 'uyg-deneme-net-hesaplayici', 'uyg-arap-harfleri'],
       toolFallback: 'assets/rd/tool_generic.webp',
       tools: {
         'uyg-arap-harfleri': 'assets/rd/t_arap_harfleri.webp',
@@ -1981,7 +1981,7 @@ const List<RdDesign> _designs = [
       trophy: 'assets/rd/trophy.webp',
       avatar: 'assets/rd/avatar.webp',
       font: 'RdFira',
-      home: ['uyg-butce-ve-harcama-takibi', 'uyg-kredi-hesaplayici', 'uyg-faiz-ve-birikim-hesaplayici', 'uyg-altin-gunu', 'uyg-birikim-hedefi', 'uyg-abonelik-takibi', 'uyg-indirim-ve-kdv-hesaplayici'],
+      home: ['uyg-butce-ve-harcama-takibi', 'uyg-indirim-ve-kdv-hesaplayici', 'uyg-kredi-hesaplayici', 'uyg-altin-gunu', 'uyg-birikim-hedefi', 'uyg-abonelik-takibi', 'uyg-faiz-ve-birikim-hesaplayici'],
       toolFallback: 'assets/rd/tool_generic.webp',
       tools: {
         'uyg-abonelik-takibi': 'assets/rd/t_abonelik_takibi.webp',
@@ -2057,7 +2057,7 @@ const List<RdDesign> _designs = [
       trophy: 'assets/rd/trophy.webp',
       avatar: 'assets/rd/avatar.webp',
       font: 'RdFira',
-      home: ['uyg-fotograf-duzenleyici', 'uyg-kolaj', 'uyg-filtreli-kamera', 'uyg-podcast-kaydi', 'uyg-ekolayzir', 'uyg-zaman-atlamali-video', 'uyg-video-kirp-ve-birlestir'],
+      home: ['uyg-fotograf-duzenleyici', 'uyg-filtreli-kamera', 'uyg-video-oynatici', 'uyg-podcast-kaydi', 'uyg-ekolayzir', 'uyg-zaman-atlamali-video', 'uyg-video-kirp-ve-birlestir'],
       toolFallback: 'assets/rd/tool_generic.webp',
       tools: {
         'uyg-arka-plan-silme': 'assets/rd/t_arka_plan_silme.webp',
