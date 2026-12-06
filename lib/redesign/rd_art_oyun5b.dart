@@ -34,6 +34,7 @@ const rdPartiArt = RdKit(
     'oyun-hangisini-secerdin': 'assets/rd/tile_hangisini.webp',
     'oyun-ben-kimim': 'assets/rd/tile_ben_kimim.webp',
     'oyun-ciz-tahmin': 'assets/rd/tile_ciz_tahmin.webp',
+    'oyun-isim-sehir': 'assets/rd/tile_isim_sehir.webp',
   },
   detailArt: {'oyun-sessiz-sinema': 'assets/rd/detail_sessiz.webp'},
   homeGames: [
