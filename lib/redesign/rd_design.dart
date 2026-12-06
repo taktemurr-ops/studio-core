@@ -313,6 +313,11 @@ class RdDesign {
   /// sonuç çizimleri); merkez uygulamasının assets/ klasöründedir. Null ise
   /// programatik simgeler.
   final RdAppArt? appArt;
+  /// Merkez görsel paketi (yüksek çözünürlüklü çizimler + yazı tipi), genel
+  /// düzende kullanılır: ekran düzenleri [RdDesign] alanlarına göre kalır,
+  /// görseller (giriş, kahraman, resimli kutular, kupa, özel ekran çizimi)
+  /// paketten gelir. [kit] tanımlıysa o önceliklidir.
+  final RdKit? art;
 
   const RdDesign({
     required this.hubId,
@@ -352,6 +357,7 @@ class RdDesign {
     this.tint = RdTint.none,
     this.kit,
     this.appArt,
+    this.art,
   });
 }
 
@@ -396,6 +402,9 @@ class RdKit {
   /// calendar, flame, time, moves, points, history.
   final Map<String, String> icons;
 
+  /// Merkeze özel ekranın başlık çizimi (yoksa kupa).
+  final String? special;
+
   const RdKit({
     this.font,
     this.titleFont,
@@ -414,6 +423,7 @@ class RdKit {
     this.abouts = const {},
     this.homeGames = const [],
     this.icons = const {},
+    this.special,
   });
 
   String? icon(String name) => icons[name];

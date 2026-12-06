@@ -383,8 +383,9 @@ class RdButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
-    // Zengin görsel paketli merkez: parlak altın düğme.
-    if (RdScope.d(context).kit != null) {
+    // Zengin görsel paketli merkez: parlak düğme (kartta altın, görsel
+    // paketli merkezlerde merkez renginde).
+    if (RdScope.d(context).kit != null || RdScope.d(context).art != null) {
       return RdGlossButton(label,
           icon: icon, onTap: onTap, height: height < 50 ? height : height + 4, fontSize: fontSize + (height < 50 ? 0 : 3), buttonKey: buttonKey, secondary: secondary);
     }
@@ -1771,7 +1772,10 @@ class RdGlossButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
     final r = BorderRadius.circular(height / 2);
-    final fg = secondary ? Colors.white : const Color(0xFF2A1A00);
+    // Görsel paketli (kart dışı) merkez: düğme degradesi ve yazısı paletten.
+    final own = RdScope.d(context).kit == null;
+    final fg = secondary ? (own && p.lightBg ? p.text : Colors.white) : (own ? p.onButton : const Color(0xFF2A1A00));
+    final glow = own ? p.button.first : const Color(0xFFFFC83A);
     return Semantics(
       button: true,
       label: label,
@@ -1782,7 +1786,7 @@ class RdGlossButton extends StatelessWidget {
           boxShadow: secondary
               ? [BoxShadow(color: Colors.black.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, 4))]
               : [
-                  BoxShadow(color: const Color(0xFFFFC83A).withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1),
+                  BoxShadow(color: glow.withValues(alpha: 0.45), blurRadius: 22, spreadRadius: 1),
                   BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 5)),
                 ],
         ),
@@ -1797,13 +1801,29 @@ class RdGlossButton extends StatelessWidget {
                 borderRadius: r,
                 gradient: secondary
                     ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [p.card.first, p.card.last])
-                    : const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFFFF0A0), Color(0xFFFFD233), Color(0xFFF2A60C), Color(0xFFE08E00)],
-                        stops: [0, 0.35, 0.8, 1],
-                      ),
-                border: Border.all(color: secondary ? p.border.withValues(alpha: 0.6) : const Color(0xFFFFF3B0), width: 1.6),
+                    : own
+                        ? LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color.lerp(p.button.first, Colors.white, 0.45)!,
+                              p.button.first,
+                              p.button.last,
+                              Color.lerp(p.button.last, Colors.black, 0.12)!,
+                            ],
+                            stops: const [0, 0.35, 0.8, 1],
+                          )
+                        : const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFFFF0A0), Color(0xFFFFD233), Color(0xFFF2A60C), Color(0xFFE08E00)],
+                            stops: [0, 0.35, 0.8, 1],
+                          ),
+                border: Border.all(
+                    color: secondary
+                        ? p.border.withValues(alpha: 0.6)
+                        : (own ? Color.lerp(p.button.first, Colors.white, 0.6)! : const Color(0xFFFFF3B0)),
+                    width: 1.6),
               ),
               child: Stack(children: [
                 if (!secondary)

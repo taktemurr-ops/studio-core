@@ -83,7 +83,7 @@ ApprovedHubStyle rdLookStyle(RdDesign d, ApprovedHubStyle base) {
     rdBorder: p.lightCard ? Colors.white.withValues(alpha: 0.45) : p.border.withValues(alpha: 0.7),
     rdItalic: d.italic,
     rdPattern: _rdPatterns[d.hubId] ?? 'dots',
-    rdFont: d.kit?.font ?? d.appArt?.font,
+    rdFont: (d.kit ?? d.art)?.font ?? d.appArt?.font,
   );
 }
 
@@ -119,6 +119,7 @@ class RdSplashPage extends StatelessWidget {
     final p = d.p;
     final rx = RdTx(RdScope.of(context).lang);
     if (d.kit != null) return _kitSplash(context, d.kit!, rx);
+    if (d.art != null) return _artSplash(context, d.art!, rx);
     final words = title.split(' ');
     final titleColor = Colors.white;
     return Scaffold(
@@ -273,6 +274,138 @@ extension _RdKitSplash on RdSplashPage {
   }
 }
 
+extension _RdArtSplash on RdSplashPage {
+  /// Görsel paketli giriş (genel düzen): üstte amblem ve iki satır başlık,
+  /// alt başlık; altta sahne çizimi zemine yayılır, önünde "Başla" ve
+  /// (varsa) üç küçük kutu.
+  Widget _artSplash(BuildContext context, RdKit k, RdTx rx) {
+    final d = RdScope.d(context);
+    final p = d.p;
+    final lang = RdScope.of(context).lang;
+    final words = title.split(' ');
+    final split = (words.length / 2).ceil();
+    final line1 = words.take(split).join(' ');
+    final line2 = words.skip(split).join(' ');
+    return Scaffold(
+      key: const ValueKey('rd-splash'),
+      body: RdBackdrop(
+        colors: p.splashBg,
+        child: LayoutBuilder(builder: (c, outer) {
+          final w = outer.maxWidth;
+          final h = outer.maxHeight;
+          return Stack(children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.5),
+                      radius: 0.85,
+                      colors: [p.border.withValues(alpha: 0.32), Colors.transparent],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: h * 0.6,
+              child: IgnorePointer(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Colors.black, Colors.black],
+                    stops: [0, 0.16, 1],
+                  ).createShader(r),
+                  child: RdKitImage(k.splashHero, width: w, height: h * 0.6, fit: BoxFit.cover),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: LayoutBuilder(builder: (c, box) {
+                final logo = math.min(w * 0.62, box.maxHeight * 0.24);
+                final fs = math.min(64.0, w * 0.15);
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                        Column(children: [
+                          SizedBox(height: box.maxHeight * 0.02),
+                          RdKitImage(k.logo, width: logo, height: logo),
+                          Transform.translate(
+                            offset: Offset(0, -logo * 0.08),
+                            child: Semantics(
+                              header: true,
+                              label: title,
+                              child: ExcludeSemantics(
+                                child: Column(children: [
+                                  FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: RdDisplayText(line1, size: fs, align: TextAlign.center, maxLines: 1, family: k.titleFont)),
+                                  if (line2.isNotEmpty)
+                                    FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: RdDisplayText(line2, size: fs, gold: true, align: TextAlign.center, maxLines: 1, family: k.titleFont)),
+                                ]),
+                              ),
+                            ),
+                          ),
+                          if (d.splashSub.tr.isNotEmpty)
+                            Text(d.splashSub.of(lang),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                    color: p.lightBg ? p.text : Colors.white,
+                                    fontSize: 17,
+                                    height: 1.3,
+                                    fontWeight: FontWeight.w600,
+                                    shadows: const [Shadow(blurRadius: 8, color: Color(0x99000000))])),
+                        ]),
+                        SizedBox(height: box.maxHeight * 0.3),
+                        Column(children: [
+                          RdGlossButton(rx.t('start'), onTap: onStart, height: 64, fontSize: 30, buttonKey: const ValueKey('rd-start')),
+                          if (extra != null) ...extra!(context),
+                          if (d.splashBoxes.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              for (final b in d.splashBoxes)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  child: Semantics(
+                                    label: b.label.of(lang),
+                                    child: Container(
+                                      width: 60,
+                                      height: 52,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: p.card),
+                                        border: Border.all(color: p.border.withValues(alpha: 0.7), width: 1.4),
+                                      ),
+                                      child: Icon(b.icon, color: p.button.first, size: 30),
+                                    ),
+                                  ),
+                                ),
+                            ]),
+                          ],
+                        ]),
+                      ]),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ]);
+        }),
+      ),
+    );
+  }
+}
+
 class _RdGameShellState extends State<ApprovedHubShell> {
   final _pager = PageController();
   int _tab = 0;
@@ -296,6 +429,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   HubConfig get hub => widget.hub;
   RdDesign get d => rdDesignFor(hub.hubId)!;
   RdPalette get p => d.p;
+
+  /// Görsel paketi: kart pilotunun tam paketi ya da genel düzende görseller.
+  RdKit? get _pack => d.kit ?? d.art;
   String get lang => widget.lang;
   RdTx get rx => RdTx(lang);
   ApprovedHubStyle get style => widget.style;
@@ -455,7 +591,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (g != null && seen.add(g.gameId)) out.add(g);
     }
 
-    for (final id in d.kit?.homeGames ?? const <String>[]) {
+    for (final id in _pack?.homeGames ?? const <String>[]) {
       add(_game(id));
     }
     for (final id in style.featured) {
@@ -498,7 +634,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     final sec = _chip < chips.length ? chips[_chip].$2 : -1;
     var list = sec < 0 ? hub.allGames : _sectionGames(sec);
     // Zengin paket: tasarımdaki oyunlar önde (aynı sırayla).
-    final order = d.kit?.homeGames ?? const <String>[];
+    final order = _pack?.homeGames ?? const <String>[];
     if (order.isNotEmpty) {
       int rank(GameConfig g) {
         final i = order.indexOf(g.gameId);
@@ -542,7 +678,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   Widget _art(GameConfig g, double size, {double? radius, bool asset = false}) {
     final r = radius ?? size * 0.18;
-    final a = d.kit?.tiles[g.gameId] ?? (asset ? style.tileArt[g.gameId] : null);
+    final a = _pack?.tiles[g.gameId] ?? (asset ? style.tileArt[g.gameId] : null);
     final fallback = RdArt(cover: hub.coverFor(g.gameId), color: g.seedColor, icon: g.icon, size: size, radius: r);
     if (a == null) return fallback;
     return ClipRRect(
@@ -582,6 +718,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             menu: d.menu,
             italic: d.italic,
             resultIcon: d.resultIcon,
+            kids: d.kids,
+            art: d.art,
           )
         : d;
     final pal = design.p;
@@ -872,7 +1010,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     );
   }
 
-  Future<void> _openMoreApps() => Navigator.of(context).push(MaterialPageRoute<void>(
+  Future<void> _openMoreApps() async {
+    // Çocuk merkezinde çapraz tanıtım yok.
+    if (kids || d.kids) return;
+    await _openMoreAppsPage();
+  }
+
+  Future<void> _openMoreAppsPage() => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => _scoped(RdMoreAppsPage(hubId: hub.hubId)),
       ));
 
@@ -960,7 +1104,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       RdTitle.greet => rx.t('hello'),
     };
     final leading = switch (d.title) {
-      RdTitle.hub => const RdHubBadge(),
+      RdTitle.hub => d.art?.icon('hub') != null ? RdKitIcon(d.art!.icon('hub'), d.icon, size: 40) : const RdHubBadge(),
       RdTitle.home => Container(
           width: 40,
           height: 40,
@@ -972,6 +1116,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     return ListView(key: const ValueKey('rd-home'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(leading: leading, title: title, size: 21, actions: [for (final t in d.top) _topIcon(t)]),
       if (hero.isNotEmpty) _heroPager(hero),
+      if (hero.isNotEmpty && d.art != null) const SizedBox(height: 4),
       ..._homeGrid(rest),
       if (_tourneys) _tourneyCard(),
     ]);
@@ -1014,7 +1159,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
-              BoxShadow(color: const Color(0xFF5CFF8A).withValues(alpha: 0.25), blurRadius: 18),
+              BoxShadow(color: (d.kit != null ? const Color(0xFF5CFF8A) : p.border).withValues(alpha: 0.25), blurRadius: 18),
               BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 6)),
             ],
           ),
@@ -1043,7 +1188,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
-                            child: Text(k.heroSub?.of(lang) ?? _tagline(g),
+                            child: Text(k.heroSub?.of(lang) ?? k.taglines[g.gameId]?.of(lang) ?? _tagline(g),
                                 maxLines: 1,
                                 style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500,
                                     shadows: [Shadow(blurRadius: 6, color: Color(0xAA000000))])),
@@ -1067,15 +1212,17 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   Widget _heroPager(List<GameConfig> hero) {
     final ts = MediaQuery.textScalerOf(context).scale(1);
+    final art = d.art;
     return Column(children: [
       SizedBox(
-        height: 200 + 40 * (ts - 1).clamp(0.0, 1.5),
+        height: (art != null ? 280 : 200) + 40 * (ts - 1).clamp(0.0, 1.5),
         child: PageView.builder(
           controller: _pager,
           itemCount: hero.length,
           onPageChanged: (i) => setState(() => _heroPage = i),
           itemBuilder: (c, i) {
             final g = hero[i];
+            if (art != null && i == 0 && art.homeHero.isNotEmpty) return _kitHero(art, g);
             return RdHero(
               title: _title(g),
               subtitle: _tagline(g),
@@ -1103,10 +1250,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             SizedBox(
               width: w,
               height: h,
-              child: d.kit?.tiles[g.gameId] != null
+              child: _pack?.tiles[g.gameId] != null
                   ? RdArtTile(
                       tileKey: ValueKey('rd-tile-${g.gameId}'),
-                      image: d.kit!.tiles[g.gameId]!,
+                      image: _pack!.tiles[g.gameId]!,
                       title: _title(g),
                       fav: hearts ? _favs.contains(g.gameId) : null,
                       onTap: () => _push((c) => _detailPage(g)),
@@ -1127,7 +1274,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   }
 
   Widget _wideTile(GameConfig g) {
-    final wide = d.kit?.wide[g.gameId];
+    final wide = _pack?.wide[g.gameId];
     if (wide != null) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
@@ -1318,7 +1465,13 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                   border: Border.all(color: p.border, width: 2),
                   boxShadow: [BoxShadow(color: p.border.withValues(alpha: 0.4), blurRadius: 18)],
                 ),
-                child: _art(g, math.min(MediaQuery.sizeOf(c).width - 60, 300), radius: 20, asset: true),
+                child: d.art?.detailArt[g.gameId] != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: RdKitImage(d.art!.detailArt[g.gameId]!,
+                            width: MediaQuery.sizeOf(c).width - 40, height: (MediaQuery.sizeOf(c).width - 40) * 0.62, fit: BoxFit.cover),
+                      )
+                    : _art(g, math.min(MediaQuery.sizeOf(c).width - 60, 300), radius: 20, asset: true),
               ),
             ),
             Padding(
@@ -1546,7 +1699,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       ];
       return ListView(key: const ValueKey('rd-result'), padding: const EdgeInsets.only(bottom: 20), children: [
         RdTopBar(leading: _back(c), title: d.resultHead.of(lang), center: true, actions: const [SizedBox(width: 44)]),
-        Center(child: RdTrophy(icon: d.resultIcon, size: 150)),
+        Center(
+            child: d.art != null
+                ? RdKitImage(d.art!.trophy, width: 260, height: 200, fallback: RdTrophy(icon: d.resultIcon, size: 150))
+                : RdTrophy(icon: d.resultIcon, size: 150)),
         RdRibbon(banner),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
@@ -1750,7 +1906,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         title: d.specialTitle.of(lang),
         subtitle: d.specialSub?.of(lang),
       ),
-      art ?? Center(child: RdTrophy(icon: d.specialIcon, size: 130)),
+      art ??
+          Center(
+              child: d.art?.special != null
+                  ? RdKitImage(d.art!.special!, width: 240, height: 170, fallback: RdTrophy(icon: d.specialIcon, size: 130))
+                  : RdTrophy(icon: d.specialIcon, size: 130)),
     ]);
   }
 
