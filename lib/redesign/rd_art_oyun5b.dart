@@ -45,7 +45,7 @@ const rdPartiArt = RdKit(
   ],
 );
 
-/// Özgün Oyunlar.
+/// Özgün Oyunlar (çizimler görsel referans ekranlarından kesilmiştir).
 const rdOzgunArt = RdKit(
   pagerGames: ['oyun-tezhip', 'oyun-lale-bahcesi'],
   heroWrap: true,
@@ -53,23 +53,26 @@ const rdOzgunArt = RdKit(
   titleFont: 'RdTitle',
   logo: 'assets/rd/logo.webp',
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0, 1],
   suits: '',
   homeHero: _hero,
-  heroAspect: 1200 / 880,
-  heroArt: 0.52,
+  heroAspect: 1290 / 842,
+  heroArt: 0.47,
   trophy: 'assets/rd/trophy.webp',
   calendar: 'assets/rd/trophy.webp',
+  avatar: 'assets/rd/avatar.webp',
+  tileFallback: 'assets/rd/box.webp',
   tiles: {
     'oyun-ebru-atolyesi': 'assets/rd/tile_ebru.webp',
     'oyun-kilim-dokuma': 'assets/rd/tile_kilim.webp',
     'oyun-cini-ustasi': 'assets/rd/tile_cini.webp',
     'oyun-hat-izi': 'assets/rd/tile_hat.webp',
+    // Referanstaki figür yüzü kullanılmaz; perde sahnesi çizimi.
     'oyun-golge-perdesi': 'assets/rd/tile_golge.webp',
     'oyun-kundekari': 'assets/rd/tile_kundekari.webp',
-    'oyun-tezhip': 'assets/rd/tile_tezhip.webp',
-    'oyun-lale-bahcesi': 'assets/rd/tile_lale.webp',
   },
-  detailArt: {'oyun-ebru-atolyesi': _hero},
+  detailArt: {'oyun-ebru-atolyesi': 'assets/rd/detail_ebru.webp'},
+  detailBleed: true,
   homeGames: [
     'oyun-ebru-atolyesi',
     'oyun-kilim-dokuma',

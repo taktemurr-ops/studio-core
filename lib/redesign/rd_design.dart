@@ -463,6 +463,10 @@ class RdKit {
   /// (çerçevesiz); merkez simgesi satırı yok.
   final bool detailBleed;
 
+  /// Kendi kutu çizimi olmayan oyunların ortak kutu görseli (merkezin
+  /// referanstaki oyun kutusu); null ise oyunun kod çizimi kapağı.
+  final String? tileFallback;
+
   const RdKit({
     this.font,
     this.titleFont,
@@ -491,9 +495,13 @@ class RdKit {
     this.splashBand,
     this.avatar,
     this.detailBleed = false,
+    this.tileFallback,
   });
 
   String? icon(String name) => icons[name];
+
+  /// Oyunun kutu çizimi (yoksa ortak kutu görseli).
+  String? tileFor(String gameId) => tiles[gameId] ?? tileFallback;
 }
 
 /// Uygulama merkezinin çizim paketi: tasarımdaki parlak 3B çizimlerin kodla

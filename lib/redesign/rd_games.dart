@@ -717,7 +717,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   Widget _art(GameConfig g, double size, {double? radius, bool asset = false}) {
     final r = radius ?? size * 0.18;
-    final a = _pack?.tiles[g.gameId] ?? (asset ? style.tileArt[g.gameId] : null);
+    final a = _pack?.tileFor(g.gameId) ?? (asset ? style.tileArt[g.gameId] : null);
     final fallback = RdArt(cover: hub.coverFor(g.gameId), color: g.seedColor, icon: g.icon, size: size, radius: r);
     if (a == null) return fallback;
     return ClipRRect(
@@ -1336,10 +1336,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             SizedBox(
               width: w,
               height: h,
-              child: _pack?.tiles[g.gameId] != null
+              child: _pack?.tileFor(g.gameId) != null
                   ? RdArtTile(
                       tileKey: ValueKey('rd-tile-${g.gameId}'),
-                      image: _pack!.tiles[g.gameId]!,
+                      image: _pack!.tileFor(g.gameId)!,
                       title: _title(g),
                       fav: hearts ? _favs.contains(g.gameId) : null,
                       onTap: () => _push((c) => _detailPage(g)),
@@ -1644,7 +1644,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       final fav = _favs.contains(g.gameId);
       final w = MediaQuery.sizeOf(c).width;
       final big = k.detailArt[g.gameId];
-      final tile = k.tiles[g.gameId];
+      final tile = k.tileFor(g.gameId);
       final preview = k.previews[g.gameId];
       return _frame(
         body: Builder(builder: (c) {
