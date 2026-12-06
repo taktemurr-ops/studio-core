@@ -210,13 +210,24 @@ TextStyle rdTitle(RdPalette p, double size, {bool italic = false, Color? color, 
 class RdBackdrop extends StatelessWidget {
   final List<Color> colors;
   final Widget child;
-  const RdBackdrop({super.key, required this.colors, required this.child});
+
+  /// Alt zemin rengi (ekranın alt kısmında yumuşak geçiş).
+  final Color? floor;
+  const RdBackdrop({super.key, required this.colors, required this.child, this.floor});
 
   @override
   Widget build(BuildContext context) {
+    final f = floor;
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+        gradient: f == null
+            ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors)
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [...colors, Color.lerp(colors.last, f, 0.55)!, f, f],
+                stops: [for (var i = 0; i < colors.length; i++) 0.62 * i / math.max(1, colors.length - 1), 0.74, 0.86, 1],
+              ),
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -864,7 +875,10 @@ class RdBoxTile extends StatelessWidget {
   final String? value;
   final VoidCallback? onTap;
   final Color? iconColor;
-  const RdBoxTile({super.key, required this.icon, required this.label, this.value, this.onTap, this.iconColor});
+
+  /// Simge yerine çizim (görsel paketi).
+  final String? image;
+  const RdBoxTile({super.key, required this.icon, required this.label, this.value, this.onTap, this.iconColor, this.image});
 
   @override
   Widget build(BuildContext context) {
@@ -876,7 +890,10 @@ class RdBoxTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       radius: 16,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: iconColor ?? p.accent, size: 28),
+        if (image != null)
+          RdKitImage(image!, width: 40, height: 40, fallback: Icon(icon, color: iconColor ?? p.accent, size: 28))
+        else
+          Icon(icon, color: iconColor ?? p.accent, size: 28),
         const SizedBox(height: 4),
         Text(label,
             maxLines: 2,
@@ -1034,14 +1051,15 @@ class RdNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
-    final light = p.lightBg;
+    final light = p.lightBg || p.floor != null;
     if (RdScope.d(context).kit != null) return _kit(context, p);
+    final inactive = p.floor != null ? p.cardText : p.sub;
     return Container(
       margin: EdgeInsets.fromLTRB(10, 0, 10, 8 + MediaQuery.paddingOf(context).bottom),
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        color: light ? Colors.white : Color.lerp(p.bg.last, Colors.black, 0.35)!.withValues(alpha: 0.92),
+        color: p.floor != null ? Color.lerp(p.floor, Colors.white, 0.45)! : light ? Colors.white : Color.lerp(p.bg.last, Colors.black, 0.35)!.withValues(alpha: 0.92),
         border: Border.all(color: light ? p.border : Colors.white.withValues(alpha: 0.12)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: light ? 0.08 : 0.35), blurRadius: 14)],
       ),
@@ -1060,14 +1078,14 @@ class RdNavBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Icon(i == index ? _icons[i] : _outline[i],
-                        color: i == index ? p.active : (light ? p.sub : Colors.white.withValues(alpha: 0.85)), size: 26),
+                        color: i == index ? p.active : (light ? inactive : Colors.white.withValues(alpha: 0.85)), size: 26),
                     const SizedBox(height: 2),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(labels[i],
                           maxLines: 1,
                           style: TextStyle(
-                              color: i == index ? p.active : (light ? p.sub : Colors.white.withValues(alpha: 0.85)),
+                              color: i == index ? p.active : (light ? inactive : Colors.white.withValues(alpha: 0.85)),
                               fontSize: 12,
                               fontWeight: i == index ? FontWeight.w900 : FontWeight.w600)),
                     ),

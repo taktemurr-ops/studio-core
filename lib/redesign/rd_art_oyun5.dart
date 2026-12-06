@@ -41,38 +41,56 @@ const rdArcadeArt = RdKit(
   icons: {'hub': 'assets/rd/ic_hub.png'},
 );
 
-/// Kelime Oyunları.
+/// Kelime Oyunları (çizimler görsel referans ekranlarından kesildi).
 const rdKelimeArt = RdKit(
   font: 'RdFira',
-  logo: 'assets/rd/logo.webp',
+  logo: 'assets/rd/logo.png',
+  logoAspect: 630 / 236,
   splashHero: 'assets/rd/splash_hero.webp',
+  splashBand: [0.40, 0.42],
   suits: '',
   homeHero: 'assets/rd/home_hero.webp',
-  trophy: 'assets/rd/trophy.webp',
-  calendar: 'assets/rd/special.webp',
-  special: 'assets/rd/special.webp',
+  heroAspect: 1164 / 904,
+  heroArt: 0.6,
+  heroWrap: true,
+  trophy: 'assets/rd/trophy.png',
+  calendar: 'assets/rd/special.png',
+  special: 'assets/rd/special.png',
+  avatar: 'assets/rd/avatar.png',
+  detailBleed: true,
   tiles: {
     'oyun-kelime-merdiveni': 'assets/rd/tile_merdiven.webp',
-    'oyun-kelime-avi': 'assets/rd/tile_avi.webp',
     'oyun-dort-resim-bir-kelime': 'assets/rd/tile_dort.webp',
     'oyun-kelime-zinciri': 'assets/rd/tile_zincir.webp',
     'oyun-kelime-sudoku': 'assets/rd/tile_sudoku.webp',
     'oyun-es-zit-anlam-eslestirme': 'assets/rd/tile_anlam.webp',
+    'oyun-kelime-avi': 'assets/rd/tile_avi.webp',
   },
   detailArt: {
     'oyun-kelime-merdiveni': 'assets/rd/detail_merdiven.webp',
   },
   homeGames: [
     'oyun-kelime-merdiveni',
-    'oyun-5-harfli-kelime-tahmini',
-    'oyun-adam-asmaca',
-    'oyun-kelime-avi',
     'oyun-dort-resim-bir-kelime',
     'oyun-kelime-zinciri',
     'oyun-kelime-sudoku',
     'oyun-es-zit-anlam-eslestirme',
+    'oyun-kelime-avi',
+    'oyun-5-harfli-kelime-tahmini',
+    'oyun-adam-asmaca',
   ],
-  icons: {'hub': 'assets/rd/ic_hub.png'},
+  pagerGames: ['oyun-kelime-merdiveni'],
+  icons: {
+    'hub': 'assets/rd/ic_hub.png',
+    'crown': 'assets/rd/ic_crown.png',
+    'box0': 'assets/rd/box_ipucu.png',
+    'box1': 'assets/rd/box_asamali.png',
+    'box2': 'assets/rd/box_hizli.png',
+    'm:history': 'assets/rd/m_history.png',
+    'm:achievements': 'assets/rd/m_ach.png',
+    'm:favorites': 'assets/rd/m_saved.png',
+    'm:settings': 'assets/rd/m_settings.png',
+  },
 );
 
 /// Zihin Antrenmanı.

@@ -72,6 +72,10 @@ class RdPalette {
   /// Kahraman kartı degradesi.
   final List<Color>? hero;
 
+  /// Alt zemin (ör. Kelime'nin krem alt zemini): zemin degradesi ekranın alt
+  /// kısmında bu renge yumuşakça geçer; alt gezinme açık renkte çizilir.
+  final Color? floor;
+
   const RdPalette({
     required this.bg,
     this.splash,
@@ -85,6 +89,7 @@ class RdPalette {
     this.cardText = Colors.white,
     required this.accent,
     this.hero,
+    this.floor,
   });
 
   bool get lightBg => bg.first.computeLuminance() > 0.45;
@@ -444,6 +449,20 @@ class RdKit {
   /// Kahraman başlığı sığmazsa iki satıra iner (küçülmek yerine).
   final bool heroWrap;
 
+  /// Giriş amblemi en-boy oranı (ör. yatay yazı amblemi; 1 = kare).
+  final double logoAspect;
+
+  /// Giriş çiziminin dikey bandı [üst, yükseklik] (ekran oranı); null ise
+  /// alttaki %60'ı kaplar.
+  final List<double>? splashBand;
+
+  /// Profil avatarı çizimi (yoksa ad baş harfi / merkez simgesi).
+  final String? avatar;
+
+  /// Detay sayfası: başlık üst çubukta, büyük çizim kenardan kenara
+  /// (çerçevesiz); merkez simgesi satırı yok.
+  final bool detailBleed;
+
   const RdKit({
     this.font,
     this.titleFont,
@@ -468,6 +487,10 @@ class RdKit {
     this.selectArt,
     this.pagerGames = const [],
     this.heroWrap = false,
+    this.logoAspect = 1,
+    this.splashBand,
+    this.avatar,
+    this.detailBleed = false,
   });
 
   String? icon(String name) => icons[name];
@@ -992,6 +1015,7 @@ const List<RdDesign> _designs = [
       cardText: Color(0xFF1D2A6B),
       accent: Color(0xFFFF9A2E),
       hero: [Color(0xFF2E6AE0), Color(0xFF1B3FA6)],
+      floor: Color(0xFFFAE6D9),
     ),
     icon: Icons.abc_rounded,
     iconColor: Color(0xFFFFB13A),

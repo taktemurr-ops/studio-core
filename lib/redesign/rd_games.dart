@@ -307,6 +307,26 @@ extension _RdArtSplash on RdSplashPage {
                 ),
               ),
             ),
+            if (k.splashBand != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: h * k.splashBand![0],
+                height: h * k.splashBand![1],
+                child: IgnorePointer(
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+                      stops: [0, 0.08, 0.9, 1],
+                    ).createShader(r),
+                    child: RdKitImage(k.splashHero, width: w, height: h * k.splashBand![1], fit: BoxFit.cover),
+                  ),
+                ),
+              )
+            else
             Positioned(
               left: 0,
               right: 0,
@@ -328,6 +348,8 @@ extension _RdArtSplash on RdSplashPage {
             SafeArea(
               child: LayoutBuilder(builder: (c, box) {
                 final logo = math.min(w * 0.62, box.maxHeight * 0.24);
+                final logoH = k.logoAspect == 1 ? logo : math.min(logo, w * 0.62 / k.logoAspect);
+                final logoW = k.logoAspect == 1 ? logo : logoH * k.logoAspect;
                 final fs = math.min(64.0, w * 0.15);
                 return SingleChildScrollView(
                   child: ConstrainedBox(
@@ -337,9 +359,9 @@ extension _RdArtSplash on RdSplashPage {
                       child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                         Column(children: [
                           SizedBox(height: box.maxHeight * 0.02),
-                          RdKitImage(k.logo, width: logo, height: logo),
+                          RdKitImage(k.logo, width: logoW, height: logoH),
                           Transform.translate(
-                            offset: Offset(0, -logo * 0.08),
+                            offset: Offset(0, -logoH * 0.08),
                             child: Semantics(
                               header: true,
                               label: title,
@@ -743,7 +765,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     return RdScope(design: design, lang: lang, child: Builder(builder: (c) {
       return Scaffold(
         backgroundColor: pal.bg.last,
-        body: RdBackdrop(colors: pal.bg, child: SafeArea(bottom: nav == null, child: body)),
+        body: RdBackdrop(colors: pal.bg, floor: pal.floor, child: SafeArea(bottom: nav == null, child: body)),
         bottomNavigationBar: nav == null
             ? null
             : RdNavBar(
@@ -1063,7 +1085,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     return _scoped(Scaffold(
       key: const ValueKey('rd-shell'),
       backgroundColor: p.bg.last,
-      body: RdBackdrop(colors: p.bg, child: SafeArea(bottom: false, child: body)),
+      body: RdBackdrop(colors: p.bg, floor: p.floor, child: SafeArea(bottom: false, child: body)),
       bottomNavigationBar: RdNavBar(
         index: _tab,
         labels: _navLabels,
@@ -1078,6 +1100,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   Widget _topIcon(RdTop t) {
     final k = d.kit;
+    final ak = d.art;
+    if (k == null && ak != null && t == RdTop.crown && ak.icon('crown') != null) {
+      return IconButton(tooltip: rx.core('shop'), onPressed: _openShop, icon: RdKitIcon(ak.icon('crown'), Icons.workspace_premium_rounded, size: 34));
+    }
     if (k != null && (t == RdTop.crown || t == RdTop.bell)) {
       final crown = t == RdTop.crown;
       return IconButton(
@@ -1486,13 +1512,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     if (d.kit != null) return _kitDetail(d.kit!, g);
     return StatefulBuilder(builder: (c, set) {
       final fav = _favs.contains(g.gameId);
+      final bleed = d.art?.detailBleed ?? false;
       return _frame(
         nav: 1,
         body: Builder(builder: (c) {
           return ListView(key: ValueKey('rd-detail-${g.gameId}'), padding: const EdgeInsets.only(bottom: 16), children: [
             RdTopBar(
               leading: _back(c),
-              title: '',
+              title: bleed ? _title(g) : '',
               actions: [
                 RdIconBtn(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                     tooltip: rx.t('favorites'),
@@ -1503,6 +1530,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                     }),
               ],
             ),
+            if (bleed) ..._bleedDetail(c, g) else ...[
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
@@ -1550,10 +1578,63 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: RdButton(rx.t('game_menu'), icon: Icons.apps_rounded, secondary: true, height: 46, fontSize: 16, onTap: () => _open(g)),
             ),
+            ],
           ]);
         }),
       );
     });
+  }
+
+  /// Detay (görsel paketi, kenardan kenara çizim): büyük çizim, altında
+  /// (varsa alt zemin renginde) açıklama, kutular, "Oyna", oyun menüsü.
+  List<Widget> _bleedDetail(BuildContext c, GameConfig g) {
+    final w = MediaQuery.sizeOf(c).width;
+    final big = d.art!.detailArt[g.gameId];
+    final floor = p.floor;
+    final ink = floor != null ? p.cardText : p.text;
+    final panel = Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(22, 18, 22, 6),
+        child: Text(_about(g), textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 17, height: 1.35, fontWeight: FontWeight.w500)),
+      ),
+      RdBoxRow([
+        for (var i = 0; i < d.detailBoxes.length; i++)
+          RdBoxTile(
+              icon: d.detailBoxes[i].icon,
+              label: d.detailBoxes[i].label.of(lang),
+              iconColor: d.detailBoxes[i].color,
+              image: d.art!.icon('box$i'),
+              onTap: () => _detailAct(c, g, d.detailBoxes[i].act)),
+      ]),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+        child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _push((c) => _selectPage(g))),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: RdButton(rx.t('game_menu'), icon: Icons.apps_rounded, secondary: true, height: 46, fontSize: 16, onTap: () => _open(g)),
+      ),
+    ]);
+    return [
+      if (big != null)
+        RdKitImage(big, width: w, height: w * 0.9, fit: BoxFit.cover)
+      else
+        Center(child: _art(g, math.min(w - 60, 300), radius: 20, asset: true)),
+      if (floor == null)
+        panel
+      else
+        Transform.translate(
+          offset: const Offset(0, -28),
+          child: Container(
+            decoration: BoxDecoration(
+              color: floor,
+              borderRadius: const BorderRadius.vertical(top: Radius.elliptical(220, 34)),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 10, offset: const Offset(0, -2))],
+            ),
+            child: panel,
+          ),
+        ),
+    ];
   }
 
   /// Zengin görsel paketli detay: büyük çizim, ortalı başlık, önizleme,
@@ -2978,7 +3059,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         colors: p.heroBg,
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          RdAvatar(_playerName, size: 72, frame: _avatarFrame),
+          if (d.art?.avatar != null && _avatarFrame == null)
+            RdKitImage(d.art!.avatar!, width: 80, height: 80, fallback: RdAvatar(_playerName, size: 72))
+          else
+            RdAvatar(_playerName, size: 72, frame: _avatarFrame),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3055,7 +3139,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       for (final m in d.menu)
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
-          art: Icon(_menuIcon(m.$1), color: p.button.first, size: 28),
+          art: RdKitIcon(d.art?.icon('m:${m.$1.name}'), _menuIcon(m.$1), size: 30, color: p.button.first),
           title: m.$2.of(lang),
           onTap: () => _menu(m.$1),
         ),
