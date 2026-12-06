@@ -441,6 +441,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   @override
   void initState() {
     super.initState();
+    // Oyun içi pencereler (devam et, duraklat, ipucu …) merkezin tasarımıyla.
+    RdDialogs.attach(d, lang);
     unawaited(_load());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -456,7 +458,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   }
 
   @override
+  void didUpdateWidget(ApprovedHubShell old) {
+    super.didUpdateWidget(old);
+    if (old.lang != widget.lang || old.hub.hubId != widget.hub.hubId) RdDialogs.attach(d, lang);
+  }
+
+  @override
   void dispose() {
+    RdDialogs.detach(d);
     _pager.dispose();
     super.dispose();
   }
@@ -2796,18 +2805,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   }
 
   Future<void> _editName() async {
-    final ctl = TextEditingController(text: _name);
-    final v = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(rx.t('edit_name')),
-        content: TextField(controller: ctl, autofocus: true, maxLength: 20),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text(rx.core('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(rx.core('ok'))),
-        ],
-      ),
-    );
+    final v = await rdAskText(context,
+        design: d, lang: lang, title: rx.t('edit_name'), initial: _name, ok: rx.core('ok'), cancel: rx.core('cancel'));
     if (v == null) return;
     _name = v;
     await _b.write('rd.name', v);

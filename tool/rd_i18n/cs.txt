@@ -443,3 +443,8 @@ Každý den nová výzva: {0}
 Klasické kostky
 Strategie, plán a předvídavost
 Klasický číselný hlavolam
+Pokračuj přesně tam, kde jsi skončil
+Nedostatek mincí ({0}/{1})
+Vyber, jak získat nápovědu
+Nápověda za {0} mincí
+Hra je pozastavena

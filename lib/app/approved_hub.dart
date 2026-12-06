@@ -67,6 +67,7 @@ import '../experience/house_rules.dart';
 import '../experience/prefs.dart';
 import '../experience/xp_texts.dart';
 import '../redesign/rd_design.dart';
+import '../redesign/rd_dialogs.dart';
 import '../redesign/rd_legal.dart';
 import '../redesign/rd_ui.dart';
 import 'screens/achievements.dart';

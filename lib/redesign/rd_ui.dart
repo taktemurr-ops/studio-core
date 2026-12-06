@@ -1767,17 +1767,40 @@ class RdGlossButton extends StatelessWidget {
   final double fontSize;
   final Key? buttonKey;
   final bool secondary;
+
+  /// Merkez renginden bağımsız parlak altın düğme (oyun içi pencerelerin
+  /// birincil eylemi).
+  final bool gold;
+
+  /// Dört duraklı degrade (üst parıltı → alt gölge) ve üstündeki yazı rengi;
+  /// verilirse merkez/altın renginin yerine geçer (ör. kırmızı "Çık").
+  final List<Color>? colors;
+  final Color? foreground;
+
+  /// Simge rengi (ör. altın sikke); yoksa yazı rengi.
+  final Color? iconColor;
   const RdGlossButton(this.label,
-      {super.key, this.icon = Icons.play_arrow_rounded, this.onTap, this.height = 58, this.fontSize = 24, this.buttonKey, this.secondary = false});
+      {super.key,
+      this.icon = Icons.play_arrow_rounded,
+      this.onTap,
+      this.height = 58,
+      this.fontSize = 24,
+      this.buttonKey,
+      this.secondary = false,
+      this.gold = false,
+      this.colors,
+      this.foreground,
+      this.iconColor});
 
   @override
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
     final r = BorderRadius.circular(height / 2);
     // Görsel paketli (kart dışı) merkez: düğme degradesi ve yazısı paletten.
-    final own = RdScope.d(context).kit == null;
-    final fg = secondary ? (own && p.lightBg ? p.text : Colors.white) : (own ? p.onButton : const Color(0xFF2A1A00));
-    final glow = own ? p.button.first : const Color(0xFFFFC83A);
+    final own = RdScope.d(context).kit == null && !gold && colors == null;
+    final fg = foreground ??
+        (secondary ? (own && p.lightBg ? p.text : Colors.white) : (own ? p.onButton : const Color(0xFF2A1A00)));
+    final glow = colors != null ? colors![1] : (own ? p.button.first : const Color(0xFFFFC83A));
     return Semantics(
       button: true,
       label: label,
@@ -1803,7 +1826,14 @@ class RdGlossButton extends StatelessWidget {
                 borderRadius: r,
                 gradient: secondary
                     ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [p.card.first, p.card.last])
-                    : own
+                    : colors != null
+                        ? LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: colors!,
+                            stops: const [0, 0.35, 0.8, 1],
+                          )
+                        : own
                         ? LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
@@ -1824,7 +1854,9 @@ class RdGlossButton extends StatelessWidget {
                 border: Border.all(
                     color: secondary
                         ? p.border.withValues(alpha: 0.6)
-                        : (own ? Color.lerp(p.button.first, Colors.white, 0.6)! : const Color(0xFFFFF3B0)),
+                        : colors != null
+                            ? Color.lerp(colors!.first, Colors.white, 0.5)!
+                            : (own ? Color.lerp(p.button.first, Colors.white, 0.6)! : const Color(0xFFFFF3B0)),
                     width: 1.6),
               ),
               child: Stack(children: [
@@ -1851,7 +1883,7 @@ class RdGlossButton extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (icon != null) Icon(icon, color: fg, size: fontSize * 1.35),
+                        if (icon != null) Icon(icon, color: iconColor ?? fg, size: fontSize * 1.35),
                         if (icon != null) const SizedBox(width: 8),
                         Text(label,
                             style: TextStyle(

@@ -443,3 +443,8 @@ Bagong hamon sa {0} araw-araw
 Ang klasikong karanasan sa block
 Estratehiya, pagpaplano at pananaw
 Ang klasikong number puzzle
+Ituloy mula sa huling iniwan mo
+Kulang ang barya ({0}/{1})
+Pumili kung paano kukuha ng pahiwatig
+Pahiwatig kapalit ng {0} barya
+Naka-pause ang laro

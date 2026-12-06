@@ -36,6 +36,7 @@ import 'app_shortcuts.dart';
 import 'app_tx.dart';
 import 'app_widgets.dart';
 import '../redesign/rd_design.dart';
+import '../redesign/rd_dialogs.dart';
 import '../redesign/rd_legal.dart';
 import '../redesign/rd_ui.dart';
 
