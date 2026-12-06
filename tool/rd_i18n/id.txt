@@ -438,3 +438,5 @@ Bagian spesial
 Tantangan harian
 Pertahankan rentetanmu
 Tampilan kartu
+Susun kartu dengan aturan klasik dan lengkapi tumpukannya.
+Tantangan {0} baru setiap hari

@@ -438,3 +438,5 @@ Agihan istimewa
 Cabaran harian
 Kekalkan rentetan anda
 Rupa kad
+Susun kad mengikut peraturan klasik dan lengkapkan longgokan.
+Cabaran {0} baharu setiap hari

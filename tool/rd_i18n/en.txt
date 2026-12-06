@@ -438,3 +438,5 @@ Special deal
 Daily challenge
 Keep your streak
 Card Faces
+Sort the cards by the classic rules and complete the piles.
+A new {0} challenge every day

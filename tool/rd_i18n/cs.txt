@@ -438,3 +438,5 @@ Zvláštní rozdání
 Denní výzva
 Udrž si sérii
 Vzhled karet
+Řaď karty podle klasických pravidel a dokonči hromádky.
+Každý den nová výzva: {0}

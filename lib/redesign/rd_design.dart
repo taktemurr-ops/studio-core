@@ -380,6 +380,9 @@ class RdKit {
   /// Oyun kimliği -> detay alt başlığı.
   final Map<String, T> taglines;
 
+  /// Oyun kimliği -> detay sayfasının kısa açıklaması.
+  final Map<String, T> abouts;
+
   /// Ana sayfadaki oyunlar (sırasıyla; ilki kahraman).
   final List<String> homeGames;
 
@@ -402,6 +405,7 @@ class RdKit {
     this.previews = const {},
     this.detailArt = const {},
     this.taglines = const {},
+    this.abouts = const {},
     this.homeGames = const [],
     this.icons = const {},
   });
@@ -433,6 +437,9 @@ const _kartKit = RdKit(
   previews: {'oyun-klondike-solitaire': 'assets/rd/preview_klondike.webp'},
   detailArt: {'oyun-klondike-solitaire': 'assets/rd/detail_klondike.webp'},
   taglines: {'oyun-klondike-solitaire': T('En popüler soliter oyunu', 'The most popular solitaire game')},
+  abouts: {
+    'oyun-klondike-solitaire': T('Klasik kurallarla kartları sıralayın ve desteleri tamamlayın.', 'Sort the cards by the classic rules and complete the piles.'),
+  },
   homeGames: [
     'oyun-klondike-solitaire',
     'oyun-spider-solitaire',

@@ -438,3 +438,5 @@ Særligt giv
 Daglig udfordring
 Hold din stime
 Kortdesign
+Sorter kortene efter de klassiske regler, og fuldfør bunkerne.
+En ny {0}-udfordring hver dag

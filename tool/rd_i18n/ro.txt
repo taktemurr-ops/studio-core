@@ -438,3 +438,5 @@ Ai terminat jocul
 Provocare zilnică
 Păstrează-ți seria
 Fețe de cărți
+Aranjează cărțile după regulile clasice și completează teancurile.
+O nouă provocare {0} în fiecare zi

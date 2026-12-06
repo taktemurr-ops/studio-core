@@ -438,3 +438,5 @@ Erikoisjako
 Päivän haaste
 Pidä putki yllä
 Korttien ulkoasut
+Järjestä kortit klassisin säännöin ja täytä pakat.
+Uusi {0}-haaste joka päivä

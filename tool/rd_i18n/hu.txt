@@ -438,3 +438,5 @@ Különleges leosztás
 Napi kihívás
 Őrizd meg a sorozatod
 Kártyalapok
+Rendezd a lapokat a klasszikus szabályok szerint, és töltsd fel a pakliokat.
+Minden nap új {0}-kihívás

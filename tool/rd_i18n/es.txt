@@ -438,3 +438,5 @@ Reparto especial
 Desafío diario
 Mantén tu racha
 Caras de cartas
+Ordena las cartas con las reglas clásicas y completa los montones.
+Un nuevo reto de {0} cada día

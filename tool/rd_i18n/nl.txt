@@ -438,3 +438,5 @@ Speciale deling
 Dagelijkse uitdaging
 Houd je reeks vast
 Kaartontwerpen
+Sorteer de kaarten volgens de klassieke regels en maak de stapels compleet.
+Elke dag een nieuwe {0}-uitdaging

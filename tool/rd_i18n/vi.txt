@@ -438,3 +438,5 @@ Ván chia đặc biệt
 Thử thách hằng ngày
 Giữ chuỗi ngày
 Mặt bài
+Xếp bài theo luật cổ điển và hoàn thành các chồng bài.
+Thử thách {0} mới mỗi ngày

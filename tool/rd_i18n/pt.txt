@@ -438,3 +438,5 @@ Distribuição especial
 Desafio diário
 Mantenha sua sequência
 Faces das cartas
+Organize as cartas pelas regras clássicas e complete as pilhas.
+Um novo desafio de {0} todo dia

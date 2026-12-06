@@ -438,3 +438,5 @@ Smazzata speciale
 Sfida giornaliera
 Mantieni la serie
 Facce delle carte
+Ordina le carte con le regole classiche e completa le pile.
+Una nuova sfida di {0} ogni giorno

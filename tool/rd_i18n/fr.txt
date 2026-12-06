@@ -438,3 +438,5 @@ Donne spéciale
 Défi quotidien
 Gardez votre série
 Faces des cartes
+Classez les cartes selon les règles classiques et complétez les piles.
+Un nouveau défi {0} chaque jour

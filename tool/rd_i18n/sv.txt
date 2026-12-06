@@ -438,3 +438,5 @@ Specialgiv
 Daglig utmaning
 Behåll din svit
 Kortutseenden
+Sortera korten enligt de klassiska reglerna och fyll högarna.
+En ny {0}-utmaning varje dag

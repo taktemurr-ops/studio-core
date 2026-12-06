@@ -438,3 +438,5 @@ Specjalne rozdanie
 Codzienne wyzwanie
 Utrzymaj serię
 Wygląd kart
+Układaj karty według klasycznych zasad i uzupełniaj stosy.
+Codziennie nowe wyzwanie: {0}

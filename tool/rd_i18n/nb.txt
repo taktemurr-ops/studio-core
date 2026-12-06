@@ -438,3 +438,5 @@ Spesiell utdeling
 Daglig utfordring
 Hold på rekken din
 Kortutseender
+Sorter kortene etter de klassiske reglene og fullfør bunkene.
+En ny {0}-utfordring hver dag

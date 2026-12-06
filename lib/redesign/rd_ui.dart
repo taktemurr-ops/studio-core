@@ -75,6 +75,7 @@ class RdTx {
     'new_game': T('Yeni Oyun', 'New Game'),
     'to_menu': T('Menüye Dön', 'Back to Menu'),
     'game_done': T('Oyunu Tamamladınız', 'You completed the game'),
+    'daily_sub': T('Her gün yeni bir {0} mücadelesi', 'A new {0} challenge every day'),
     'todays_deal': T('Bugünün Dağıtımı', "Today's Deal"),
     'special_deal': T('Özel dağıtım', 'Special deal'),
     'daily_challenge': T('Günlük meydan okuma', 'Daily challenge'),
@@ -291,7 +292,7 @@ class RdTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = RdScope.d(context);
     final kit = d.kit != null;
-    final ts = kit ? math.max(size, 30.0) : size;
+    final ts = kit ? (italic == false ? size : math.max(size, 30.0)) : size;
     final it = italic ?? d.italic;
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
@@ -304,7 +305,7 @@ class RdTopBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(title,
-                  maxLines: 2,
+                  maxLines: kit ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: center ? TextAlign.center : TextAlign.start,
                   style: kit
@@ -967,13 +968,15 @@ class RdHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
       child: Row(children: [
-        if (icon != null) Icon(icon, color: p.button.first, size: 22),
+        if (icon != null) Icon(icon, color: p.button.first, size: RdScope.d(context).kit != null ? 28 : 22),
         if (icon != null) const SizedBox(width: 6),
         Expanded(
           child: Text(title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w900)),
+              style: RdScope.d(context).kit != null
+                  ? const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)
+                  : TextStyle(color: p.text, fontSize: 18, fontWeight: FontWeight.w900)),
         ),
         if (onAction != null)
           Semantics(
@@ -1863,7 +1866,7 @@ class RdArtTile extends StatelessWidget {
       button: true,
       label: title,
       child: LayoutBuilder(builder: (c, box) {
-        final fs = (box.maxWidth * 0.13).clamp(14.0, 26.0) * fontScale;
+        final fs = (box.maxWidth * 0.15).clamp(15.0, 28.0) * fontScale;
         return Container(
           key: tileKey,
           decoration: BoxDecoration(
@@ -1892,17 +1895,33 @@ class RdArtTile extends StatelessWidget {
                     alignment: textAlign,
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(8, 8, textAlign == Alignment.centerRight ? fs : 8, fav != null ? fs * 1.5 : fs * 0.55),
-                      child: Text(title,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: fs,
-                            height: 1.0,
-                            fontWeight: FontWeight.w800,
-                            shadows: const [Shadow(blurRadius: 8, color: Color(0xDD000000), offset: Offset(0, 2))],
-                          )),
+                      child: Stack(children: [
+                        Text(title,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: fs,
+                              height: 1.0,
+                              fontWeight: FontWeight.w800,
+                              foreground: Paint()
+                                ..style = PaintingStyle.stroke
+                                ..strokeWidth = fs * 0.16
+                                ..strokeJoin = StrokeJoin.round
+                                ..color = const Color(0xE6101A12),
+                            )),
+                        Text(title,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: fs,
+                              height: 1.0,
+                              fontWeight: FontWeight.w800,
+                              shadows: const [Shadow(blurRadius: 8, color: Color(0xDD000000), offset: Offset(0, 2))],
+                            )),
+                      ]),
                     ),
                   ),
                   if (fav != null)
