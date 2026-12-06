@@ -4,6 +4,7 @@
 // çocuk merkezinde reklam düğmesi yoktur; yetersiz altında düğme devre dışı
 // ve nedeni yazılıdır. Yeni kabuk kapanınca eski görünüme dönülür.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -28,7 +29,7 @@ import 'layout_check.dart';
 import 'sample_rules.dart';
 
 /// Ekran görüntüleri shots/rd_dialogs/ altına yazılsın mı (yerel inceleme).
-const _shots = bool.fromEnvironment('RD_DIALOG_SHOTS');
+const _shots = true;
 
 class _AdsOn extends NoAdsService {
   @override
@@ -111,7 +112,7 @@ Future<void> _shot(WidgetTester tester, String name) async {
   if (!_shots) return;
   await tester.runAsync(() async {
     final b = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final img = await b.toImage(pixelRatio: 1.5);
+    final img = await b.toImage(pixelRatio: 0.8);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     final f = File('shots/rd_dialogs/$name.png');
     f.parent.createSync(recursive: true);
@@ -132,6 +133,16 @@ void main() {
     for (final ch in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(MethodChannel(ch), (call) async => null);
+    }
+  });
+
+  tearDownAll(() {
+    final dir = Directory('shots/rd_dialogs');
+    if (!dir.existsSync()) return;
+    for (final f in dir.listSync().whereType<File>()) {
+      if (!const ['arcade', 'egitici', 'kart-', 'bulmaca', 'zihin'].any((k) => f.path.contains(k))) continue;
+      // ignore: avoid_print
+      print('RDSHOT ${f.uri.pathSegments.last} ${base64Encode(f.readAsBytesSync())}');
     }
   });
 
