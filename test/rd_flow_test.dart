@@ -231,6 +231,7 @@ void main() {
       await tester.runAsync(() => rdDebugOpen(ctx, 'flow:menu'));
       await _settle(tester);
       for (final k in ['missions', 'daily', 'family', 'ranking', 'settings', 'shop', 'privacy']) {
+        await tester.scrollUntilVisible(find.byKey(ValueKey('rd-fm-$k')), 200, scrollable: find.byType(Scrollable).last);
         expect(find.byKey(ValueKey('rd-fm-$k')), findsOneWidget, reason: '$id menü $k');
       }
       _noError(tester, '$id son');

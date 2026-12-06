@@ -562,7 +562,7 @@ extension _RdGameFlow on _RdGameShellState {
         title: _ft('ranking'),
         sub: _ft('ranking_sub'),
         rows: (c) => [
-          if (!kids && Online.instance.available)
+          if (!kids && !d.kids && Online.instance.available)
             RdFlowRow(
                 rowKey: const ValueKey('rd-flow-global-lb'),
                 icon: Icons.public_rounded,
@@ -796,7 +796,7 @@ extension _RdGameFlow on _RdGameShellState {
           sub: _ft('prefs_sub'),
           rows: (c) => [
             // Çocuk merkezi (Aileler politikası): reklamlar hiç kişiselleştirilmez.
-            if (kids)
+            if (kids || d.kids)
               RdCard(
                 key: const ValueKey('rd-flow-kids-ads'),
                 child: Row(children: [
