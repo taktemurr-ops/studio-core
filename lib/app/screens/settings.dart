@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/feedback_texts.dart';
 import '../../core/strings.dart';
@@ -11,7 +10,6 @@ import '../../online/social_ui.dart';
 import '../adaptive.dart';
 import '../app_state.dart';
 import '../feedback.dart';
-import '../parental_gate.dart';
 import '../privacy_ui.dart';
 import '../scoped_route.dart';
 import '../services/reminders.dart';
