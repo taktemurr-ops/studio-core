@@ -3874,16 +3874,19 @@ class _SwirlPainter extends CustomPainter {
 /// Test ve tasarım karşılaştırması için: yeni kabukta bir ekranı açar
 /// (home, explore, collection, profile, detail, select, play, result, special).
 /// Sonuç ekranı örnek bir el sonucuyla açılır; uygulamada kullanılmaz.
+/// [gameId]: öne çıkan ilk oyun yerine bu oyun (oyun duman testi).
 @visibleForTesting
-Future<void> rdDebugOpen(BuildContext context, String screen) async {
+Future<void> rdDebugOpen(BuildContext context, String screen, {String? gameId}) async {
   final s = context.findAncestorStateOfType<_RdGameShellState>();
   if (s == null) return;
-  await s._debugOpen(screen);
+  await s._debugOpen(screen, gameId: gameId);
 }
 
 extension _RdDebug on _RdGameShellState {
-  Future<void> _debugOpen(String screen) async {
+  Future<void> _debugOpen(String screen, {String? gameId}) async {
     final feat = _featured();
+    final pick = gameId == null ? null : _game(gameId);
+    if (pick != null) feat.insert(0, pick);
     if (feat.isEmpty) return;
     final g = feat.first;
     switch (screen) {

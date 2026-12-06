@@ -756,7 +756,8 @@ class _PlayScreenState extends ConsumerState<PlayScreen> {
 }
 
 /// Test ve ekran görüntüsü için: açık oyun ekranında bir pencereyi açar
-/// (continue, hint, pause, leave, tutorial, result_win, result_lose).
+/// (continue, hint, pause, leave, tutorial, result_win, result_lose) ya da
+/// turu bitirir (finish_win, finish_lose).
 @visibleForTesting
 Future<void> playDebugDialog(String which) async {
   _PlayScreenState? s;
@@ -791,6 +792,11 @@ Future<void> playDebugDialog(String which) async {
       break;
     case 'tutorial':
       await showTutorial(st.context, app);
+      break;
+    // Turu gerçek akışla bitirir (oyun duman testi: sonuç ekranı, tekrar, menü).
+    case 'finish_win':
+    case 'finish_lose':
+      await st._finish(app, RoundResult(won: which == 'finish_win', score: 120, stars: which == 'finish_win' ? 2 : 0, seconds: 0, moves: 7));
       break;
     case 'result_win':
     case 'result_lose':
