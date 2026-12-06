@@ -442,7 +442,30 @@ class RdAppArt {
   /// Paketli yazı tipi ailesi (pubspec fonts); null ise sistem yazı tipi.
   final String? font;
 
-  const RdAppArt({this.logo, this.splash, this.trophy, this.tools = const {}, this.home = const [], this.font});
+  /// Araç kimliği -> detay sayfasının ve kahraman kartının büyük çizimi
+  /// (yoksa [tools] çizimi).
+  final Map<String, String> detail;
+
+  /// Merkeze özel ekranın alt çizimi (ör. takvim + saat) ve profil avatarı.
+  final String? special;
+  final String? avatar;
+
+  /// Küçük simgeler: 'c:<kategori>' (Seçim / Koleksiyon), 'm:<menü>' (Profil),
+  /// 'box<i>' (giriş kutuları), 'explore', 'collection', 'profile'.
+  final Map<String, String> icons;
+
+  const RdAppArt({
+    this.logo,
+    this.splash,
+    this.trophy,
+    this.tools = const {},
+    this.home = const [],
+    this.font,
+    this.detail = const {},
+    this.special,
+    this.avatar,
+    this.icons = const {},
+  });
 }
 
 // ---------------------------------------------------------------- görsel paketler

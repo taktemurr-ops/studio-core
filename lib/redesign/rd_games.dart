@@ -173,10 +173,10 @@ class RdSplashPage extends StatelessWidget {
                       if (d.splashBoxes.isNotEmpty) ...[
                         const SizedBox(height: 14),
                         Row(children: [
-                          for (final b in d.splashBoxes)
+                          for (final (i, b) in d.splashBoxes.indexed)
                             Expanded(
                               child: Column(children: [
-                                Icon(b.icon, color: p.button.first, size: 30),
+                                RdKitIcon(d.appArt?.icons['box$i'], b.icon, color: p.button.first, size: 30),
                                 const SizedBox(height: 4),
                                 Text(b.label.of(RdScope.of(context).lang),
                                     textAlign: TextAlign.center,

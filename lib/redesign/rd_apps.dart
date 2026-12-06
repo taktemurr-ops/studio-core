@@ -130,6 +130,17 @@ class _RdAppShellState extends State<AppHubShell> {
     return img == null ? plain : RdKitImage(img, width: size, height: size, fallback: plain);
   }
   Widget _scoped(Widget c) => RdScope(design: d, lang: lang, child: c);
+
+  /// Çizim paketi: aracın büyük çizimi (detay, kahraman); yoksa kare çizimi.
+  Widget _bigArt(AppTool t, double w, double h) {
+    final img = d.appArt?.detail[t.id];
+    final small = _art(t, math.min(w, h), radius: 28);
+    return img == null ? small : RdKitImage(img, width: w, height: h, fallback: small);
+  }
+
+  /// Çizim paketi simgesi; yoksa malzeme simgesi (düğme renginde).
+  Widget _aicon(String name, IconData fb, {double size = 28}) =>
+      RdKitIcon(d.appArt?.icons[name], fb, size: size, color: p.button.first);
   List<String> get _navLabels => [rx.t('home'), rx.t('explore'), core('collection'), core('profile')];
 
   Future<R?> _push<R>(Widget Function(BuildContext) page) =>
@@ -309,7 +320,7 @@ class _RdAppShellState extends State<AppHubShell> {
               title: _title(t),
               subtitle: _tagline(t),
               button: d.play.of(lang),
-              art: (s) => _art(t, s * 0.9),
+              art: (s) => d.appArt?.detail[t.id] != null ? _bigArt(t, s, s) : _art(t, s * 0.9),
               onTap: () => _push((c) => _detailPage(t)),
             );
           },
@@ -425,12 +436,14 @@ class _RdAppShellState extends State<AppHubShell> {
     }
     return ListView(key: const ValueKey('rd-explore'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [p.hero?.first ?? p.card.first, p.border])),
-          child: const Icon(Icons.explore_rounded, color: Colors.white, size: 26),
-        ),
+        leading: d.appArt?.icons['explore'] != null
+            ? _aicon('explore', Icons.explore_rounded, size: 40)
+            : Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [p.hero?.first ?? p.card.first, p.border])),
+                child: const Icon(Icons.explore_rounded, color: Colors.white, size: 26),
+              ),
         title: rx.t('explore'),
         subtitle: d.exploreSub?.of(lang),
         actions: [
@@ -517,7 +530,9 @@ class _RdAppShellState extends State<AppHubShell> {
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: [BoxShadow(color: t.color.withValues(alpha: 0.5), blurRadius: 30)],
                       ),
-                child: _art(t, math.min(MediaQuery.sizeOf(c).width * 0.6, 240), radius: 28),
+                child: d.appArt?.detail[t.id] != null
+                    ? _bigArt(t, MediaQuery.sizeOf(c).width - 32, math.min((MediaQuery.sizeOf(c).width - 32) * 0.8, 320))
+                    : _art(t, math.min(MediaQuery.sizeOf(c).width * 0.6, 240), radius: 28),
               ),
             ),
             if (t.disclaimer != AppDisclaimer.none)
@@ -563,12 +578,14 @@ class _RdAppShellState extends State<AppHubShell> {
                   RdRow(
                     rowKey: ValueKey('rd-cat-$i'),
                     selected: sel == i,
-                    art: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: LinearGradient(colors: [p.border, p.card.last])),
-                      child: Icon(i == 0 ? Icons.apps_rounded : cats[i - 1].icon, color: Colors.white),
-                    ),
+                    art: d.appArt?.icons[i == 0 ? 'c:all' : 'c:${cats[i - 1].id}'] != null
+                        ? _aicon(i == 0 ? 'c:all' : 'c:${cats[i - 1].id}', Icons.apps_rounded, size: 48)
+                        : Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: LinearGradient(colors: [p.border, p.card.last])),
+                            child: Icon(i == 0 ? Icons.apps_rounded : cats[i - 1].icon, color: Colors.white),
+                          ),
                     title: i == 0 ? rx.t('all') : config.localized(cats[i - 1].title, lang),
                     sub: rx.t('tools_n', [i == 0 ? config.tools.length : config.tools.where((t) => t.category == cats[i - 1].id).length]),
                     trailing: RdRadio(sel == i),
@@ -852,6 +869,15 @@ class _RdAppShellState extends State<AppHubShell> {
               sub: _tagline(t),
               onTap: () => _open(t),
             ),
+          if (d.appArt?.special != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Center(
+                child: ExcludeSemantics(
+                  child: RdKitImage(d.appArt!.special!, width: MediaQuery.sizeOf(c).width * 0.9, height: MediaQuery.sizeOf(c).width * 0.5),
+                ),
+              ),
+            ),
         ]);
       }),
     );
@@ -962,7 +988,7 @@ class _RdAppShellState extends State<AppHubShell> {
     }
     return ListView(key: const ValueKey('rd-collection'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
-        leading: Icon(Icons.layers_rounded, color: p.button.first, size: 34),
+        leading: _aicon('collection', Icons.layers_rounded, size: 34),
         title: core('collection'),
         subtitle: d.collectionSub?.of(lang),
         actions: [
@@ -998,7 +1024,7 @@ class _RdAppShellState extends State<AppHubShell> {
                   _chip = i + 1;
                 }),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(cats[i].icon, color: p.button.first, size: 30),
+                  _aicon('c:${cats[i].id}', cats[i].icon, size: 30),
                   const SizedBox(height: 4),
                   Text(config.localized(cats[i].title, lang),
                       maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.cardText, fontSize: 11, fontWeight: FontWeight.w800)),
@@ -1106,7 +1132,7 @@ class _RdAppShellState extends State<AppHubShell> {
     final prog = total == 0 ? 0.0 : _distinct / total;
     return ListView(key: const ValueKey('rd-profile'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
-        leading: Icon(Icons.person_rounded, color: p.button.first, size: 34),
+        leading: _aicon('profile', Icons.person_rounded, size: 34),
         title: core('profile'),
         actions: [RdIconBtn(Icons.settings_rounded, tooltip: core('settings'), onTap: () => _push((c) => _settingsPage()))],
       ),
@@ -1114,7 +1140,10 @@ class _RdAppShellState extends State<AppHubShell> {
         colors: p.heroBg,
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          RdAvatar(_playerName, size: 72),
+          if (d.appArt?.avatar != null)
+            RdKitImage(d.appArt!.avatar!, width: 84, height: 84, fallback: RdAvatar(_playerName, size: 72))
+          else
+            RdAvatar(_playerName, size: 72),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1147,7 +1176,7 @@ class _RdAppShellState extends State<AppHubShell> {
       for (final m in d.menu)
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
-          art: Icon(_menuIcon(m.$1), color: p.button.first, size: 28),
+          art: _aicon('m:${m.$1.name}', _menuIcon(m.$1), size: 28),
           title: m.$2.of(lang),
           onTap: () => _menu(m.$1),
         ),
