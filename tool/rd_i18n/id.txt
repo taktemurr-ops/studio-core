@@ -450,3 +450,141 @@ Petunjuk seharga {0} koin
 Permainan dijeda
 Semua alat
 Alat populer
+Pilih sel
+Masukkan nilai
+Hapus
+Pilih kepingan
+Letakkan
+Urungkan
+Konfirmasi
+Jeda
+Pilih kartu
+Ambil dari dek
+Pilih area
+Melangkah
+Akhiri giliran
+Pilih langkah
+Ubah arah
+Mulai ulang
+Pilih warna
+Hitung
+Bersihkan
+Pilih bahan
+Produksi
+Kirim
+Pilih huruf
+Simpan
+Batal
+Pilih jawaban
+Berikutnya
+Hentikan
+Coba lagi
+Atur ulang
+Pilih file
+Pratinjau
+Ekspor
+Menu
+Buka layar-layar pusat ini.
+Semua game
+Semua aplikasi
+Daftar katalog lengkap
+Buka area pusat
+Beranda · Area khusus
+Area khusus untuk pusat ini.
+Buka area
+Aplikasi
+{0} item
+Cari di katalog
+Cari
+Ketik nama game atau alat dari katalog.
+Tidak ada hasil
+Tidak ada yang cocok dengan pencarianmu.
+Hapus pencarian
+Kembali ke katalog
+Buka katalog
+Misi harian dan mingguan.
+Misi harian dan mingguan
+Misi mingguan
+Progres misi
+Aktivitas harian
+Tantangan baru terbuka setiap hari.
+Game yang ikut
+Buka game
+Peringkat
+Layar papan peringkat
+Hasil terbaik dan peringkatmu.
+Hasil dan status koneksi
+Peringkat dunia
+Belum ada hasil. Mainkan game untuk melihat peringkatmu di sini.
+Terbaik: {0}
+Pilih pemain dan game
+Pilih game dan pemain.
+Bergiliran di satu perangkat
+Pilih game
+Contoh game
+Lihat pengenalan game
+Konten yang dimainkan dan status misi.
+Preferensi pusat
+Bahasa dan preferensi pusat ini.
+Bahasa, suara, dan preferensi
+Pilih bahasa
+Daftar bahasa
+Pilihan bahasa
+Pilih bahasa aplikasi.
+Bahasa perangkat
+Semua pengaturan
+Suara, notifikasi, dan preferensi game
+Kembali ke profil
+Kembali ke pengaturan
+Kembali ke beranda
+Buka beranda
+Opsi pembelian
+Pembelian dan pemulihannya.
+Beli dan pulihkan
+Buka toko
+Produk dan harga
+Pulihkan pembelian
+Pemulihan
+Pembelian sebelumnya dicek di toko.
+Menghubungkan ke toko…
+Pembelian dipulihkan
+Tidak ada pembelian untuk dipulihkan
+Tidak dapat terhubung ke toko
+Privasi
+Tampilkan kebijakan
+Kebijakan aplikasi
+Teks ketentuan dan privasi di dalam aplikasi.
+Preferensi privasi
+Pilih preferensi iklan dan pengukuran.
+Terima semua
+Hanya yang penting
+Kebijakan privasi
+Iklan di pusat anak tidak pernah dipersonalisasi.
+Preferensi iklan
+Opsi persetujuan
+Masukan
+Formulir masukan
+Kirimkan pendapat dan idemu.
+Hapus Data
+Jendela konfirmasi
+Kamu akan diminta mengonfirmasi sebelum menghapus.
+Hapus data
+Setelah dihapus
+Profil kosong
+Filter kategori
+Hadiah harian
+Hadiah menunggumu setiap hari.
+Gerbang orang tua
+Pengaturan dan kontrol
+Input dan kontrol
+Lihat kontrol
+Misi Mingguan
+Tantangan Hari Ini
+Statistik pikiran
+Kuis Mingguan
+Kategori kuis
+Skor dan peringkat
+Main Sekarang
+Sumber daya
+Pertumbuhan
+Kampanye

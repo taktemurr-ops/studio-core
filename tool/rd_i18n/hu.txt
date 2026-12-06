@@ -450,3 +450,141 @@ Tipp {0} érméért
 A játék szünetel
 Összes eszköz
 Népszerű eszközök
+Cella kiválasztása
+Érték megadása
+Törlés
+Elem kiválasztása
+Lerakás
+Visszavonás
+Megerősítés
+Szünet
+Lap kiválasztása
+Húzás a pakliból
+Terület kiválasztása
+Lépés
+Kör befejezése
+Lépés kiválasztása
+Irányváltás
+Újrakezdés
+Szín kiválasztása
+Számítás
+Ürítés
+Alapanyag kiválasztása
+Gyártás
+Leadás
+Betű kiválasztása
+Mentés
+Mégse
+Válasz kiválasztása
+Következő
+Leállítás
+Próbáld újra
+Visszaállítás alapra
+Fájl kiválasztása
+Előnézet
+Exportálás
+Menü
+Ugrás a központ képernyőire.
+Összes játék
+Összes alkalmazás
+Teljes katalóguslista
+Ugrás a központ területeire
+Kezdőlap · Különleges területek
+Kifejezetten ehhez a központhoz készült területek.
+Terület megnyitása
+Alkalmazások
+{0} tartalom
+Keresés a katalógusban
+Keresés
+Írd be egy katalógusbeli játék vagy eszköz nevét.
+Nincs találat
+Semmi sem felel meg a keresésnek.
+Keresés törlése
+Vissza a katalógushoz
+Ugrás a katalógushoz
+Napi és heti küldetések.
+Napi és heti küldetések
+Heti küldetés
+Küldetések állása
+Napi tevékenység
+Minden nap új kihívás nyílik.
+Részt vevő játékok
+Ugrás a játékhoz
+Rangsor
+Ranglista képernyő
+Legjobb eredményeid és helyezésed.
+Eredmények és kapcsolat állapota
+Világranglista
+Még nincs eredmény. Játssz, és itt látod a helyezésed.
+Legjobb: {0}
+Játékosok és játékok kiválasztása
+Válaszd ki a játékokat és a játékosokat.
+Felváltva egy eszközön
+Válassz játékot
+Példajáték
+A játék bemutatója
+Lejátszott tartalmak és a küldetések állása.
+Központi beállítások
+A központ nyelve és beállításai.
+Nyelv, hang és beállítások
+Nyelv kiválasztása
+Nyelvek listája
+Nyelvválasztás
+Válaszd ki az alkalmazás nyelvét.
+Eszköz nyelve
+Összes beállítás
+Hang, értesítések és játékbeállítások
+Vissza a profilhoz
+Vissza a beállításokhoz
+Vissza a kezdőlapra
+Ugrás a kezdőlapra
+Vásárlási lehetőségek
+Vásárlások és visszaállításuk.
+Vásárlás és visszaállítás
+Bolt megnyitása
+Termékek és árak
+Vásárlások visszaállítása
+Visszaállítás
+A korábbi vásárlásaidat az áruház ellenőrzi.
+Kapcsolódás az áruházhoz…
+Vásárlások visszaállítva
+Nincs visszaállítható vásárlás
+Nem sikerült kapcsolódni az áruházhoz
+Adatvédelem
+Szabályzat megjelenítése
+Alkalmazás szabályzata
+Az alkalmazáson belüli feltételek és adatvédelmi szöveg.
+Adatvédelmi beállítások
+Válaszd ki a hirdetési és mérési beállítást.
+Összes elfogadása
+Csak a szükségesek
+Adatvédelmi szabályzat
+A gyerekközpontban a hirdetések soha nem személyre szabottak.
+Hirdetési beállítások
+Hozzájárulási lehetőségek
+Visszajelzés
+Visszajelzési űrlap
+Küldd el nekünk a gondolataidat és ötleteidet.
+Adatok törlése
+Megerősítő ablak
+Törlés előtt megerősítést kérünk.
+Adatok törlése
+Törlés után
+Üres profil
+Kategóriaszűrő
+Napi jutalom
+Minden nap ajándék vár rád.
+Szülői kapu
+Beállítás és irányítás
+Bevitel és vezérlés
+Irányítás megtekintése
+Heti küldetés
+A nap kihívása
+Elmestatisztikák
+Heti kvíz
+Kvízkategóriák
+Pontszám és rangsor
+Játék most
+Erőforrások
+Növekedés
+Hadjáratok

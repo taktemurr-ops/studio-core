@@ -450,3 +450,141 @@ Un indice pour {0} pièces
 La partie est en pause
 Tous les outils
 Outils populaires
+Choisir une case
+Saisir une valeur
+Effacer
+Choisir une pièce
+Placer
+Annuler l'action
+Confirmer
+Pause
+Choisir une carte
+Piocher
+Choisir une zone
+Jouer un coup
+Finir le tour
+Choisir un coup
+Changer de direction
+Recommencer
+Choisir une couleur
+Calculer
+Effacer tout
+Choisir les matériaux
+Produire
+Livrer
+Choisir une lettre
+Enregistrer
+Annuler
+Choisir une réponse
+Suivant
+Arrêter
+Réessayer
+Réinitialiser
+Choisir un fichier
+Aperçu
+Exporter
+Menu
+Accédez aux écrans de ce centre.
+Tous les jeux
+Toutes les applis
+Liste complète du catalogue
+Aller aux espaces du centre
+Accueil · Espaces spéciaux
+Des espaces conçus pour ce centre.
+Ouvrir l'espace
+Applis
+{0} contenus
+Rechercher dans le catalogue
+Recherche
+Saisissez le nom d'un jeu ou d'un outil du catalogue.
+Aucun résultat trouvé
+Rien ne correspond à votre recherche.
+Effacer la recherche
+Retour au catalogue
+Aller au catalogue
+Missions quotidiennes et hebdomadaires.
+Missions quotidiennes et hebdomadaires
+Mission hebdomadaire
+Progression des missions
+Activité quotidienne
+Un nouveau défi s'ouvre chaque jour.
+Jeux participants
+Aller au jeu
+Classement
+Écran du classement
+Vos meilleurs résultats et votre rang.
+Résultats et état de la connexion
+Classement mondial
+Pas encore de résultats. Jouez pour voir votre rang ici.
+Meilleur : {0}
+Choix des joueurs et des jeux
+Choisissez les jeux et les joueurs.
+Chacun son tour sur un seul appareil
+Choisir un jeu
+Jeu d'exemple
+Voir la présentation du jeu
+Contenus joués et état des missions.
+Préférences du centre
+Langue et préférences de ce centre.
+Langue, son et préférences
+Choisir la langue
+Liste des langues
+Choix de la langue
+Choisissez la langue de l'appli.
+Langue de l'appareil
+Tous les réglages
+Son, notifications et préférences de jeu
+Retour au profil
+Retour aux réglages
+Retour à l'accueil
+Aller à l'accueil
+Options d'achat
+Achats et leur restauration.
+Acheter et restaurer
+Ouvrir la boutique
+Produits et prix
+Restaurer les achats
+Restauration
+Vos achats précédents sont vérifiés auprès de la boutique.
+Connexion à la boutique…
+Achats restaurés
+Aucun achat à restaurer
+Impossible de joindre la boutique
+Confidentialité
+Afficher la politique
+Politique de l'appli
+Texte des conditions et de confidentialité dans l'appli.
+Préférences de confidentialité
+Choisissez votre préférence pour la publicité et la mesure.
+Tout accepter
+Uniquement l'essentiel
+Politique de confidentialité
+Dans le centre pour enfants, les publicités ne sont jamais personnalisées.
+Préférences publicitaires
+Options de consentement
+Avis
+Formulaire d'avis
+Envoyez-nous vos idées et remarques.
+Supprimer les données
+Fenêtre de confirmation
+Une confirmation vous sera demandée avant la suppression.
+Supprimer les données
+Après la suppression
+Profil vide
+Filtre de catégories
+Récompense du jour
+Un cadeau vous attend chaque jour.
+Contrôle parental
+Configuration et commandes
+Saisie et commandes
+Voir les commandes
+Mission de la semaine
+Défi du jour
+Statistiques mentales
+Quiz de la semaine
+Catégories du quiz
+Score et classement
+Jouer maintenant
+Ressources
+Croissance
+Campagnes

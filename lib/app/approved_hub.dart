@@ -69,6 +69,8 @@ import '../experience/xp_texts.dart';
 import '../redesign/rd_design.dart';
 import '../redesign/rd_dialogs.dart';
 import '../redesign/rd_legal.dart';
+import '../redesign/rd_controls.dart';
+import '../redesign/rd_flow.dart';
 import '../redesign/rd_ui.dart';
 import 'screens/achievements.dart';
 import 'screens/collection.dart';
@@ -77,6 +79,7 @@ import 'screens/tutorial.dart';
 import 'theme.dart' show Palettes;
 
 part '../redesign/rd_games.dart';
+part '../redesign/rd_games_flow.dart';
 
 const Map<String, List<String>> _kTx = {
   'nav_home': ['Ana Sayfa', 'Home', 'Start', 'Inicio', 'Accueil', 'الرئيسية', 'خانه', 'בית', 'ہوم', 'Главная', 'Головна', 'Start', 'Domů', 'Acasă', 'Kezdőlap', 'Αρχική', 'Home', 'Início', 'Home', 'Hem', 'Hjem', 'Hjem', 'Koti', 'ホーム', '홈', '首页', 'होम', 'হোম', 'Beranda', 'Utama', 'หน้าแรก', 'Trang chủ', 'Home'],
@@ -386,10 +389,19 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   /// Kullanım ve Gizlilik Koşulları kabul gerekiyor mu (null: okunuyor).
   bool? _terms;
 
+  void _langChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Dil Seçimi (merkez ayarı): kayıtlı dil cihaz dilinin yerine geçer.
+    rdHubLang.addListener(_langChanged);
+    widget.services.backend.read('hub.lang').then((v) {
+      if (v != null && v.isNotEmpty && Strings.languages.contains(v)) rdHubLang.value = v;
+    });
     SocialPrefs.backend = widget.services.backend;
     StoreIds.deriveFrom(widget.hub.hubId);
     LegalConsent.needed().then((v) {
@@ -411,6 +423,7 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
 
   @override
   void dispose() {
+    rdHubLang.removeListener(_langChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -458,7 +471,7 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
-    final lang = Strings.pickLanguage(PlatformDispatcher.instance.locale.languageCode);
+    final lang = rdHubLang.value ?? Strings.pickLanguage(PlatformDispatcher.instance.locale.languageCode);
     final design = rdDesignFor(widget.hub.hubId);
     final style = design == null ? widget.style : rdLookStyle(design, widget.style);
     final look = style.look;

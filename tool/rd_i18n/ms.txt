@@ -450,3 +450,141 @@ Petunjuk untuk {0} syiling
 Permainan dijeda
 Semua alat
 Alat popular
+Pilih petak
+Masukkan nilai
+Padam
+Pilih kepingan
+Letak
+Buat asal
+Sahkan
+Jeda
+Pilih kad
+Ambil dari dek
+Pilih kawasan
+Buat langkah
+Tamatkan giliran
+Pilih langkah
+Tukar arah
+Mula semula
+Pilih warna
+Kira
+Kosongkan
+Pilih bahan
+Hasilkan
+Hantar
+Pilih huruf
+Simpan
+Batal
+Pilih jawapan
+Seterusnya
+Henti
+Cuba lagi
+Set semula
+Pilih fail
+Pratonton
+Eksport
+Menu
+Pergi ke skrin pusat ini.
+Semua permainan
+Semua aplikasi
+Senarai katalog lengkap
+Pergi ke ruang pusat
+Laman utama · Ruang khas
+Ruang yang dibuat untuk pusat ini.
+Buka ruang
+Aplikasi
+{0} item
+Cari dalam katalog
+Cari
+Taip nama permainan atau alat daripada katalog.
+Tiada hasil ditemui
+Tiada yang sepadan dengan carian anda.
+Kosongkan carian
+Kembali ke katalog
+Pergi ke katalog
+Misi harian dan mingguan.
+Misi harian dan mingguan
+Misi mingguan
+Kemajuan misi
+Aktiviti harian
+Cabaran baru dibuka setiap hari.
+Permainan yang menyertai
+Pergi ke permainan
+Kedudukan
+Skrin papan pendahulu
+Keputusan terbaik dan kedudukan anda.
+Keputusan dan status sambungan
+Kedudukan dunia
+Belum ada keputusan. Main untuk melihat kedudukan anda di sini.
+Terbaik: {0}
+Pilih pemain dan permainan
+Pilih permainan dan pemain.
+Bergilir-gilir pada satu peranti
+Pilih permainan
+Contoh permainan
+Lihat pengenalan permainan
+Kandungan dimainkan dan status misi.
+Keutamaan pusat
+Bahasa dan keutamaan pusat ini.
+Bahasa, bunyi dan keutamaan
+Pilih bahasa
+Senarai bahasa
+Pemilihan bahasa
+Pilih bahasa aplikasi.
+Bahasa peranti
+Semua tetapan
+Bunyi, pemberitahuan dan keutamaan permainan
+Kembali ke profil
+Kembali ke tetapan
+Kembali ke laman utama
+Pergi ke laman utama
+Pilihan pembelian
+Pembelian dan pemulihannya.
+Beli dan pulihkan
+Buka kedai
+Produk dan harga
+Pulihkan pembelian
+Pemulihan
+Pembelian terdahulu anda disemak dengan kedai.
+Menyambung ke kedai…
+Pembelian dipulihkan
+Tiada pembelian untuk dipulihkan
+Tidak dapat menyambung ke kedai
+Privasi
+Tunjukkan dasar
+Dasar aplikasi
+Teks terma dan privasi dalam aplikasi.
+Keutamaan privasi
+Pilih keutamaan iklan dan pengukuran.
+Terima semua
+Hanya yang penting
+Dasar privasi
+Iklan di pusat kanak-kanak tidak pernah diperibadikan.
+Keutamaan iklan
+Pilihan persetujuan
+Maklum balas
+Borang maklum balas
+Hantar pendapat dan idea anda kepada kami.
+Padam Data
+Tetingkap pengesahan
+Anda akan diminta mengesahkan sebelum memadam.
+Padam data
+Selepas dipadam
+Profil kosong
+Penapis kategori
+Ganjaran harian
+Hadiah menanti anda setiap hari.
+Pintu ibu bapa
+Persediaan dan kawalan
+Input dan kawalan
+Lihat kawalan
+Misi Mingguan
+Cabaran Hari Ini
+Statistik minda
+Kuiz Mingguan
+Kategori kuiz
+Skor dan kedudukan
+Main Sekarang
+Sumber
+Pertumbuhan
+Kempen

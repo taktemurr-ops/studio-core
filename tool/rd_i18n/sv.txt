@@ -450,3 +450,141 @@ Ledtråd för {0} mynt
 Spelet är pausat
 Alla verktyg
 Populära verktyg
+Välj en ruta
+Ange ett värde
+Sudda
+Välj en bit
+Placera
+Ångra
+Bekräfta
+Pausa
+Välj ett kort
+Dra från leken
+Välj ett område
+Gör ett drag
+Avsluta turen
+Välj ett drag
+Byt riktning
+Börja om
+Välj en färg
+Beräkna
+Rensa
+Välj material
+Tillverka
+Leverera
+Välj en bokstav
+Spara
+Avbryt
+Välj ett svar
+Nästa
+Stoppa
+Försök igen
+Nollställ
+Välj en fil
+Förhandsgranska
+Exportera
+Meny
+Gå till skärmarna i det här centret.
+Alla spel
+Alla appar
+Fullständig kataloglista
+Gå till centrets områden
+Hem · Särskilda områden
+Områden gjorda för det här centret.
+Öppna området
+Appar
+{0} objekt
+Sök i katalogen
+Sök
+Skriv namnet på ett spel eller verktyg i katalogen.
+Inga resultat hittades
+Inget matchar din sökning.
+Rensa sökningen
+Tillbaka till katalogen
+Gå till katalogen
+Dagliga och veckovisa uppdrag.
+Dagliga och veckovisa uppdrag
+Veckouppdrag
+Uppdragsförlopp
+Daglig aktivitet
+Varje dag öppnas en ny utmaning.
+Deltagande spel
+Gå till spelet
+Rankning
+Topplista
+Dina bästa resultat och din placering.
+Resultat och anslutningsstatus
+Världsrankning
+Inga resultat än. Spela för att se din placering här.
+Bästa: {0}
+Val av spelare och spel
+Välj spel och spelare.
+Turvis på en enhet
+Välj ett spel
+Exempelspel
+Se spelets introduktion
+Spelat innehåll och uppdragsstatus.
+Centrets inställningar
+Språk och inställningar för det här centret.
+Språk, ljud och inställningar
+Välj språk
+Språklista
+Språkval
+Välj appens språk.
+Enhetens språk
+Alla inställningar
+Ljud, aviseringar och spelinställningar
+Tillbaka till profilen
+Tillbaka till inställningar
+Tillbaka till hem
+Gå till hem
+Köpalternativ
+Köp och återställning av dem.
+Köp och återställning
+Öppna butiken
+Produkter och priser
+Återställ köp
+Återställning
+Dina tidigare köp kontrolleras hos butiken.
+Ansluter till butiken…
+Köp återställda
+Inga köp att återställa
+Kunde inte ansluta till butiken
+Integritet
+Visa policyn
+Appens policy
+Villkors- och integritetstexten i appen.
+Integritetsinställningar
+Välj inställning för annonser och mätning.
+Godkänn alla
+Endast nödvändiga
+Integritetspolicy
+I barncentret anpassas annonser aldrig.
+Annonsinställningar
+Samtyckesalternativ
+Feedback
+Feedbackformulär
+Skicka dina tankar och idéer till oss.
+Radera data
+Bekräftelsefönster
+Du ombeds bekräfta innan något raderas.
+Radera data
+Efter radering
+Tom profil
+Kategorifilter
+Daglig belöning
+Varje dag väntar en gåva på dig.
+Föräldraspärr
+Inställning och kontroller
+Inmatning och kontroller
+Visa kontrollerna
+Veckans uppdrag
+Dagens utmaning
+Tankestatistik
+Veckans frågesport
+Frågekategorier
+Poäng och rankning
+Spela nu
+Resurser
+Tillväxt
+Fälttåg

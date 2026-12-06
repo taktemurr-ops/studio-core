@@ -450,3 +450,141 @@ Indizio per {0} monete
 Il gioco è in pausa
 Tutti gli strumenti
 Strumenti popolari
+Scegli una cella
+Inserisci un valore
+Cancella
+Scegli un pezzo
+Posiziona
+Annulla mossa
+Conferma
+Pausa
+Scegli una carta
+Pesca dal mazzo
+Scegli un'area
+Fai una mossa
+Termina il turno
+Scegli una mossa
+Cambia direzione
+Ricomincia
+Scegli un colore
+Calcola
+Pulisci
+Scegli i materiali
+Produci
+Consegna
+Scegli una lettera
+Salva
+Annulla
+Scegli una risposta
+Avanti
+Ferma
+Riprova
+Azzera
+Scegli un file
+Anteprima
+Esporta
+Menu
+Vai alle schermate di questo centro.
+Tutti i giochi
+Tutte le app
+Elenco completo del catalogo
+Vai alle aree del centro
+Home · Aree speciali
+Aree pensate per questo centro.
+Apri l'area
+App
+{0} contenuti
+Cerca nel catalogo
+Cerca
+Scrivi il nome di un gioco o di uno strumento del catalogo.
+Nessun risultato trovato
+Nessuna corrispondenza con la ricerca.
+Cancella ricerca
+Torna al catalogo
+Vai al catalogo
+Missioni giornaliere e settimanali.
+Missioni giornaliere e settimanali
+Missione settimanale
+Avanzamento missioni
+Attività giornaliera
+Ogni giorno si apre una nuova sfida.
+Giochi partecipanti
+Vai al gioco
+Classifica
+Schermata classifica
+I tuoi migliori risultati e la tua posizione.
+Risultati e stato della connessione
+Classifica mondiale
+Ancora nessun risultato. Gioca per vedere qui la tua posizione.
+Migliore: {0}
+Scelta di giocatori e giochi
+Scegli giochi e giocatori.
+A turno su un solo dispositivo
+Scegli un gioco
+Gioco di esempio
+Vedi la presentazione del gioco
+Contenuti giocati e stato delle missioni.
+Preferenze del centro
+Lingua e preferenze di questo centro.
+Lingua, suono e preferenze
+Scegli la lingua
+Elenco lingue
+Selezione lingua
+Scegli la lingua dell'app.
+Lingua del dispositivo
+Tutte le impostazioni
+Suono, notifiche e preferenze di gioco
+Torna al profilo
+Torna alle impostazioni
+Torna alla home
+Vai alla home
+Opzioni di acquisto
+Acquisti e loro ripristino.
+Acquisto e ripristino
+Apri il negozio
+Prodotti e prezzi
+Ripristina acquisti
+Ripristino
+I tuoi acquisti precedenti vengono verificati con lo store.
+Connessione allo store…
+Acquisti ripristinati
+Nessun acquisto da ripristinare
+Impossibile connettersi allo store
+Privacy
+Mostra l'informativa
+Informativa dell'app
+Testo di termini e privacy nell'app.
+Preferenze privacy
+Scegli la preferenza per annunci e misurazione.
+Accetta tutto
+Solo l'essenziale
+Informativa sulla privacy
+Nel centro per bambini gli annunci non sono mai personalizzati.
+Preferenze annunci
+Opzioni di consenso
+Feedback
+Modulo di feedback
+Inviaci pensieri e idee.
+Elimina dati
+Finestra di conferma
+Prima dell'eliminazione ti verrà chiesta conferma.
+Elimina i dati
+Dopo l'eliminazione
+Profilo vuoto
+Filtro categorie
+Ricompensa giornaliera
+Ogni giorno ti aspetta un regalo.
+Accesso genitori
+Impostazione e comandi
+Inserimento e comandi
+Vedi i comandi
+Missione della settimana
+Sfida del giorno
+Statistiche mentali
+Quiz della settimana
+Categorie del quiz
+Punteggio e classifica
+Gioca ora
+Risorse
+Crescita
+Campagne

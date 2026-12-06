@@ -38,9 +38,12 @@ import 'app_widgets.dart';
 import '../redesign/rd_design.dart';
 import '../redesign/rd_dialogs.dart';
 import '../redesign/rd_legal.dart';
+import '../redesign/rd_controls.dart';
+import '../redesign/rd_flow.dart';
 import '../redesign/rd_ui.dart';
 
 part '../redesign/rd_apps.dart';
+part '../redesign/rd_apps_flow.dart';
 
 /// Uygulama merkezinin `main()` girişi.
 void bootstrapAppHub(AppHubConfig hubConfig) {

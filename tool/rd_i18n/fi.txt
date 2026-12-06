@@ -450,3 +450,141 @@ Vihje {0} kolikolla
 Peli on keskeytetty
 Kaikki työkalut
 Suositut työkalut
+Valitse ruutu
+Syötä arvo
+Pyyhi
+Valitse pala
+Aseta
+Kumoa
+Vahvista
+Tauko
+Valitse kortti
+Nosta pakasta
+Valitse alue
+Tee siirto
+Lopeta vuoro
+Valitse siirto
+Vaihda suuntaa
+Aloita alusta
+Valitse väri
+Laske
+Tyhjennä
+Valitse materiaalit
+Valmista
+Toimita
+Valitse kirjain
+Tallenna
+Peruuta
+Valitse vastaus
+Seuraava
+Pysäytä
+Yritä uudelleen
+Nollaa
+Valitse tiedosto
+Esikatselu
+Vie
+Valikko
+Siirry tämän keskuksen näkymiin.
+Kaikki pelit
+Kaikki sovellukset
+Koko luettelo
+Siirry keskuksen alueisiin
+Koti · Erityisalueet
+Tätä keskusta varten tehdyt alueet.
+Avaa alue
+Sovellukset
+{0} kohdetta
+Hae luettelosta
+Haku
+Kirjoita luettelon pelin tai työkalun nimi.
+Tuloksia ei löytynyt
+Mikään ei vastaa hakuasi.
+Tyhjennä haku
+Takaisin luetteloon
+Siirry luetteloon
+Päivittäiset ja viikoittaiset tehtävät.
+Päivittäiset ja viikoittaiset tehtävät
+Viikkotehtävä
+Tehtävien edistyminen
+Päivittäinen tehtävä
+Joka päivä avautuu uusi haaste.
+Mukana olevat pelit
+Siirry peliin
+Sijoitus
+Tulostaulukko
+Parhaat tuloksesi ja sijoituksesi.
+Tulokset ja yhteyden tila
+Maailmanlista
+Ei vielä tuloksia. Pelaa nähdäksesi sijoituksesi täällä.
+Paras: {0}
+Pelaajien ja pelien valinta
+Valitse pelit ja pelaajat.
+Vuorotellen yhdellä laitteella
+Valitse peli
+Esimerkkipeli
+Katso pelin esittely
+Pelattu sisältö ja tehtävien tila.
+Keskuksen asetukset
+Tämän keskuksen kieli ja asetukset.
+Kieli, ääni ja asetukset
+Valitse kieli
+Kieliluettelo
+Kielen valinta
+Valitse sovelluksen kieli.
+Laitteen kieli
+Kaikki asetukset
+Ääni, ilmoitukset ja peliasetukset
+Takaisin profiiliin
+Takaisin asetuksiin
+Takaisin kotiin
+Siirry kotiin
+Ostovaihtoehdot
+Ostot ja niiden palautus.
+Osto ja palautus
+Avaa kauppa
+Tuotteet ja hinnat
+Palauta ostot
+Palautus
+Aiemmat ostosi tarkistetaan kaupasta.
+Yhdistetään kauppaan…
+Ostot palautettu
+Palautettavia ostoja ei löytynyt
+Kauppaan ei saatu yhteyttä
+Tietosuoja
+Näytä käytäntö
+Sovelluksen käytäntö
+Sovelluksen sisäinen ehto- ja tietosuojateksti.
+Tietosuoja-asetukset
+Valitse mainonta- ja mittausasetus.
+Hyväksy kaikki
+Vain välttämättömät
+Tietosuojakäytäntö
+Lasten keskuksessa mainoksia ei koskaan personoida.
+Mainosasetukset
+Suostumusvaihtoehdot
+Palaute
+Palautelomake
+Lähetä meille ajatuksesi ja ideasi.
+Poista tiedot
+Vahvistusikkuna
+Sinua pyydetään vahvistamaan ennen poistoa.
+Poista tiedot
+Poiston jälkeen
+Tyhjä profiili
+Luokkasuodatin
+Päivän palkinto
+Joka päivä sinua odottaa lahja.
+Vanhempien portti
+Asetukset ja ohjaimet
+Syöttö ja ohjaimet
+Katso ohjaimet
+Viikon tehtävä
+Päivän haaste
+Mielen tilastot
+Viikon tietovisa
+Visan aihealueet
+Pisteet ja sijoitus
+Pelaa nyt
+Resurssit
+Kasvu
+Sotaretket

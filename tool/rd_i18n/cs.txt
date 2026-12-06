@@ -450,3 +450,141 @@ Nápověda za {0} mincí
 Hra je pozastavena
 Všechny nástroje
 Oblíbené nástroje
+Vybrat políčko
+Zadat hodnotu
+Smazat
+Vybrat dílek
+Umístit
+Zpět
+Potvrdit
+Pozastavit
+Vybrat kartu
+Líznout z balíčku
+Vybrat oblast
+Táhnout
+Ukončit tah
+Vybrat tah
+Změnit směr
+Začít znovu
+Vybrat barvu
+Vypočítat
+Vymazat
+Vybrat materiál
+Vyrobit
+Doručit
+Vybrat písmeno
+Uložit
+Zrušit
+Vybrat odpověď
+Další
+Zastavit
+Zkusit znovu
+Vynulovat
+Vybrat soubor
+Náhled
+Exportovat
+Nabídka
+Přejdi na obrazovky tohoto centra.
+Všechny hry
+Všechny aplikace
+Úplný seznam katalogu
+Přejít do sekcí centra
+Úvod · Zvláštní sekce
+Sekce vytvořené pro toto centrum.
+Otevřít sekci
+Aplikace
+Položek: {0}
+Hledat v katalogu
+Hledání
+Napiš název hry nebo nástroje z katalogu.
+Nic nenalezeno
+Hledání nic neodpovídá.
+Vymazat hledání
+Zpět do katalogu
+Přejít do katalogu
+Denní a týdenní úkoly.
+Denní a týdenní úkoly
+Týdenní úkol
+Postup úkolů
+Denní aktivita
+Každý den se otevře nová výzva.
+Zapojené hry
+Přejít ke hře
+Žebříček
+Žebříček nejlepších
+Tvé nejlepší výsledky a umístění.
+Výsledky a stav připojení
+Světový žebříček
+Zatím žádné výsledky. Zahraj si a uvidíš tu své umístění.
+Nejlepší: {0}
+Výběr hráčů a her
+Vyber hry a hráče.
+Střídavě na jednom zařízení
+Vybrat hru
+Ukázková hra
+Zobrazit úvod hry
+Odehraný obsah a stav úkolů.
+Předvolby centra
+Jazyk a předvolby tohoto centra.
+Jazyk, zvuk a předvolby
+Vybrat jazyk
+Seznam jazyků
+Výběr jazyka
+Vyber jazyk aplikace.
+Jazyk zařízení
+Všechna nastavení
+Zvuk, oznámení a předvolby hry
+Zpět na profil
+Zpět do nastavení
+Zpět na úvod
+Přejít na úvod
+Možnosti nákupu
+Nákupy a jejich obnovení.
+Nákup a obnovení
+Otevřít obchod
+Produkty a ceny
+Obnovit nákupy
+Obnovení
+Tvé dřívější nákupy se ověří v obchodě.
+Připojování k obchodu…
+Nákupy obnoveny
+Žádné nákupy k obnovení
+Nelze se připojit k obchodu
+Soukromí
+Zobrazit zásady
+Zásady aplikace
+Text podmínek a soukromí v aplikaci.
+Předvolby soukromí
+Vyber předvolbu reklam a měření.
+Přijmout vše
+Pouze nezbytné
+Zásady ochrany soukromí
+V dětském centru se reklamy nikdy nepřizpůsobují.
+Předvolby reklam
+Možnosti souhlasu
+Zpětná vazba
+Formulář zpětné vazby
+Pošli nám své nápady a postřehy.
+Smazat data
+Potvrzovací okno
+Před smazáním budeš požádán o potvrzení.
+Smazat data
+Po smazání
+Prázdný profil
+Filtr kategorií
+Denní odměna
+Každý den na tebe čeká dárek.
+Rodičovská brána
+Nastavení a ovládání
+Zadávání a ovládání
+Zobrazit ovládání
+Týdenní úkol
+Výzva dne
+Statistiky mysli
+Týdenní kvíz
+Kategorie kvízu
+Skóre a žebříček
+Hrát hned
+Zdroje
+Růst
+Tažení

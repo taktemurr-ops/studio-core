@@ -450,3 +450,141 @@ Hint voor {0} munten
 Het spel is gepauzeerd
 Alle tools
 Populaire tools
+Vakje kiezen
+Waarde invoeren
+Wissen
+Stuk kiezen
+Plaatsen
+Ongedaan maken
+Bevestigen
+Pauzeren
+Kaart kiezen
+Van de stapel trekken
+Gebied kiezen
+Zet doen
+Beurt beëindigen
+Zet kiezen
+Richting wijzigen
+Opnieuw beginnen
+Kleur kiezen
+Berekenen
+Wissen
+Materialen kiezen
+Produceren
+Afleveren
+Letter kiezen
+Opslaan
+Annuleren
+Antwoord kiezen
+Volgende
+Stoppen
+Opnieuw proberen
+Resetten
+Bestand kiezen
+Voorbeeld
+Exporteren
+Menu
+Ga naar de schermen van dit centrum.
+Alle spellen
+Alle apps
+Volledige cataloguslijst
+Naar de onderdelen van het centrum
+Start · Speciale onderdelen
+Onderdelen speciaal voor dit centrum.
+Onderdeel openen
+Apps
+{0} items
+Zoeken in de catalogus
+Zoeken
+Typ de naam van een spel of tool uit de catalogus.
+Geen resultaten gevonden
+Niets komt overeen met je zoekopdracht.
+Zoekopdracht wissen
+Terug naar catalogus
+Naar de catalogus
+Dagelijkse en wekelijkse missies.
+Dagelijkse en wekelijkse missies
+Weekmissie
+Missievoortgang
+Dagelijkse activiteit
+Elke dag opent er een nieuwe uitdaging.
+Deelnemende spellen
+Naar het spel
+Ranglijst
+Scorebordscherm
+Je beste resultaten en je positie.
+Resultaten en verbindingsstatus
+Wereldranglijst
+Nog geen resultaten. Speel om hier je positie te zien.
+Beste: {0}
+Spelers en spellen kiezen
+Kies de spellen en spelers.
+Om de beurt op één apparaat
+Kies een spel
+Voorbeeldspel
+Bekijk de introductie
+Gespeelde inhoud en missiestatus.
+Voorkeuren van het centrum
+Taal en voorkeuren van dit centrum.
+Taal, geluid en voorkeuren
+Taal kiezen
+Talenlijst
+Taalkeuze
+Kies de taal van de app.
+Taal van apparaat
+Alle instellingen
+Geluid, meldingen en spelvoorkeuren
+Terug naar profiel
+Terug naar instellingen
+Terug naar start
+Naar start
+Aankoopopties
+Aankopen en het herstellen ervan.
+Kopen en herstellen
+Winkel openen
+Producten en prijzen
+Aankopen herstellen
+Herstellen
+Je eerdere aankopen worden bij de winkel gecontroleerd.
+Verbinden met de winkel…
+Aankopen hersteld
+Geen aankopen gevonden om te herstellen
+Kan geen verbinding maken met de winkel
+Privacy
+Beleid tonen
+App-beleid
+De voorwaarden- en privacytekst in de app.
+Privacyvoorkeuren
+Kies je voorkeur voor advertenties en metingen.
+Alles accepteren
+Alleen het noodzakelijke
+Privacybeleid
+In het kindercentrum worden advertenties nooit gepersonaliseerd.
+Advertentievoorkeuren
+Toestemmingsopties
+Feedback
+Feedbackformulier
+Stuur ons je gedachten en ideeën.
+Gegevens wissen
+Bevestigingsvenster
+Voor het wissen wordt om bevestiging gevraagd.
+Gegevens wissen
+Na het wissen
+Leeg profiel
+Categoriefilter
+Dagelijkse beloning
+Elke dag wacht er een cadeau op je.
+Oudertoegang
+Instellen en bediening
+Invoer en bediening
+Bediening bekijken
+Weekmissie
+Uitdaging van de dag
+Denkstatistieken
+Weekquiz
+Quizcategorieën
+Score en ranglijst
+Nu spelen
+Grondstoffen
+Groei
+Veldtochten

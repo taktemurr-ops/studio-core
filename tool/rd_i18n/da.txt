@@ -450,3 +450,141 @@ Tip for {0} mønter
 Spillet er sat på pause
 Alle værktøjer
 Populære værktøjer
+Vælg et felt
+Indtast en værdi
+Slet
+Vælg en brik
+Placér
+Fortryd
+Bekræft
+Pause
+Vælg et kort
+Træk fra bunken
+Vælg et område
+Lav et træk
+Afslut turen
+Vælg et træk
+Skift retning
+Start forfra
+Vælg en farve
+Beregn
+Ryd
+Vælg materialer
+Producér
+Lever
+Vælg et bogstav
+Gem
+Annuller
+Vælg et svar
+Næste
+Stop
+Prøv igen
+Nulstil
+Vælg en fil
+Forhåndsvis
+Eksportér
+Menu
+Gå til skærmene i dette center.
+Alle spil
+Alle apps
+Komplet katalogliste
+Gå til centrets områder
+Hjem · Særlige områder
+Områder lavet til dette center.
+Åbn området
+Apps
+{0} elementer
+Søg i kataloget
+Søg
+Skriv navnet på et spil eller værktøj fra kataloget.
+Ingen resultater fundet
+Intet matcher din søgning.
+Ryd søgningen
+Tilbage til kataloget
+Gå til kataloget
+Daglige og ugentlige missioner.
+Daglige og ugentlige missioner
+Ugentlig mission
+Missionsforløb
+Daglig aktivitet
+Hver dag åbner en ny udfordring.
+Deltagende spil
+Gå til spillet
+Rangliste
+Rangliste
+Dine bedste resultater og din placering.
+Resultater og forbindelsesstatus
+Verdensrangliste
+Ingen resultater endnu. Spil for at se din placering her.
+Bedste: {0}
+Valg af spillere og spil
+Vælg spil og spillere.
+På skift på én enhed
+Vælg et spil
+Eksempelspil
+Se spillets introduktion
+Spillet indhold og missionsstatus.
+Centrets præferencer
+Sprog og præferencer for dette center.
+Sprog, lyd og præferencer
+Vælg sprog
+Sprogliste
+Sprogvalg
+Vælg appens sprog.
+Enhedens sprog
+Alle indstillinger
+Lyd, notifikationer og spilpræferencer
+Tilbage til profilen
+Tilbage til indstillinger
+Tilbage til start
+Gå til start
+Købsmuligheder
+Køb og gendannelse af dem.
+Køb og gendannelse
+Åbn butikken
+Produkter og priser
+Gendan køb
+Gendannelse
+Dine tidligere køb tjekkes hos butikken.
+Forbinder til butikken…
+Køb gendannet
+Ingen køb at gendanne
+Kunne ikke forbinde til butikken
+Privatliv
+Vis politikken
+Appens politik
+Vilkårs- og privatlivsteksten i appen.
+Privatlivspræferencer
+Vælg din præference for annoncer og måling.
+Accepter alle
+Kun det nødvendige
+Privatlivspolitik
+I børnecentret bliver annoncer aldrig personaliseret.
+Annoncepræferencer
+Samtykkemuligheder
+Feedback
+Feedbackformular
+Send os dine tanker og idéer.
+Slet data
+Bekræftelsesvindue
+Du bliver bedt om at bekræfte, før der slettes.
+Slet data
+Efter sletning
+Tom profil
+Kategorifilter
+Daglig belønning
+Hver dag venter en gave på dig.
+Forældrespærre
+Opsætning og styring
+Input og styring
+Se styringen
+Ugens mission
+Dagens udfordring
+Tankestatistik
+Ugens quiz
+Quizkategorier
+Point og rangliste
+Spil nu
+Ressourcer
+Vækst
+Felttog

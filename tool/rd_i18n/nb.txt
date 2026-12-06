@@ -450,3 +450,141 @@ Hint for {0} mynter
 Spillet er satt på pause
 Alle verktøy
 Populære verktøy
+Velg en rute
+Skriv inn en verdi
+Slett
+Velg en brikke
+Plasser
+Angre
+Bekreft
+Pause
+Velg et kort
+Trekk fra bunken
+Velg et område
+Gjør et trekk
+Avslutt runden
+Velg et trekk
+Bytt retning
+Start på nytt
+Velg en farge
+Beregn
+Tøm
+Velg materialer
+Produser
+Lever
+Velg en bokstav
+Lagre
+Avbryt
+Velg et svar
+Neste
+Stopp
+Prøv igjen
+Tilbakestill
+Velg en fil
+Forhåndsvis
+Eksporter
+Meny
+Gå til skjermene i dette senteret.
+Alle spill
+Alle apper
+Fullstendig katalogliste
+Gå til senterets områder
+Hjem · Spesielle områder
+Områder laget for dette senteret.
+Åpne området
+Apper
+{0} elementer
+Søk i katalogen
+Søk
+Skriv navnet på et spill eller verktøy fra katalogen.
+Ingen resultater funnet
+Ingenting samsvarer med søket ditt.
+Tøm søket
+Tilbake til katalogen
+Gå til katalogen
+Daglige og ukentlige oppdrag.
+Daglige og ukentlige oppdrag
+Ukentlig oppdrag
+Oppdragsfremdrift
+Daglig aktivitet
+Hver dag åpnes en ny utfordring.
+Deltakende spill
+Gå til spillet
+Rangering
+Toppliste
+Dine beste resultater og plasseringen din.
+Resultater og tilkoblingsstatus
+Verdensrangering
+Ingen resultater ennå. Spill for å se plasseringen din her.
+Beste: {0}
+Valg av spillere og spill
+Velg spill og spillere.
+Etter tur på én enhet
+Velg et spill
+Eksempelspill
+Se spillets introduksjon
+Spilt innhold og oppdragsstatus.
+Senterets innstillinger
+Språk og innstillinger for dette senteret.
+Språk, lyd og innstillinger
+Velg språk
+Språkliste
+Språkvalg
+Velg språket for appen.
+Enhetens språk
+Alle innstillinger
+Lyd, varsler og spillinnstillinger
+Tilbake til profilen
+Tilbake til innstillinger
+Tilbake til start
+Gå til start
+Kjøpsalternativer
+Kjøp og gjenoppretting av dem.
+Kjøp og gjenoppretting
+Åpne butikken
+Produkter og priser
+Gjenopprett kjøp
+Gjenoppretting
+De tidligere kjøpene dine sjekkes hos butikken.
+Kobler til butikken…
+Kjøp gjenopprettet
+Ingen kjøp å gjenopprette
+Kunne ikke koble til butikken
+Personvern
+Vis retningslinjene
+Appens retningslinjer
+Vilkårs- og personvernteksten i appen.
+Personverninnstillinger
+Velg innstilling for annonser og måling.
+Godta alle
+Bare det nødvendige
+Personvernerklæring
+I barnesenteret blir annonser aldri persontilpasset.
+Annonseinnstillinger
+Samtykkealternativer
+Tilbakemelding
+Tilbakemeldingsskjema
+Send oss tanker og ideer.
+Slett data
+Bekreftelsesvindu
+Du blir bedt om å bekrefte før sletting.
+Slett data
+Etter sletting
+Tom profil
+Kategorifilter
+Daglig belønning
+Hver dag venter en gave på deg.
+Foreldresperre
+Oppsett og kontroller
+Inndata og kontroller
+Se kontrollene
+Ukens oppdrag
+Dagens utfordring
+Tankestatistikk
+Ukens quiz
+Quizkategorier
+Poeng og rangering
+Spill nå
+Ressurser
+Vekst
+Felttog

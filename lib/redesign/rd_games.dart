@@ -465,6 +465,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
 
   HubConfig get hub => widget.hub;
   RdDesign get d => rdDesignFor(hub.hubId)!;
+
+  /// Akış ekranları (rd_games_flow.dart) için durum güncellemesi.
+  void _rdSet(VoidCallback f) => setState(f);
   RdPalette get p => d.p;
 
   /// Görsel paketi: kart pilotunun tam paketi ya da genel düzende görseller.
@@ -1184,6 +1187,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (hero.isNotEmpty && d.art != null) const SizedBox(height: 4),
       ..._homeGrid(rest),
       if (_tourneys) _tourneyCard(),
+      // Aşağı kaydırma: Kategoriler, Tüm oyunlar, Merkeze özel alanlar.
+      ..._flowHome(),
     ]);
   }
 
@@ -1208,6 +1213,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       _gridOf(grid, aspect: 1.16),
       if (wide != null) _wideTile(wide),
       if (_tourneys) _tourneyCard(),
+      ..._flowHome(),
     ]);
   }
 
@@ -1598,6 +1604,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               child: RdButton(rx.t('game_menu'), icon: Icons.apps_rounded, secondary: true, height: 46, fontSize: 16, onTap: () => _open(g)),
             ),
             ],
+            _flowSetupButton(g),
           ]);
         }),
       );
@@ -1740,6 +1747,15 @@ class _RdGameShellState extends State<ApprovedHubShell> {
               onTap: () {
                 Navigator.pop(sc);
                 _open(g);
+              },
+            ),
+            ListTile(
+              key: const ValueKey('rd-detail-controls'),
+              leading: const Icon(Icons.sports_esports_rounded, color: Color(0xFFFFC83A)),
+              title: Text(rdFlowTx('review_controls', lang), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+              onTap: () {
+                Navigator.pop(sc);
+                _push((c) => _flowSetupPage(g));
               },
             ),
           ]),
@@ -3003,7 +3019,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         ]),
       // Tasarımda yer almayan ama uygulamada olan özellikler: aynı dille burada.
       if (d.kit != null) StatefulBuilder(builder: (c, set) => _giftCard(set)),
-      RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: rx.core('shop'), onTap: _openShop),
       if (_dailyGames.isNotEmpty)
         RdRow(art: Icon(Icons.public_rounded, color: p.button.first), title: playTx('gd_title', lang), onTap: _openGlobalDaily),
       if (hub.allGames.isNotEmpty && d.special != RdSpecial.tournament)
@@ -3165,6 +3180,8 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           title: m.$2.of(lang),
           onTap: () => _menu(m.$1),
         ),
+      // Referanstaki profil satırları: Ayarlar, Mağaza, Gizlilik, Menü.
+      ..._flowProfileRows(),
       if (d.kit == null) ..._profileExtras(),
     ]);
   }

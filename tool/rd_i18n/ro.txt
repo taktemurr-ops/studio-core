@@ -450,3 +450,141 @@ Indiciu pentru {0} monede
 Jocul este în pauză
 Toate instrumentele
 Instrumente populare
+Alege o celulă
+Introdu o valoare
+Șterge
+Alege o piesă
+Plasează
+Anulează mutarea
+Confirmă
+Pauză
+Alege o carte
+Trage din pachet
+Alege o zonă
+Fă o mutare
+Încheie tura
+Alege mutarea
+Schimbă direcția
+Repornește
+Alege o culoare
+Calculează
+Golește
+Alege materialele
+Produce
+Livrează
+Alege o literă
+Salvează
+Anulează
+Alege răspunsul
+Următorul
+Oprește
+Încearcă din nou
+Resetează
+Alege un fișier
+Previzualizare
+Exportă
+Meniu
+Mergi la ecranele acestui centru.
+Toate jocurile
+Toate aplicațiile
+Lista completă a catalogului
+Mergi la zonele centrului
+Acasă · Zone speciale
+Zone create pentru acest centru.
+Deschide zona
+Aplicații
+{0} elemente
+Caută în catalog
+Căutare
+Scrie numele unui joc sau instrument din catalog.
+Niciun rezultat găsit
+Nimic nu corespunde căutării.
+Șterge căutarea
+Înapoi la catalog
+Mergi la catalog
+Misiuni zilnice și săptămânale.
+Misiuni zilnice și săptămânale
+Misiune săptămânală
+Progresul misiunilor
+Activitate zilnică
+În fiecare zi se deschide o nouă provocare.
+Jocuri participante
+Mergi la joc
+Clasament
+Ecranul clasamentului
+Cele mai bune rezultate și locul tău.
+Rezultate și starea conexiunii
+Clasament mondial
+Încă nu există rezultate. Joacă pentru a-ți vedea locul aici.
+Cel mai bun: {0}
+Alegerea jucătorilor și a jocurilor
+Alege jocurile și jucătorii.
+Pe rând, pe un singur dispozitiv
+Alege un joc
+Joc exemplu
+Vezi prezentarea jocului
+Conținut jucat și starea misiunilor.
+Preferințele centrului
+Limba și preferințele acestui centru.
+Limbă, sunet și preferințe
+Alege limba
+Lista de limbi
+Selectarea limbii
+Alege limba aplicației.
+Limba dispozitivului
+Toate setările
+Sunet, notificări și preferințe de joc
+Înapoi la profil
+Înapoi la setări
+Înapoi acasă
+Mergi acasă
+Opțiuni de cumpărare
+Achiziții și restaurarea lor.
+Cumpărare și restaurare
+Deschide magazinul
+Produse și prețuri
+Restaurează achizițiile
+Restaurare
+Achizițiile tale anterioare sunt verificate la magazin.
+Se conectează la magazin…
+Achiziții restaurate
+Nicio achiziție de restaurat
+Nu s-a putut conecta la magazin
+Confidențialitate
+Afișează politica
+Politica aplicației
+Textul termenilor și confidențialității din aplicație.
+Preferințe de confidențialitate
+Alege preferința pentru reclame și măsurare.
+Acceptă tot
+Doar cele esențiale
+Politica de confidențialitate
+În centrul pentru copii reclamele nu sunt niciodată personalizate.
+Preferințe pentru reclame
+Opțiuni de consimțământ
+Feedback
+Formular de feedback
+Trimite-ne părerile și ideile tale.
+Șterge datele
+Fereastră de confirmare
+Înainte de ștergere ți se va cere confirmarea.
+Șterge datele
+După ștergere
+Profil gol
+Filtru de categorii
+Recompensa zilnică
+În fiecare zi te așteaptă un cadou.
+Poarta părinților
+Configurare și comenzi
+Introducere și comenzi
+Vezi comenzile
+Misiunea săptămânii
+Provocarea zilei
+Statistici mentale
+Concursul săptămânii
+Categoriile concursului
+Scor și clasament
+Joacă acum
+Resurse
+Creștere
+Campanii

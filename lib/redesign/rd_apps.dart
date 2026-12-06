@@ -233,6 +233,9 @@ class _RdAppShellState extends State<AppHubShell> {
 
   void _setTab(int i) => setState(() => _tab = i);
 
+  /// Akış ekranları (rd_apps_flow.dart) için durum güncellemesi.
+  void _rdSet(VoidCallback f) => setState(f);
+
   @override
   Widget build(BuildContext context) {
     final body = switch (_tab) {
@@ -302,6 +305,8 @@ class _RdAppShellState extends State<AppHubShell> {
       ),
       if (hero.isNotEmpty) _heroPager(hero),
       ..._homeGrid(rest),
+      // Aşağı kaydırma: Kategoriler, Tüm uygulamalar, Merkeze özel alanlar.
+      ..._flowHome(),
     ]);
   }
 
@@ -547,6 +552,16 @@ class _RdAppShellState extends State<AppHubShell> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _open(t)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: RdButton(rdFlowTx('review_controls', lang),
+                  icon: Icons.tune_rounded,
+                  secondary: true,
+                  height: 46,
+                  fontSize: 16,
+                  buttonKey: const ValueKey('rd-detail-controls'),
+                  onTap: () => _push((c) => _flowSetupPage(t))),
             ),
             RdCard(
               child: Row(children: [
@@ -1174,8 +1189,9 @@ class _RdAppShellState extends State<AppHubShell> {
           title: m.$2.of(lang),
           onTap: () => _menu(m.$1),
         ),
-      // Tasarımda olmayan özellikler (mağaza, gizlilik, geri bildirim): aynı dille.
-      RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage())),
+      // Referanstaki profil satırları: Ayarlar, Mağaza, Gizlilik, Reklam
+      // tercihleri, Geri bildirim, Verileri sil.
+      ..._flowProfileRows(),
       RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
       RdRow(art: Icon(Icons.grid_view_rounded, color: p.button.first), title: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),
       RdRow(

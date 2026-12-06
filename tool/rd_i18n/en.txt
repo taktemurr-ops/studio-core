@@ -450,3 +450,141 @@ Get a hint for {0} coins
 The game is paused
 All Tools
 Popular Tools
+Select a cell
+Enter a value
+Erase
+Pick a piece
+Place
+Undo
+Confirm
+Pause
+Pick a card
+Draw from the deck
+Pick an area
+Make a move
+End the turn
+Choose a move
+Change direction
+Restart
+Pick a color
+Calculate
+Clear
+Pick materials
+Produce
+Deliver
+Pick a letter
+Save
+Cancel
+Choose an answer
+Next
+Stop
+Try again
+Reset
+Choose a file
+Preview
+Export
+Menu
+Jump to the screens of this hub.
+All games
+All apps
+Complete catalog list
+Go to the hub areas
+Home · Special Areas
+Areas made for this hub.
+Open area
+Apps
+{0} items
+Search the catalog
+Search
+Type the name of a game or tool from the catalog.
+No results found
+Nothing matches your search.
+Clear search
+Back to catalog
+Go to catalog
+Daily and weekly missions.
+Daily and weekly missions
+Weekly mission
+Mission progress
+Daily activity
+A new challenge opens every day.
+Participating games
+Go to the game
+Ranking
+Leaderboard screen
+Your best results and your rank.
+Results and connection status
+World leaderboard
+No results yet. Play a game to see your rank here.
+Best: {0}
+Players and game selection
+Choose the games and players.
+Turn by turn on one device
+Choose a game
+Sample game
+See the game intro
+Played content and mission status.
+Hub preferences
+Language and preferences of this hub.
+Language, sound and preferences
+Choose language
+Language list
+Language Selection
+Choose the app language.
+Device language
+All settings
+Sound, notification and game preferences
+Back to profile
+Back to settings
+Back to home
+Go to home
+Purchase options
+Purchases and restoring them.
+Purchase and restore
+Open the shop
+Products and prices
+Restore purchases
+Restore
+Your earlier purchases are checked with the store.
+Connecting to the store…
+Purchases restored
+No purchases found to restore
+Could not connect to the store
+Privacy
+Show the policy
+App policy
+The in-app terms and privacy text.
+Privacy Preferences
+Choose your ads and measurement preference.
+Accept all
+Only the essentials
+Privacy policy
+Ads are never personalised in the kids hub.
+Ad preferences
+Consent options
+Feedback
+Feedback form
+Send us your thoughts and ideas.
+Delete Data
+Confirmation window
+You will be asked to confirm before deleting.
+Delete data
+After deletion
+Empty profile
+Category Filter
+Daily Reward
+A gift is waiting for you every day.
+Parental Gate
+Setup and Controls
+Input and Controls
+Review the controls
+Weekly Mission
+Challenge of the Day
+Mind Statistics
+Weekly Quiz
+Quiz Categories
+Score and Ranking
+Play Now
+Resources
+Growth
+Campaigns

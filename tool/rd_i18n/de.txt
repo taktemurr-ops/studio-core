@@ -450,3 +450,141 @@ Tipp für {0} Münzen
 Das Spiel ist pausiert
 Alle Tools
 Beliebte Tools
+Feld wählen
+Wert eingeben
+Löschen
+Teil wählen
+Platzieren
+Rückgängig
+Bestätigen
+Pause
+Karte wählen
+Vom Stapel ziehen
+Bereich wählen
+Zug machen
+Zug beenden
+Zug wählen
+Richtung ändern
+Neu starten
+Farbe wählen
+Berechnen
+Leeren
+Material wählen
+Herstellen
+Ausliefern
+Buchstaben wählen
+Speichern
+Abbrechen
+Antwort wählen
+Weiter
+Stopp
+Erneut versuchen
+Zurücksetzen
+Datei wählen
+Vorschau
+Exportieren
+Menü
+Springe zu den Bildschirmen dieses Zentrums.
+Alle Spiele
+Alle Apps
+Vollständige Katalogliste
+Zu den Bereichen des Zentrums
+Start · Besondere Bereiche
+Bereiche nur für dieses Zentrum.
+Bereich öffnen
+Apps
+{0} Inhalte
+Im Katalog suchen
+Suche
+Gib den Namen eines Spiels oder Werkzeugs aus dem Katalog ein.
+Keine Ergebnisse gefunden
+Nichts passt zu deiner Suche.
+Suche löschen
+Zurück zum Katalog
+Zum Katalog
+Tägliche und wöchentliche Aufgaben.
+Tägliche und wöchentliche Aufgaben
+Wochenaufgabe
+Aufgabenfortschritt
+Tägliche Aktivität
+Jeden Tag öffnet sich eine neue Herausforderung.
+Teilnehmende Spiele
+Zum Spiel
+Rangliste
+Bestenliste
+Deine besten Ergebnisse und dein Rang.
+Ergebnisse und Verbindungsstatus
+Weltrangliste
+Noch keine Ergebnisse. Spiele eine Runde, um hier deinen Rang zu sehen.
+Bestwert: {0}
+Spieler- und Spielauswahl
+Wähle Spiele und Spieler.
+Abwechselnd auf einem Gerät
+Spiel wählen
+Beispielspiel
+Spieleinführung ansehen
+Gespielte Inhalte und Aufgabenstand.
+Einstellungen des Zentrums
+Sprache und Einstellungen dieses Zentrums.
+Sprache, Ton und Einstellungen
+Sprache wählen
+Sprachliste
+Sprachauswahl
+Wähle die Sprache der App.
+Gerätesprache
+Alle Einstellungen
+Ton-, Benachrichtigungs- und Spieleinstellungen
+Zurück zum Profil
+Zurück zu den Einstellungen
+Zurück zum Start
+Zum Start
+Kaufoptionen
+Käufe und ihre Wiederherstellung.
+Kaufen und wiederherstellen
+Shop öffnen
+Produkte und Preise
+Käufe wiederherstellen
+Wiederherstellung
+Deine früheren Käufe werden beim Store abgefragt.
+Verbindung zum Store…
+Käufe wiederhergestellt
+Keine Käufe zum Wiederherstellen gefunden
+Keine Verbindung zum Store
+Datenschutz
+Richtlinie anzeigen
+App-Richtlinie
+Nutzungs- und Datenschutztext in der App.
+Datenschutzeinstellungen
+Wähle deine Einstellung zu Werbung und Messung.
+Alle akzeptieren
+Nur das Nötigste
+Datenschutzerklärung
+Im Kinderzentrum wird Werbung nie personalisiert.
+Werbeeinstellungen
+Einwilligungsoptionen
+Feedback
+Feedbackformular
+Schick uns deine Gedanken und Ideen.
+Daten löschen
+Bestätigungsfenster
+Vor dem Löschen wirst du um Bestätigung gebeten.
+Daten löschen
+Nach dem Löschen
+Leeres Profil
+Kategoriefilter
+Tägliche Belohnung
+Jeden Tag wartet ein Geschenk auf dich.
+Elternsperre
+Einrichtung und Steuerung
+Eingabe und Steuerung
+Steuerung ansehen
+Wochenaufgabe
+Herausforderung des Tages
+Denkstatistik
+Wochenquiz
+Quizkategorien
+Punkte und Rangliste
+Jetzt spielen
+Ressourcen
+Wachstum
+Feldzüge

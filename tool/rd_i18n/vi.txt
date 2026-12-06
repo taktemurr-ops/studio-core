@@ -450,3 +450,141 @@ Gợi ý với {0} xu
 Trò chơi đang tạm dừng
 Tất cả công cụ
 Công cụ phổ biến
+Chọn ô
+Nhập giá trị
+Xóa
+Chọn mảnh
+Đặt
+Hoàn tác
+Xác nhận
+Tạm dừng
+Chọn lá bài
+Rút từ bộ bài
+Chọn khu vực
+Đi nước
+Kết thúc lượt
+Chọn nước đi
+Đổi hướng
+Chơi lại
+Chọn màu
+Tính
+Xóa hết
+Chọn nguyên liệu
+Sản xuất
+Giao hàng
+Chọn chữ cái
+Lưu
+Hủy
+Chọn đáp án
+Tiếp
+Dừng
+Thử lại
+Đặt lại
+Chọn tệp
+Xem trước
+Xuất
+Menu
+Chuyển đến các màn hình của trung tâm này.
+Tất cả trò chơi
+Tất cả ứng dụng
+Danh sách danh mục đầy đủ
+Đến các khu vực của trung tâm
+Trang chủ · Khu vực đặc biệt
+Các khu vực dành riêng cho trung tâm này.
+Mở khu vực
+Ứng dụng
+{0} mục
+Tìm trong danh mục
+Tìm kiếm
+Nhập tên trò chơi hoặc công cụ trong danh mục.
+Không tìm thấy kết quả
+Không có kết quả phù hợp.
+Xóa tìm kiếm
+Quay lại danh mục
+Đến danh mục
+Nhiệm vụ hằng ngày và hằng tuần.
+Nhiệm vụ hằng ngày và hằng tuần
+Nhiệm vụ tuần
+Tiến độ nhiệm vụ
+Hoạt động hằng ngày
+Mỗi ngày mở ra một thử thách mới.
+Trò chơi tham gia
+Đến trò chơi
+Xếp hạng
+Màn hình bảng xếp hạng
+Kết quả tốt nhất và thứ hạng của bạn.
+Kết quả và trạng thái kết nối
+Bảng xếp hạng thế giới
+Chưa có kết quả. Hãy chơi để xem thứ hạng ở đây.
+Cao nhất: {0}
+Chọn người chơi và trò chơi
+Chọn trò chơi và người chơi.
+Lần lượt trên một thiết bị
+Chọn trò chơi
+Trò chơi mẫu
+Xem giới thiệu trò chơi
+Nội dung đã chơi và trạng thái nhiệm vụ.
+Tùy chọn trung tâm
+Ngôn ngữ và tùy chọn của trung tâm này.
+Ngôn ngữ, âm thanh và tùy chọn
+Chọn ngôn ngữ
+Danh sách ngôn ngữ
+Chọn ngôn ngữ
+Chọn ngôn ngữ của ứng dụng.
+Ngôn ngữ thiết bị
+Tất cả cài đặt
+Âm thanh, thông báo và tùy chọn trò chơi
+Quay lại hồ sơ
+Quay lại cài đặt
+Về trang chủ
+Đến trang chủ
+Tùy chọn mua
+Mua hàng và khôi phục giao dịch.
+Mua và khôi phục
+Mở cửa hàng
+Sản phẩm và giá
+Khôi phục giao dịch
+Khôi phục
+Các giao dịch trước sẽ được kiểm tra với cửa hàng.
+Đang kết nối cửa hàng…
+Đã khôi phục giao dịch
+Không có giao dịch nào để khôi phục
+Không thể kết nối cửa hàng
+Quyền riêng tư
+Xem chính sách
+Chính sách ứng dụng
+Văn bản điều khoản và quyền riêng tư trong ứng dụng.
+Tùy chọn quyền riêng tư
+Chọn tùy chọn quảng cáo và đo lường.
+Chấp nhận tất cả
+Chỉ những mục cần thiết
+Chính sách quyền riêng tư
+Quảng cáo trong trung tâm trẻ em không bao giờ được cá nhân hóa.
+Tùy chọn quảng cáo
+Tùy chọn đồng ý
+Góp ý
+Biểu mẫu góp ý
+Gửi cho chúng tôi ý kiến và ý tưởng của bạn.
+Xóa dữ liệu
+Cửa sổ xác nhận
+Bạn sẽ được yêu cầu xác nhận trước khi xóa.
+Xóa dữ liệu
+Sau khi xóa
+Hồ sơ trống
+Bộ lọc danh mục
+Phần thưởng hằng ngày
+Mỗi ngày đều có quà chờ bạn.
+Cổng phụ huynh
+Thiết lập và điều khiển
+Nhập liệu và điều khiển
+Xem cách điều khiển
+Nhiệm vụ tuần
+Thử thách hôm nay
+Thống kê trí não
+Câu đố tuần
+Chủ đề câu đố
+Điểm và xếp hạng
+Chơi ngay
+Tài nguyên
+Phát triển
+Chiến dịch

@@ -450,3 +450,141 @@ Pista por {0} monedas
 La partida está en pausa
 Todas las herramientas
 Herramientas populares
+Elegir casilla
+Introducir valor
+Borrar
+Elegir pieza
+Colocar
+Deshacer
+Confirmar
+Pausa
+Elegir carta
+Robar del mazo
+Elegir zona
+Hacer jugada
+Terminar turno
+Elegir jugada
+Cambiar dirección
+Reiniciar
+Elegir color
+Calcular
+Limpiar
+Elegir materiales
+Producir
+Entregar
+Elegir letra
+Guardar
+Cancelar
+Elegir respuesta
+Siguiente
+Detener
+Reintentar
+Restablecer
+Elegir archivo
+Vista previa
+Exportar
+Menú
+Ve a las pantallas de este centro.
+Todos los juegos
+Todas las apps
+Lista completa del catálogo
+Ir a las áreas del centro
+Inicio · Áreas especiales
+Áreas creadas para este centro.
+Abrir área
+Apps
+{0} elementos
+Buscar en el catálogo
+Buscar
+Escribe el nombre de un juego o herramienta del catálogo.
+No se encontraron resultados
+Nada coincide con tu búsqueda.
+Borrar búsqueda
+Volver al catálogo
+Ir al catálogo
+Misiones diarias y semanales.
+Misiones diarias y semanales
+Misión semanal
+Progreso de misiones
+Actividad diaria
+Cada día se abre un nuevo reto.
+Juegos participantes
+Ir al juego
+Clasificación
+Pantalla de clasificación
+Tus mejores resultados y tu posición.
+Resultados y estado de conexión
+Clasificación mundial
+Aún no hay resultados. Juega para ver aquí tu posición.
+Mejor: {0}
+Selección de jugadores y juegos
+Elige los juegos y los jugadores.
+Por turnos en un solo dispositivo
+Elige un juego
+Juego de ejemplo
+Ver la presentación del juego
+Contenido jugado y estado de las misiones.
+Preferencias del centro
+Idioma y preferencias de este centro.
+Idioma, sonido y preferencias
+Elegir idioma
+Lista de idiomas
+Selección de idioma
+Elige el idioma de la app.
+Idioma del dispositivo
+Todos los ajustes
+Sonido, notificaciones y preferencias de juego
+Volver al perfil
+Volver a ajustes
+Volver al inicio
+Ir al inicio
+Opciones de compra
+Compras y su restauración.
+Comprar y restaurar
+Abrir la tienda
+Productos y precios
+Restaurar compras
+Restauración
+Tus compras anteriores se consultan en la tienda.
+Conectando con la tienda…
+Compras restauradas
+No hay compras que restaurar
+No se pudo conectar con la tienda
+Privacidad
+Ver la política
+Política de la app
+Texto de condiciones y privacidad dentro de la app.
+Preferencias de privacidad
+Elige tu preferencia de anuncios y medición.
+Aceptar todo
+Solo lo esencial
+Política de privacidad
+En el centro infantil los anuncios nunca se personalizan.
+Preferencias de anuncios
+Opciones de consentimiento
+Comentarios
+Formulario de comentarios
+Envíanos tus opiniones e ideas.
+Borrar datos
+Ventana de confirmación
+Se te pedirá confirmación antes de borrar.
+Borrar datos
+Tras el borrado
+Perfil vacío
+Filtro de categorías
+Recompensa diaria
+Cada día te espera un regalo.
+Control parental
+Configuración y controles
+Entrada y controles
+Ver los controles
+Misión semanal
+Reto del día
+Estadísticas mentales
+Concurso semanal
+Categorías del concurso
+Puntuación y clasificación
+Jugar ahora
+Recursos
+Crecimiento
+Campañas

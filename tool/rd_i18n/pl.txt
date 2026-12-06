@@ -450,3 +450,141 @@ Podpowiedź za {0} monet
 Gra wstrzymana
 Wszystkie narzędzia
 Popularne narzędzia
+Wybierz pole
+Wpisz wartość
+Wymaż
+Wybierz element
+Umieść
+Cofnij
+Potwierdź
+Pauza
+Wybierz kartę
+Dobierz z talii
+Wybierz obszar
+Wykonaj ruch
+Zakończ turę
+Wybierz ruch
+Zmień kierunek
+Zacznij od nowa
+Wybierz kolor
+Oblicz
+Wyczyść
+Wybierz materiały
+Wytwórz
+Dostarcz
+Wybierz literę
+Zapisz
+Anuluj
+Wybierz odpowiedź
+Dalej
+Zatrzymaj
+Spróbuj ponownie
+Resetuj
+Wybierz plik
+Podgląd
+Eksportuj
+Menu
+Przejdź do ekranów tego centrum.
+Wszystkie gry
+Wszystkie aplikacje
+Pełna lista katalogu
+Przejdź do stref centrum
+Start · Strefy specjalne
+Strefy stworzone dla tego centrum.
+Otwórz strefę
+Aplikacje
+Elementy: {0}
+Szukaj w katalogu
+Szukaj
+Wpisz nazwę gry lub narzędzia z katalogu.
+Nie znaleziono wyników
+Nic nie pasuje do wyszukiwania.
+Wyczyść wyszukiwanie
+Wróć do katalogu
+Przejdź do katalogu
+Misje dzienne i tygodniowe.
+Misje dzienne i tygodniowe
+Misja tygodniowa
+Postęp misji
+Codzienna aktywność
+Każdego dnia otwiera się nowe wyzwanie.
+Gry biorące udział
+Przejdź do gry
+Ranking
+Tabela wyników
+Twoje najlepsze wyniki i pozycja.
+Wyniki i stan połączenia
+Ranking światowy
+Brak wyników. Zagraj, aby zobaczyć tu swoją pozycję.
+Najlepszy: {0}
+Wybór graczy i gier
+Wybierz gry i graczy.
+Na zmianę na jednym urządzeniu
+Wybierz grę
+Przykładowa gra
+Zobacz wprowadzenie do gry
+Rozegrane treści i stan misji.
+Preferencje centrum
+Język i preferencje tego centrum.
+Język, dźwięk i preferencje
+Wybierz język
+Lista języków
+Wybór języka
+Wybierz język aplikacji.
+Język urządzenia
+Wszystkie ustawienia
+Dźwięk, powiadomienia i ustawienia gry
+Wróć do profilu
+Wróć do ustawień
+Wróć do startu
+Przejdź do startu
+Opcje zakupu
+Zakupy i ich przywracanie.
+Zakup i przywracanie
+Otwórz sklep
+Produkty i ceny
+Przywróć zakupy
+Przywracanie
+Twoje wcześniejsze zakupy są sprawdzane w sklepie.
+Łączenie ze sklepem…
+Zakupy przywrócone
+Brak zakupów do przywrócenia
+Nie udało się połączyć ze sklepem
+Prywatność
+Pokaż zasady
+Zasady aplikacji
+Tekst warunków i prywatności w aplikacji.
+Preferencje prywatności
+Wybierz preferencje reklam i pomiarów.
+Akceptuj wszystko
+Tylko niezbędne
+Polityka prywatności
+W centrum dla dzieci reklamy nigdy nie są personalizowane.
+Preferencje reklam
+Opcje zgody
+Opinia
+Formularz opinii
+Wyślij nam swoje uwagi i pomysły.
+Usuń dane
+Okno potwierdzenia
+Przed usunięciem zostaniesz poproszony o potwierdzenie.
+Usuń dane
+Po usunięciu
+Pusty profil
+Filtr kategorii
+Codzienna nagroda
+Każdego dnia czeka na ciebie prezent.
+Bramka rodzicielska
+Konfiguracja i sterowanie
+Wprowadzanie i sterowanie
+Zobacz sterowanie
+Misja tygodnia
+Wyzwanie dnia
+Statystyki umysłu
+Quiz tygodnia
+Kategorie quizu
+Wynik i ranking
+Zagraj teraz
+Zasoby
+Rozwój
+Kampanie

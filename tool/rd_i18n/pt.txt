@@ -450,3 +450,141 @@ Dica por {0} moedas
 O jogo está pausado
 Todas as ferramentas
 Ferramentas populares
+Escolher célula
+Digitar valor
+Apagar
+Escolher peça
+Colocar
+Desfazer
+Confirmar
+Pausar
+Escolher carta
+Comprar do baralho
+Escolher área
+Fazer jogada
+Encerrar turno
+Escolher jogada
+Mudar direção
+Recomeçar
+Escolher cor
+Calcular
+Limpar
+Escolher materiais
+Produzir
+Entregar
+Escolher letra
+Salvar
+Cancelar
+Escolher resposta
+Próximo
+Parar
+Tentar de novo
+Zerar
+Escolher arquivo
+Pré-visualizar
+Exportar
+Menu
+Vá para as telas deste centro.
+Todos os jogos
+Todos os apps
+Lista completa do catálogo
+Ir para as áreas do centro
+Início · Áreas especiais
+Áreas feitas para este centro.
+Abrir área
+Apps
+{0} itens
+Buscar no catálogo
+Buscar
+Digite o nome de um jogo ou ferramenta do catálogo.
+Nenhum resultado encontrado
+Nada corresponde à sua busca.
+Limpar busca
+Voltar ao catálogo
+Ir para o catálogo
+Missões diárias e semanais.
+Missões diárias e semanais
+Missão semanal
+Progresso das missões
+Atividade diária
+Um novo desafio abre todo dia.
+Jogos participantes
+Ir para o jogo
+Classificação
+Tela de ranking
+Seus melhores resultados e sua posição.
+Resultados e status da conexão
+Ranking mundial
+Ainda não há resultados. Jogue para ver sua posição aqui.
+Melhor: {0}
+Escolha de jogadores e jogos
+Escolha os jogos e os jogadores.
+Por turnos em um só aparelho
+Escolher um jogo
+Jogo de exemplo
+Ver a apresentação do jogo
+Conteúdo jogado e status das missões.
+Preferências do centro
+Idioma e preferências deste centro.
+Idioma, som e preferências
+Escolher idioma
+Lista de idiomas
+Seleção de idioma
+Escolha o idioma do app.
+Idioma do aparelho
+Todas as configurações
+Som, notificações e preferências de jogo
+Voltar ao perfil
+Voltar às configurações
+Voltar ao início
+Ir para o início
+Opções de compra
+Compras e sua restauração.
+Compra e restauração
+Abrir a loja
+Produtos e preços
+Restaurar compras
+Restauração
+Suas compras anteriores são consultadas na loja.
+Conectando à loja…
+Compras restauradas
+Nenhuma compra para restaurar
+Não foi possível conectar à loja
+Privacidade
+Mostrar a política
+Política do app
+Texto de termos e privacidade dentro do app.
+Preferências de privacidade
+Escolha sua preferência de anúncios e medição.
+Aceitar tudo
+Só o essencial
+Política de privacidade
+No centro infantil os anúncios nunca são personalizados.
+Preferências de anúncios
+Opções de consentimento
+Feedback
+Formulário de feedback
+Envie suas opiniões e ideias.
+Excluir dados
+Janela de confirmação
+Você precisará confirmar antes de excluir.
+Excluir dados
+Após a exclusão
+Perfil vazio
+Filtro de categorias
+Recompensa diária
+Um presente espera por você todo dia.
+Portão dos pais
+Configuração e controles
+Entrada e controles
+Ver os controles
+Missão da semana
+Desafio do dia
+Estatísticas mentais
+Quiz da semana
+Categorias do quiz
+Pontuação e ranking
+Jogar agora
+Recursos
+Crescimento
+Campanhas

@@ -450,3 +450,141 @@ Pahiwatig kapalit ng {0} barya
 Naka-pause ang laro
 Lahat ng tool
 Mga sikat na tool
+Pumili ng cell
+Maglagay ng halaga
+Burahin
+Pumili ng piraso
+Ilagay
+I-undo
+Kumpirmahin
+I-pause
+Pumili ng baraha
+Bumunot sa deck
+Pumili ng lugar
+Gumawa ng galaw
+Tapusin ang turno
+Pumili ng galaw
+Palitan ang direksyon
+Magsimula muli
+Pumili ng kulay
+Kalkulahin
+I-clear
+Pumili ng materyales
+Gumawa
+Ihatid
+Pumili ng titik
+I-save
+Kanselahin
+Pumili ng sagot
+Susunod
+Ihinto
+Subukan muli
+I-reset
+Pumili ng file
+I-preview
+I-export
+Menu
+Pumunta sa mga screen ng hub na ito.
+Lahat ng laro
+Lahat ng app
+Buong listahan ng katalogo
+Pumunta sa mga bahagi ng hub
+Home · Mga espesyal na bahagi
+Mga bahaging ginawa para sa hub na ito.
+Buksan ang bahagi
+Mga app
+{0} item
+Maghanap sa katalogo
+Maghanap
+I-type ang pangalan ng laro o tool mula sa katalogo.
+Walang nahanap na resulta
+Walang tumugma sa hinanap mo.
+I-clear ang paghahanap
+Bumalik sa katalogo
+Pumunta sa katalogo
+Mga araw-araw at lingguhang misyon.
+Mga araw-araw at lingguhang misyon
+Lingguhang misyon
+Progreso ng misyon
+Araw-araw na aktibidad
+May bagong hamon araw-araw.
+Mga kasaling laro
+Pumunta sa laro
+Ranggo
+Screen ng leaderboard
+Ang pinakamahusay mong resulta at ranggo.
+Resulta at estado ng koneksyon
+Pandaigdigang ranggo
+Wala pang resulta. Maglaro para makita rito ang ranggo mo.
+Pinakamahusay: {0}
+Pagpili ng manlalaro at laro
+Piliin ang mga laro at manlalaro.
+Salitan sa iisang device
+Pumili ng laro
+Halimbawang laro
+Tingnan ang intro ng laro
+Mga nalaro at estado ng misyon.
+Mga kagustuhan ng hub
+Wika at mga kagustuhan ng hub na ito.
+Wika, tunog at mga kagustuhan
+Pumili ng wika
+Listahan ng wika
+Pagpili ng wika
+Piliin ang wika ng app.
+Wika ng device
+Lahat ng setting
+Tunog, abiso at mga kagustuhan sa laro
+Bumalik sa profile
+Bumalik sa setting
+Bumalik sa home
+Pumunta sa home
+Mga opsyon sa pagbili
+Mga pagbili at pagbabalik ng mga ito.
+Pagbili at pagbabalik
+Buksan ang tindahan
+Mga produkto at presyo
+Ibalik ang mga pagbili
+Pagbabalik
+Sinusuri sa tindahan ang mga nauna mong pagbili.
+Kumokonekta sa tindahan…
+Naibalik ang mga pagbili
+Walang pagbiling maibabalik
+Hindi makakonekta sa tindahan
+Privacy
+Ipakita ang patakaran
+Patakaran ng app
+Ang teksto ng mga tuntunin at privacy sa loob ng app.
+Mga kagustuhan sa privacy
+Piliin ang kagustuhan mo sa ad at pagsukat.
+Tanggapin lahat
+Ang mahahalaga lang
+Patakaran sa privacy
+Hindi kailanman personalized ang ads sa hub ng mga bata.
+Mga kagustuhan sa ad
+Mga opsyon sa pahintulot
+Feedback
+Form ng feedback
+Ipadala sa amin ang iyong mga saloobin at ideya.
+Burahin ang Data
+Window ng kumpirmasyon
+Hihingan ka ng kumpirmasyon bago magbura.
+Burahin ang data
+Pagkatapos burahin
+Walang laman na profile
+Filter ng kategorya
+Araw-araw na gantimpala
+May regalong naghihintay sa iyo araw-araw.
+Gate ng magulang
+Setup at mga kontrol
+Input at mga kontrol
+Tingnan ang mga kontrol
+Lingguhang Misyon
+Hamon ng Araw
+Istatistika ng isip
+Lingguhang Quiz
+Mga kategorya ng quiz
+Iskor at ranggo
+Maglaro Ngayon
+Mga mapagkukunan
+Paglago
+Mga kampanya
