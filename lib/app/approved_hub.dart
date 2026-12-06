@@ -73,6 +73,7 @@ import '../redesign/rd_legal.dart';
 import '../redesign/rd_controls.dart';
 import '../redesign/rd_flow.dart';
 import '../redesign/rd_ui.dart';
+import '../apps/app_tx.dart' show appTx;
 import 'screens/achievements.dart';
 import 'screens/collection.dart';
 import 'screens/home.dart' show openMode;

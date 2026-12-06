@@ -3112,9 +3112,16 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       }
     } else {
       final v = !a.save.reminders;
-      final ok = await Reminders.set(v, title: a.t('reminder_title'), body: a.t('reminder_body'));
+      var ok = false;
+      try {
+        ok = await Reminders.set(v, title: a.t('reminder_title'), body: a.t('reminder_body'));
+      } catch (_) {/* bildirim eklentisi yok: izin verilmedi gibi */}
       for (final st in {a, ...widget.services.loadedStates}) {
         st.updateSettings((x) => x.reminders = v && ok);
+      }
+      // Bildirim izni verilmediyse anahtar açılmaz: nedeni söylenir.
+      if (v && !ok && mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(appTx('perm_denied', lang))));
       }
     }
     if (mounted) setState(() {});
