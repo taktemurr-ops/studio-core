@@ -4055,6 +4055,7 @@ Widget _rdSplashTitleRow(String? emblem, double size, Widget title) {
   return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
     ExcludeSemantics(child: RdKitImage(emblem, width: size, height: size)),
     const SizedBox(width: 8),
-    Flexible(child: title),
+    // Sözcük ortasından bölünmesin: sığmazsa küçülür.
+    Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: title)),
   ]);
 }
