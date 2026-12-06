@@ -462,6 +462,22 @@ class RdKit {
   /// Profil kartı: avatar ortada, büyük (ad ve ilerleme altında).
   final bool profileCenter;
 
+  /// Sonuç kurdelesinin rengi (yoksa paletten).
+  final Color? ribbon;
+
+  /// Koleksiyonun "kayıtlı" sekmesi liste düzeninde (çizim, ad, kayıt işareti).
+  final bool savedList;
+
+  /// Oyun özel ekranında (RdSpecial.game) oyun kutusu yerine [special] çizimi.
+  final bool specialScene;
+
+  /// Oyun kimliği -> liste satırı çizimi (seçim listesi, son açılanlar).
+  final Map<String, String> rowArt;
+
+  /// Rozetler: oyun kimliği -> rozet çizimi (oyunda bir bölüm tamamlanınca
+  /// kazanılır; kazanılmamışlar soluk gösterilir).
+  final Map<String, String> badges;
+
   /// Detay sayfası: başlık üst çubukta, büyük çizim kenardan kenara
   /// (çerçevesiz); merkez simgesi satırı yok.
   final bool detailBleed;
@@ -519,6 +535,11 @@ class RdKit {
     this.avatar,
     this.detailBleed = false,
     this.profileCenter = false,
+    this.ribbon,
+    this.savedList = false,
+    this.specialScene = false,
+    this.rowArt = const {},
+    this.badges = const {},
     this.tileFallback,
     this.sizes = const {},
     this.themeArt = const [],

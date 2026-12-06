@@ -375,9 +375,9 @@ extension _RdArtSplash on RdSplashPage {
                       child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                         Column(children: [
                           SizedBox(height: box.maxHeight * 0.02),
-                          RdKitImage(k.logo, width: logoW, height: logoH),
+                          if (k.logo.isNotEmpty) RdKitImage(k.logo, width: logoW, height: logoH) else SizedBox(height: box.maxHeight * 0.04),
                           Transform.translate(
-                            offset: Offset(0, k.logoAspect == 1 ? -logoH * 0.08 : 4),
+                            offset: Offset(0, k.logo.isEmpty ? 0 : (k.logoAspect == 1 ? -logoH * 0.08 : 4)),
                             child: Semantics(
                               header: true,
                               label: title,
@@ -2432,7 +2432,17 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       nav: 0,
       body: Builder(builder: (c) {
         return ListView(key: const ValueKey('rd-special'), padding: const EdgeInsets.only(bottom: 16), children: [
-          _specialHead(c, art: Center(child: Padding(padding: const EdgeInsets.all(8), child: _art(g, 190, asset: true)))),
+          _specialHead(c,
+              art: d.art?.specialScene == true && d.art?.special != null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: RdKitImage(d.art!.special!,
+                            width: MediaQuery.sizeOf(c).width - 24, height: (MediaQuery.sizeOf(c).width - 24) * 0.78, fit: BoxFit.contain),
+                      ),
+                    )
+                  : Center(child: Padding(padding: const EdgeInsets.all(8), child: _art(g, 190, asset: true)))),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             child: Text(_about(g), textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 15, height: 1.35)),
@@ -2703,7 +2713,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                     Text(d.specialSub?.of(lang) ?? '', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                   ]),
                 ),
-                const Icon(Icons.event_available_rounded, color: Colors.white, size: 44),
+                d.art?.special != null
+                    ? RdKitImage(d.art!.special!, width: 76, height: 76, fallback: const Icon(Icons.event_available_rounded, color: Colors.white, size: 44))
+                    : const Icon(Icons.event_available_rounded, color: Colors.white, size: 44),
               ]),
             ),
             for (final g in program.take(3))
@@ -2791,8 +2803,33 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           if (_sums.containsKey(g.gameId) && !mine.contains(g)) mine.add(g);
         }
         if (mine.isEmpty) {
-          body.add(RdHeader(rx.t('featured'), icon: Icons.favorite_border_rounded));
-          mine.addAll(_featured().take(6));
+          if (d.art?.savedList != true) body.add(RdHeader(rx.t('featured'), icon: Icons.favorite_border_rounded));
+          mine.addAll(_featured().take(d.art?.savedList == true ? 5 : 6));
+        }
+        if (d.art?.savedList == true) {
+          // Referanstaki kayıtlı liste: çizim, ad, kayıt işareti (dokununca
+          // kaydeder/çıkarır), detaya ok.
+          for (final g in mine) {
+            final saved = _favs.contains(g.gameId);
+            body.add(RdRow(
+              rowKey: ValueKey('rd-saved-${g.gameId}'),
+              art: _art(g, 52, radius: 10),
+              title: _title(g),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  tooltip: rx.t('favorites'),
+                  onPressed: () async {
+                    await _toggleFav(g);
+                    setState(() {});
+                  },
+                  icon: Icon(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, color: p.button.last, size: 26),
+                ),
+                Icon(Icons.chevron_right_rounded, color: p.cardText),
+              ]),
+              onTap: () => _push((c) => _detailPage(g)),
+            ));
+          }
+          break;
         }
         body.add(_gridOf(mine, cols: 3, aspect: 0.8, hearts: true));
         body.addAll(_recentSection(3));
@@ -2815,6 +2852,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         body.addAll(_recentSection(3));
         break;
       case RdTab.all:
+        body.addAll(_badgeRow());
         final played = [for (final g in hub.allGames) if (_sums.containsKey(g.gameId) || _favs.contains(g.gameId)) g];
         if (played.isEmpty) {
           body.add(RdEmpty(rx.t('empty_recent')));
@@ -2823,6 +2861,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         }
         break;
       case RdTab.achievements:
+        body.addAll(_badgeRow());
         final played = [for (final g in hub.allGames) if (_sums.containsKey(g.gameId)) g];
         if (played.isEmpty) body.add(RdEmpty(rx.t('empty_recent'), icon: Icons.emoji_events_outlined));
         for (final g in played) {
@@ -2919,6 +2958,42 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     ]);
   }
 
+  /// Rozet şeridi (görsel paketi): oyunda bir bölüm tamamlanınca kazanılır;
+  /// kazanılmamış rozet soluk ve kilitli; dokununca oyunun detayı açılır.
+  List<Widget> _badgeRow() {
+    final b = d.art?.badges ?? const <String, String>{};
+    final list = [for (final e in b.entries) if (_game(e.key) != null) (_game(e.key)!, e.value)];
+    if (list.isEmpty) return const [];
+    return [
+      RdHeader(rx.core('achievements'), icon: Icons.workspace_premium_rounded),
+      RdBoxRow([
+        for (final (g, img) in list)
+          Builder(builder: (c) {
+            final won = (_sums[g.gameId]?.completed ?? 0) > 0;
+            return RdCard(
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+              radius: 16,
+              semantics: '${_title(g)}: ${won ? rx.t('completed') : '-'}',
+              onTap: () => _push((c) => _detailPage(g)),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Stack(alignment: Alignment.bottomRight, children: [
+                  Opacity(opacity: won ? 1 : 0.35, child: RdKitImage(img, width: 58, height: 58)),
+                  if (!won) Icon(Icons.lock_rounded, color: p.cardText.withValues(alpha: 0.8), size: 18),
+                ]),
+                const SizedBox(height: 6),
+                Text(_title(g),
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: p.cardText, fontSize: 13, height: 1.1, fontWeight: FontWeight.w800)),
+              ]),
+            );
+          }),
+      ]),
+    ];
+  }
+
   List<Widget> _recentSection(int n, {bool header = true}) {
     final rec = [for (final id in _recent) if (_game(id) != null) _game(id)!];
     return [
@@ -2926,7 +3001,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (rec.isEmpty) RdEmpty(rx.t('empty_recent'), icon: Icons.history_rounded),
       for (final g in rec.take(n))
         RdRow(
-            art: _art(g, d.kit != null ? 58 : 48, radius: d.kit != null ? 10 : null),
+            art: d.art?.rowArt[g.gameId] != null
+                ? ClipRRect(borderRadius: BorderRadius.circular(10), child: RdKitImage(d.art!.rowArt[g.gameId]!, width: 76, height: 44, fit: BoxFit.cover))
+                : _art(g, d.kit != null ? 58 : 48, radius: d.kit != null ? 10 : null),
             title: _title(g),
             sub: d.kit != null ? null : _tagline(g),
             trailing: const RdPlayDot(),
@@ -3948,7 +4025,9 @@ class _RdSelectState extends State<_RdSelect> {
         for (final g in list)
           RdRow(
             selected: _pick.gameId == g.gameId,
-            art: s._art(g, 52),
+            art: d.art?.rowArt[g.gameId] != null
+                ? ClipRRect(borderRadius: BorderRadius.circular(10), child: RdKitImage(d.art!.rowArt[g.gameId]!, width: 80, height: 46, fit: BoxFit.cover))
+                : s._art(g, 52),
             title: s._title(g),
             sub: s._tagline(g),
             trailing: RdRadio(_pick.gameId == g.gameId),

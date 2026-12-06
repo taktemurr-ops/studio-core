@@ -2,6 +2,8 @@
 // Bilgi Yarışması, Müzik ve Ritim) görsel paketleri: genel düzende
 // (RdDesign.art) kullanılır. Görseller merkez uygulamasının assets/rd
 // klasöründedir (kodla çizilmiş yüksek çözünürlüklü çizimler).
+import 'package:flutter/material.dart';
+
 import 'rd_design.dart';
 
 /// Arcade Klasikleri.
@@ -66,6 +68,8 @@ const rdKelimeArt = RdKit(
   avatar: 'assets/rd/avatar.png',
   profileCenter: true,
   detailBleed: true,
+  ribbon: Color(0xFFF2781E),
+  savedList: true,
   tiles: {
     'oyun-kelime-merdiveni': 'assets/rd/tile_merdiven.webp',
     'oyun-dort-resim-bir-kelime': 'assets/rd/tile_dort.webp',
@@ -147,7 +151,7 @@ const rdZihinArt = RdKit(
 /// Bilgi Yarışması (çizimler görsel referans ekranlarından kesildi).
 const rdBilgiArt = RdKit(
   font: 'RdFira',
-  logo: 'assets/rd/logo.webp',
+  logo: '',
   splashHero: 'assets/rd/splash_hero.webp',
   splashBand: [0.42, 0.35],
   suits: '',
@@ -159,6 +163,12 @@ const rdBilgiArt = RdKit(
   calendar: 'assets/rd/special.webp',
   special: 'assets/rd/special.webp',
   avatar: 'assets/rd/avatar.png',
+  specialScene: true,
+  badges: {
+    'oyun-genel-kultur': 'assets/rd/badge_genel.png',
+    'oyun-dunya-haritasi-yerlestirme': 'assets/rd/badge_dunya.png',
+    'oyun-bilgi-duellosu': 'assets/rd/badge_hizli.png',
+  },
   tiles: {
     'oyun-genel-kultur': 'assets/rd/tile_genel.webp',
     'oyun-bilgi-duellosu': 'assets/rd/tile_duello.webp',
@@ -205,6 +215,15 @@ const rdMuzikArt = RdKit(
   special: 'assets/rd/special.png',
   avatar: 'assets/rd/avatar.png',
   profileCenter: true,
+  specialScene: true,
+  rowArt: {
+    'oyun-ritim-kosusu': 'assets/rd/row_ritim_yolu.webp',
+    'oyun-nota-ogrenme': 'assets/rd/row_ay_isigi.webp',
+    'oyun-ton-tutma': 'assets/rd/row_yaz_ezgisi.webp',
+    'oyun-akort': 'assets/rd/row_klasik.webp',
+    'oyun-beat-yapici': 'assets/rd/row_sehir.webp',
+    'oyun-ezgi-bahcesi': 'assets/rd/row_doga.webp',
+  },
   tiles: {
     'oyun-nota-karolari': 'assets/rd/tile_nota.webp',
     'oyun-gunluk-ritim': 'assets/rd/tile_gunluk.webp',

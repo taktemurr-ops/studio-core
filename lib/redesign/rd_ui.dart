@@ -1310,12 +1310,13 @@ class _LaurelPainter extends CustomPainter {
 /// Şerit başlık ("Harika!", "Tebrikler!", "Bölüm Tamamlandı!").
 class RdRibbon extends StatelessWidget {
   final String text;
-  const RdRibbon(this.text, {super.key});
+  final Color? color;
+  const RdRibbon(this.text, {super.key, this.color});
 
   @override
   Widget build(BuildContext context) {
     final p = RdScope.p(context);
-    final base = p.lightBg ? const Color(0xFF7A3CF0) : Color.lerp(p.border, const Color(0xFFB0207A), 0.45)!;
+    final base = color ?? RdScope.d(context).art?.ribbon ?? (p.lightBg ? const Color(0xFF7A3CF0) : Color.lerp(p.border, const Color(0xFFB0207A), 0.45)!);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: CustomPaint(
