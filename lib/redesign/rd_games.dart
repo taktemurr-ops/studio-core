@@ -3928,6 +3928,11 @@ extension _RdDebug on _RdGameShellState {
     if (pick != null) feat.insert(0, pick);
     if (feat.isEmpty) return;
     final g = feat.first;
+    // Ortak akış ekranları (rd_games_flow.dart): 'flow:<ad>'.
+    if (screen.startsWith('flow:')) {
+      await _flowDebug(screen.substring(5), g);
+      return;
+    }
     switch (screen) {
       case 'home':
       case 'explore':

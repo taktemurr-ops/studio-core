@@ -8,7 +8,6 @@
 /// dilinde (RdScope paleti, RdCard, parlak düğmeler, merkez çizimleri).
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/strings.dart';

@@ -1,8 +1,8 @@
 /// Oyun ve araç başına "Kurulum ve Kontroller" / "Giriş ve Kontroller"
-/// listeleri: kullanıcının referans setindeki (Oyun_ve_Araclar/<NNN>) her
+/// listeleri: kullanıcının referans setindeki (`Oyun_ve_Araclar/NNN`) her
 /// oyun/araç için gösterilen üç kontrol. Anahtar: Türkçe başlığın [rdFold]
 /// biçimi; bulunamazsa oyunlarda Seç/Onayla/Duraklat, araçlarda
-/// Seç/Uygula/Temizle. tool/rd_controls ile değil, referanstan bir kez çıkarıldı.
+/// Seç/Uygula/Temizle. Liste referans ekranlarından bir kez çıkarıldı.
 library;
 
 import 'package:flutter/material.dart';

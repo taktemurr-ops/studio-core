@@ -531,3 +531,32 @@ extension _RdAppFlow on _RdAppShellState {
         ],
       );
 }
+
+/// Test ve ekran görüntüsü için akış ekranlarını açar.
+extension _RdAppFlowDebug on _RdAppShellState {
+  void _flowDebug(String name, AppTool t) {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    _setTab(0);
+    final cats = _cats;
+    final Widget? page = switch (name) {
+      'catalog' => _flowCatalogPage(),
+      'category' => cats.isEmpty ? null : _flowCategoryPage(cats.first),
+      'search' || 'noresult' => _flowSearchPage(),
+      'areas' => _flowAreasPage(),
+      'menu' => _flowMenuPage(),
+      'settings' => _flowSettingsPage(),
+      'language' => _flowLanguagePage(),
+      'shop' => _flowShopPage(),
+      'restore' => _flowRestorePage(),
+      'privacy' => _flowPrivacyPage(),
+      'prefs' => _flowPrefsPage(),
+      'feedback' => _flowFeedbackPage(),
+      'delete' => _flowDeletePage(),
+      'setup' => _flowSetupPage(t),
+      _ => null,
+    };
+    if (page == null) return;
+    final Widget w = page;
+    unawaited(_push((c) => w));
+  }
+}

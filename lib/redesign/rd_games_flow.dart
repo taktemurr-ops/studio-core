@@ -866,3 +866,36 @@ extension _RdGameFlow on _RdGameShellState {
             onTap: () => _push((c) => _flowSetupPage(g))),
       );
 }
+
+/// Test ve ekran görüntüsü için akış ekranlarını açar.
+extension _RdGameFlowDebug on _RdGameShellState {
+  Future<void> _flowDebug(String name, GameConfig g) async {
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    _rdSet(() => _tab = 0);
+    final first = [for (var i = 0; i < hub.sections.length; i++) if (_sectionEntries(i).isNotEmpty) i];
+    final Widget? page = switch (name) {
+      'catalog' => _flowCatalogPage(),
+      'category' => first.isEmpty ? null : _flowCategoryPage(first.first),
+      'search' || 'noresult' => _flowSearchPage(),
+      'areas' => _flowAreasPage(),
+      'menu' => _flowMenuPage(),
+      'missions' => _flowMissionsPage(),
+      'daily' => _flowDailyPage(),
+      'family' => _flowFamilyPage(),
+      'progress' => _flowProgressPage(),
+      'ranking' => _flowRankingPage(),
+      'settings' => _flowSettingsPage(),
+      'language' => _flowLanguagePage(),
+      'shop' => _flowShopPage(),
+      'restore' => _flowRestorePage(),
+      'privacy' => _flowPrivacyPage(),
+      'prefs' => _flowPrefsPage(),
+      'reward' => _flowRewardPage(),
+      'setup' => _flowSetupPage(g),
+      _ => null,
+    };
+    if (page == null) return;
+    final Widget w = page;
+    unawaited(_push((c) => w));
+  }
+}

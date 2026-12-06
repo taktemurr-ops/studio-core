@@ -1330,6 +1330,11 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
   final feat = s._featured;
   if (feat.isEmpty) return;
   final t = feat.first;
+  // Ortak akış ekranları (rd_apps_flow.dart): 'flow:<ad>'.
+  if (screen.startsWith('flow:')) {
+    s._flowDebug(screen.substring(5), t);
+    return;
+  }
   switch (screen) {
     case 'home':
     case 'explore':
