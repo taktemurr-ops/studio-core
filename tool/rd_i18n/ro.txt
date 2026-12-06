@@ -443,3 +443,8 @@ O nouă provocare {0} în fiecare zi
 Experiența clasică a blocurilor
 Strategie, plan și anticipare
 Puzzle-ul numeric clasic
+Continuă exact de unde ai rămas
+Nu ai destule monede ({0}/{1})
+Alege cum obții un indiciu
+Indiciu pentru {0} monede
+Jocul este în pauză

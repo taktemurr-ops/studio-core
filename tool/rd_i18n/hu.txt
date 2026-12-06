@@ -443,3 +443,8 @@ Minden nap új {0}-kihívás
 A klasszikus blokkélmény
 Stratégia, tervezés és előrelátás
 A klasszikus számrejtvény
+Folytasd ott, ahol abbahagytad
+Nincs elég érme ({0}/{1})
+Válaszd ki, hogyan kapsz tippet
+Tipp {0} érméért
+A játék szünetel

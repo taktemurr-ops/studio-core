@@ -443,3 +443,8 @@ A new {0} challenge every day
 The classic block experience
 Strategy, planning and foresight
 The classic number puzzle
+Pick up right where you left off
+Not enough coins ({0}/{1})
+Choose a way to get a hint
+Get a hint for {0} coins
+The game is paused

@@ -443,3 +443,8 @@ Tantangan {0} baru setiap hari
 Pengalaman balok klasik
 Strategi, rencana, dan pandangan ke depan
 Teka-teki angka klasik
+Lanjutkan dari tempat terakhirmu
+Koin tidak cukup ({0}/{1})
+Pilih cara mendapatkan petunjuk
+Petunjuk seharga {0} koin
+Permainan dijeda

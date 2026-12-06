@@ -443,3 +443,8 @@ Jeden Tag eine neue {0}-Herausforderung
 Das klassische Blockerlebnis
 Strategie, Planung und Weitblick
 Das klassische Zahlenrätsel
+Mach genau dort weiter, wo du aufgehört hast
+Nicht genug Münzen ({0}/{1})
+Wähle, wie du einen Tipp bekommst
+Tipp für {0} Münzen
+Das Spiel ist pausiert

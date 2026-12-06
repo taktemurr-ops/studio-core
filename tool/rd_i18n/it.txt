@@ -443,3 +443,8 @@ Una nuova sfida di {0} ogni giorno
 L’esperienza classica dei blocchi
 Strategia, piano e lungimiranza
 Il classico rompicapo numerico
+Riprendi proprio da dove eri rimasto
+Monete insufficienti ({0}/{1})
+Scegli come ottenere un indizio
+Indizio per {0} monete
+Il gioco è in pausa

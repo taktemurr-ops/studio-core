@@ -443,3 +443,8 @@ Thử thách {0} mới mỗi ngày
 Trải nghiệm xếp khối cổ điển
 Chiến lược, kế hoạch và tầm nhìn
 Câu đố số cổ điển
+Tiếp tục ngay tại chỗ bạn dừng lại
+Không đủ xu ({0}/{1})
+Chọn cách nhận gợi ý
+Gợi ý với {0} xu
+Trò chơi đang tạm dừng

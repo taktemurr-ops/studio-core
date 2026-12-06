@@ -443,3 +443,8 @@ Elke dag een nieuwe {0}-uitdaging
 De klassieke blokervaring
 Strategie, planning en vooruitzien
 De klassieke cijferpuzzel
+Ga verder waar je gebleven was
+Niet genoeg munten ({0}/{1})
+Kies hoe je een hint krijgt
+Hint voor {0} munten
+Het spel is gepauzeerd
