@@ -995,7 +995,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       ),
       if (hero != null) _kitHero(k, hero),
       const SizedBox(height: 6),
-      _gridOf(grid, aspect: 1.22),
+      _gridOf(grid, aspect: 1.16),
       if (wide != null) _wideTile(wide),
       if (_tourneys) _tourneyCard(),
     ]);
@@ -1010,7 +1010,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         label: _title(g),
         child: Container(
           key: ValueKey('rd-hero-${g.gameId}'),
-          height: 240 + 40 * (ts - 1).clamp(0.0, 1.5),
+          height: 268 + 40 * (ts - 1).clamp(0.0, 1.5),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
@@ -1223,7 +1223,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
           body.add(_gridOf(list.skip(1).toList(), cols: 3, aspect: 0.82));
           break;
         case RdExplore.grid:
-          body.add(_gridOf(list, hearts: d.kit == null, aspect: d.kit != null ? 0.88 : 0.95));
+          body.add(_gridOf(list, hearts: d.kit == null, aspect: d.kit != null ? 0.8 : 0.95));
           break;
       }
     }
@@ -1372,7 +1372,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             ),
             Center(
               child: big != null
-                  ? RdKitImage(big, width: w * 0.86, height: w * 0.6)
+                  ? RdKitImage(big, width: w * 0.94, height: w * 0.68)
                   : tile != null
                       ? SizedBox(width: w * 0.62, height: w * 0.62, child: RdArtTile(image: tile, title: '', onTap: () {}))
                       : _art(g, math.min(w - 80, 260), radius: 20, asset: true),
@@ -1387,7 +1387,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: RdKitImage(preview, width: w - 32, height: (w - 32) * 0.62, fit: BoxFit.cover),
+                  child: RdKitImage(preview, width: w - 32, height: (w - 32) * 0.72, fit: BoxFit.cover),
                 ),
               ),
             Padding(
@@ -1629,7 +1629,7 @@ class _RdGameShellState extends State<ApprovedHubShell> {
             Flexible(child: RdDisplayText(d.resultHead.of(lang), size: 30, maxLines: 1)),
           ]),
         ),
-        Center(child: RdKitImage(k.trophy, width: w * 0.86, height: w * 0.66)),
+        Center(child: RdKitImage(k.trophy, width: w * 0.98, height: w * 0.78)),
         Transform.translate(offset: const Offset(0, -18), child: _goldRibbon(banner, w)),
         Text(r.won ? rx.t('game_done') : rx.t('try_again_d'),
             textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
@@ -2906,7 +2906,7 @@ class _RdSelectState extends State<_RdSelect> {
                 borderRadius: BorderRadius.circular(18),
                 onTap: tap,
                 child: Ink(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  padding: const EdgeInsets.fromLTRB(14, 15, 14, 15),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [p.card.first, p.card.last]),
@@ -2918,8 +2918,8 @@ class _RdSelectState extends State<_RdSelect> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(title, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
-                        if (sub != null) Text(sub, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500)),
+                        Text(title, style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w700)),
+                        if (sub != null) Text(sub, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
                       ]),
                     ),
                     RdRadio(on),

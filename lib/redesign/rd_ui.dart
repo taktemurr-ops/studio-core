@@ -782,7 +782,9 @@ class RdRow extends StatelessWidget {
             Text(title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: p.cardText, fontSize: 16, fontWeight: FontWeight.w900)),
+                style: RdScope.d(context).kit != null
+                    ? const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)
+                    : TextStyle(color: p.cardText, fontSize: 16, fontWeight: FontWeight.w900)),
             if (sub != null && sub!.isNotEmpty)
               Text(sub!,
                   maxLines: 2,
