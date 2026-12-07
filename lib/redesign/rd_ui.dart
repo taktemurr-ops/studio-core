@@ -679,6 +679,9 @@ class RdTile extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
   final bool? fav;
+
+  /// Kalbe dokununca favori ekler/çıkarır (verilmezse kalp yalnız gösterge).
+  final VoidCallback? onFav;
   final bool busy;
   final bool textOnArt;
   final Key? tileKey;
@@ -691,6 +694,7 @@ class RdTile extends StatelessWidget {
       required this.title,
       required this.onTap,
       this.fav,
+      this.onFav,
       this.busy = false,
       this.textOnArt = false,
       this.tileKey,
@@ -759,10 +763,22 @@ class RdTile extends StatelessWidget {
                 ]),
                 if (fav != null)
                   Positioned(
-                    right: 6,
-                    top: 6,
-                    child: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        color: fav! ? const Color(0xFFFF4F7A) : p.cardText.withValues(alpha: 0.8), size: 20),
+                    right: 0,
+                    top: 0,
+                    child: onFav == null
+                        ? Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: fav! ? const Color(0xFFFF4F7A) : p.cardText.withValues(alpha: 0.8), size: 20),
+                          )
+                        : IconButton(
+                            key: tileKey == null ? null : ValueKey('${(tileKey as ValueKey).value}-fav'),
+                            tooltip: fav! ? 'Favorilerden çıkar' : 'Favorilere ekle',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: onFav,
+                            icon: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                color: fav! ? const Color(0xFFFF4F7A) : p.cardText.withValues(alpha: 0.8), size: 22),
+                          ),
                   ),
               ]);
             }),

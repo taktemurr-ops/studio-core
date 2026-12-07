@@ -342,6 +342,12 @@ class _RdAppShellState extends State<AppHubShell> {
                 art: (s) => _art(t, s * 0.8),
                 title: _title(t),
                 fav: hearts ? services.isFavorite(t.id) : null,
+                onFav: hearts
+                    ? () async {
+                        await services.toggleFavorite(t.id);
+                        if (mounted) setState(() {});
+                      }
+                    : null,
                 onTap: () => _push((c) => _detailPage(t)),
               ),
             ),
