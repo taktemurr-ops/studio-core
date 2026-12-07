@@ -201,8 +201,7 @@ class _RdAppShellState extends State<AppHubShell> {
 
   int _uses(AppTool t) => _log.where((u) => u.id == t.id).length;
   int get _distinct => {for (final u in _log) u.id}.length;
-  int get _activeDays => {for (final u in _log) _rdDay(u.time)}.length;
-  String get _playerName => _name.isNotEmpty ? _name : rx.t('player');
+  String get _playerName => _name.isNotEmpty ? _name : const T('Kullanıcı', 'User').of(lang);
 
   // ---------------------------------------------------------------- araç açma
 
@@ -298,7 +297,8 @@ class _RdAppShellState extends State<AppHubShell> {
             : const RdHubBadge(),
         title: title,
         size: 21,
-        actions: [for (final t in d.top) _topIcon(t)],
+        // Zil (geçmiş) ve arama ana sayfada yok: arama Keşfet'te.
+        actions: [for (final t in d.top) if (t != RdTop.bell && t != RdTop.search) _topIcon(t)],
       ),
       if (hero.isNotEmpty) _heroPager(hero),
       ..._homeGrid(rest),
@@ -419,14 +419,7 @@ class _RdAppShellState extends State<AppHubShell> {
           body.add(RdHeader(rx.t('popular'), icon: Icons.local_fire_department_rounded));
           body.add(_gridOf(pop.take(3).toList(), cols: 3, aspect: 0.8, hearts: true));
           body.add(RdHeader(rx.t('all'), icon: Icons.local_fire_department_rounded));
-          for (final t in list) {
-            body.add(RdRow(
-              rowKey: ValueKey('rd-row-${t.id}'),
-              art: _art(t, 44),
-              title: _title(t),
-              onTap: () => _push((c) => _detailPage(t)),
-            ));
-          }
+          body.add(_gridOf(list, cols: 3, aspect: 0.8, hearts: true));
           break;
         case RdExplore.featuredCats:
         case RdExplore.grid:
@@ -896,7 +889,7 @@ class _RdAppShellState extends State<AppHubShell> {
   // ---------------------------------------------------------------- Koleksiyon
 
   Widget _collectionTab() {
-    final tabs = d.tabs;
+    final tabs = [for (final t in d.tabs) if (t.$1 != RdTab.recent) t];
     final i = _colTab.clamp(0, tabs.length - 1);
     final body = <Widget>[];
     final favs = [for (final id in services.favorites) if (config.tool(id) != null) config.tool(id)!];
@@ -909,10 +902,6 @@ class _RdAppShellState extends State<AppHubShell> {
         body.add(favs.isEmpty
             ? RdEmpty(rx.t('empty_saved_tools'), icon: Icons.favorite_border_rounded)
             : _gridOf(favs, cols: 3, aspect: 0.8, hearts: true));
-        body.add(RdHeader(const T('Son Açılanlar', 'Recently Opened').of(lang), icon: Icons.history_rounded));
-        for (final t in recents.take(5)) {
-          body.add(RdRow(art: _art(t, 44), title: _title(t), trailing: const RdPlayDot(), onTap: () => _open(t)));
-        }
         break;
       case RdTab.saved:
       case RdTab.themes:
@@ -967,8 +956,6 @@ class _RdAppShellState extends State<AppHubShell> {
             ]);
           }),
         ));
-        body.add(RdHeader(const T('Son Açılanlar', 'Recently Opened').of(lang), icon: Icons.history_rounded));
-        body.add(_gridOf(recents.take(3).toList(), cols: 3, aspect: 0.8));
         break;
     }
     return ListView(key: const ValueKey('rd-collection'), padding: const EdgeInsets.only(bottom: 16), children: [
@@ -976,14 +963,6 @@ class _RdAppShellState extends State<AppHubShell> {
         leading: _aicon('collection', Icons.layers_rounded, size: 34),
         title: core('collection'),
         subtitle: d.collectionSub?.of(lang),
-        actions: [
-          RdIconBtn(Icons.search_rounded,
-              tooltip: rx.t('search'),
-              onTap: () => setState(() {
-                    _tab = 1;
-                    _searchOpen = true;
-                  })),
-        ],
       ),
       if (tabs.length > 1) RdTabs(labels: [for (final t in tabs) t.$2.of(lang)], selected: i, onSelect: (k) => setState(() => _colTab = k)),
       ...body,
@@ -1022,22 +1001,6 @@ class _RdAppShellState extends State<AppHubShell> {
   }
 
   // ---------------------------------------------------------------- Profil
-
-  String _statValue(RdStat s) => switch (s) {
-        RdStat.uses => '${_log.length}',
-        RdStat.tools => '$_distinct',
-        RdStat.days => '$_activeDays',
-        RdStat.favorites => '${services.favorites.length}',
-        _ => '${_log.length}',
-      };
-
-  (IconData, String) _statLabel(RdStat s) => switch (s) {
-        RdStat.uses => (Icons.bar_chart_rounded, rx.t('uses')),
-        RdStat.tools => (Icons.apps_rounded, rx.t('tools_used')),
-        RdStat.days => (Icons.calendar_month_rounded, rx.t('active_days')),
-        RdStat.favorites => (Icons.favorite_rounded, rx.t('favorites')),
-        _ => (Icons.bar_chart_rounded, rx.t('uses')),
-      };
 
   IconData _menuIcon(RdMenu m) => switch (m) {
         RdMenu.history => Icons.history_rounded,
@@ -1147,7 +1110,6 @@ class _RdAppShellState extends State<AppHubShell> {
           ),
         ]),
       ),
-      RdBoxRow([for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s))]),
       for (final m in d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection, RdMenu.settings}.contains(m.$1)))
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
