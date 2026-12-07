@@ -57,10 +57,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       app.pendingOnline = null;
       pending(context);
     }
-    // Tek oyunluk uygulama: onaydan sonra bir kez isteğe bağlı giriş önerisi.
-    if (!app.hubManaged && LegalConsent.standalone) {
-      unawaited(maybeOfferSignIn(context, app.strings.lang, kids: app.config.kidsMode));
-    }
     if (!app.hubManaged) {
       unawaited(OnlineHost.attach(context, app.strings, (_) => app.title, (gameId, action) async {
         if (gameId != app.config.gameId || !mounted) return false;

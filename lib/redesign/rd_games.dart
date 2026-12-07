@@ -449,7 +449,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       // Giriş ekranı karşılamayı üstlenir; eski tanıtım bir daha açılmaz.
       unawaited(_b.write('hub.guide.v1', '1'));
       if (kids) return;
-      unawaited(_quickSignIn());
       unawaited(OnlineHost.attach(context, Strings(lang), (id) {
         final g = _game(id);
         return g == null ? id : hub.localized(g.title, lang);
@@ -468,29 +467,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     RdDialogs.detach(d);
     _pager.dispose();
     super.dispose();
-  }
-
-  /// Açılışta (koşullar kabul edildikten sonra) sessiz / tek dokunuşla giriş:
-  /// Android'de Credential Manager telefondaki Google hesabını önerir, tek
-  /// dokunuşla anonim hesaba bağlanır (hesap yoksa Firebase'de oluşur).
-  /// Vazgeçilirse misafir sürer, bir daha sessiz denenmez ve bu açılışta
-  /// başka giriş önerisi gösterilmez; aksi halde bir kez logolu öneri açılır.
-  Future<void> _quickSignIn() async {
-    final quick = socialQuickSignIn;
-    if (quick != null && Online.instance.available && await SocialPrefs.read('signin.quick.off') == null) {
-      if (await Online.instance.start()) {
-        final r = await quick(silent: true);
-        if (r == LinkResult.linked || r == LinkResult.switched) {
-          await CloudSync.sync(ask: (l, c) async => mounted ? askCloudConflict(context, lang, l, c) : null).catchError((Object _) => null);
-          return;
-        }
-        if (r == LinkResult.cancelled) {
-          await SocialPrefs.write('signin.quick.off', '1');
-          return;
-        }
-      }
-    }
-    if (mounted) await maybeOfferSignIn(context, lang, kids: kids);
   }
 
   // ---------------------------------------------------------------- veri
@@ -2903,6 +2879,14 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         ]),
       // Tasarımda yer almayan ama uygulamada olan özellikler: aynı dille burada.
       if (d.kit != null) StatefulBuilder(builder: (c, set) => _giftCard(set)),
+      // Hesap girişi (Google/Apple/e-posta) yalnız buradan; açılışta sorulmaz.
+      if (!kids && Online.instance.available)
+        RdRow(
+          rowKey: const ValueKey('rd-account-row'),
+          art: Icon(Icons.account_circle_rounded, color: p.button.first),
+          title: sx(lang, 'Account and cloud save'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AccountScreen(lang: lang))),
+        ),
       RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: rx.core('shop'), onTap: _openShop),
       if (_dailyGames.isNotEmpty)
         RdRow(art: Icon(Icons.public_rounded, color: p.button.first), title: playTx('gd_title', lang), onTap: _openGlobalDaily),

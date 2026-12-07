@@ -31,7 +31,8 @@ import '../online/online_service.dart';
 import '../online/deep_links.dart';
 import '../online/legal.dart';
 import '../online/online_ui.dart';
-import '../online/social.dart' show StoreIds, LinkKind, LinkResult, socialQuickSignIn;
+import '../online/social.dart' show StoreIds;
+import '../online/social_texts.dart' show sx;
 import '../online/social_ui.dart';
 import '../online/tournament_service.dart' show TourneyService;
 import 'game_skin.dart';
@@ -418,29 +419,6 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
   @override
   void didChangeMetrics() => Adaptive.applyOrientationPolicy();
 
-  /// Giriş ekranında logolu "Google/Apple/HUAWEI ID ile devam et" (çocuk
-  /// merkezinde hesap girişi yok; e-posta girişi burada sunulmaz). Başla = misafir.
-  List<Widget> Function(BuildContext)? _splashSignIn(String lang) {
-    if (_kidsHub(widget.hub) || !Online.instance.available) return null;
-    final kinds = [for (final k in visibleLinkKinds()) if (k != LinkKind.email) k];
-    if (kinds.isEmpty) return null;
-    return (c) => [
-          for (final k in kinds)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: SignInProviderButton(
-                kind: k,
-                lang: lang,
-                buttonKey: ValueKey('rd-signin-${k.name}'),
-                onPressed: () async {
-                  await linkAccount(c, lang, k);
-                  if (mounted) setState(() => _started = true);
-                },
-              ),
-            ),
-        ];
-  }
-
   /// Giriş çizimindeki üç kapak: öne çıkanlar, sonra başlangıç oyunları.
   List<GameConfig> _splashGames() {
     final out = <GameConfig>[];
@@ -518,7 +496,6 @@ class _ApprovedHubAppState extends State<ApprovedHubApp> with WidgetsBindingObse
                 design: design,
                 lang: lang,
                 child: RdSplashPage(
-                  extra: _splashSignIn(lang),
                   title: widget.hub.localized(widget.hub.title, lang),
                   arts: [
                     for (final g in _splashGames())
@@ -676,10 +653,8 @@ class _ApprovedHubShellState extends State<ApprovedHubShell> {
     unawaited(_load());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_firstRunGuide().then((_) {
-        // Onaydan ve tanıtımdan sonra bir kez: isteğe bağlı giriş önerisi.
-        if (mounted) return maybeOfferSignIn(context, lang, kids: _kidsHub(hub));
-      }));
+      // Giriş önerisi açılışta gösterilmez; hesap girişi Profil > Hesap'tan.
+      unawaited(_firstRunGuide());
       // Çocuk merkezinde çevrimiçi katman (davet, sohbet, skor tablosu) yoktur.
       if (_kidsHub(hub)) return;
       unawaited(OnlineHost.attach(context, Strings(lang), (id) {
