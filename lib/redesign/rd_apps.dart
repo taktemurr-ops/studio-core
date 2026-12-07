@@ -1163,7 +1163,7 @@ class _RdAppShellState extends State<AppHubShell> {
               onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
           RdHeader(t.t('shop'), icon: Icons.storefront_rounded),
           product(Products.removeAds, t.t('remove_ads'), appTx('shop_remove_ads_desc', lang)),
-          product(Products.premium, t.t('premium_pack'), appTx('shop_premium_desc', lang)),
+          // Uygulamalarda Premium'un reklamsızlıktan başka avantajı yok; yalnız Reklamları kaldır satılır.
           if (defaultTargetPlatform == TargetPlatform.iOS)
             tile(Icons.restore_rounded, t.t('restore_purchases'), onTap: services.purchases.available ? services.restore : null),
           if (!services.purchases.available)
