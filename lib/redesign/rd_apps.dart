@@ -200,7 +200,6 @@ class _RdAppShellState extends State<AppHubShell> {
   }
 
   int _uses(AppTool t) => _log.where((u) => u.id == t.id).length;
-  int get _distinct => {for (final u in _log) u.id}.length;
   String get _playerName => _name.isNotEmpty ? _name : const T('Kullanıcı', 'User').of(lang);
 
   // ---------------------------------------------------------------- araç açma
@@ -1060,8 +1059,6 @@ class _RdAppShellState extends State<AppHubShell> {
   }
 
   Widget _profileTab() {
-    final total = config.tools.length;
-    final prog = total == 0 ? 0.0 : _distinct / total;
     return ListView(key: const ValueKey('rd-profile'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
         leading: _aicon('profile', Icons.person_rounded, size: 34),
@@ -1086,20 +1083,6 @@ class _RdAppShellState extends State<AppHubShell> {
                 ),
                 IconButton(tooltip: rx.t('edit_name'), onPressed: _editName, icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 20)),
               ]),
-              Text(d.profileTag?.of(lang) ?? config.localized(config.title, lang),
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 8),
-              Row(children: [
-                Flexible(
-                  child: Text(rx.t('progress'),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
-                ),
-                const SizedBox(width: 6),
-                const Spacer(),
-                Text('$_distinct / $total', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
-              ]),
-              const SizedBox(height: 4),
-              RdBar(prog, color: p.accent),
             ]),
           ),
         ]),
@@ -1179,12 +1162,17 @@ class _RdAppShellState extends State<AppHubShell> {
           tile(Icons.info_outline_rounded, t.t('about'),
               key: const ValueKey('apps-about'),
               sub: config.localized(config.tagline, lang),
-              onTap: () => showAboutDialog(
-                    context: c,
-                    applicationName: config.localized(config.title, lang),
-                    applicationIcon: _scoped(const RdHubBadge(size: 48)),
-                    children: [Text(config.localized(config.tagline, lang))],
-                  )),
+              onTap: () => showRdDialog<void>(c,
+                  design: d,
+                  lang: lang,
+                  builder: (dc) => RdDialog(
+                        key: const ValueKey('rd-about-dialog'),
+                        art: _scoped(const RdHubBadge(size: 72)),
+                        title: config.localized(config.title, lang),
+                        message: config.localized(config.tagline, lang),
+                        info: [Text('${t.t('version')} 1.0', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700))],
+                        actions: [RdDialogAction(t.t('ok'), kind: RdActionKind.primary, onTap: () => Navigator.pop(dc))],
+                      ))),
         ]);
       }));
     });
