@@ -2964,6 +2964,9 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         ),
       ));
 
+  /// Profilde alt sekmeleri (Koleksiyon/Favoriler) ve geçmişi tekrar eden satırlar gösterilmez.
+  List<(RdMenu, T)> get _profMenu => d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection}.contains(m.$1)).toList();
+
   Widget _profileTab() {
     final total = hub.allGames.length;
     final prog = total == 0 ? 0.0 : _sums.length / total;
@@ -3038,21 +3041,21 @@ class _RdGameShellState extends State<ApprovedHubShell> {
         RdCard(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Column(children: [
-            for (var i = 0; i < d.menu.length; i++) ...[
+            for (var i = 0; i < _profMenu.length; i++) ...[
               if (i > 0) Divider(height: 1, color: Colors.white.withValues(alpha: 0.1)),
               ListTile(
-                key: ValueKey('rd-menu-${d.menu[i].$1.name}'),
-                leading: Icon(_menuIcon(d.menu[i].$1),
+                key: ValueKey('rd-menu-${_profMenu[i].$1.name}'),
+                leading: Icon(_menuIcon(_profMenu[i].$1),
                     color: const [Colors.white, Color(0xFFFFD9A0), Color(0xFFFFC83A)][i % 3], size: 30),
-                title: Text(d.menu[i].$2.of(lang), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w600)),
+                title: Text(_profMenu[i].$2.of(lang), style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w600)),
                 trailing: const Icon(Icons.chevron_right_rounded, color: Colors.white),
-                onTap: () => _menu(d.menu[i].$1),
+                onTap: () => _menu(_profMenu[i].$1),
               ),
             ],
           ]),
         )
       else
-      for (final m in d.menu)
+      for (final m in _profMenu)
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
           art: Icon(_menuIcon(m.$1), color: p.button.first, size: 28),
