@@ -1163,7 +1163,7 @@ class _RdAppShellState extends State<AppHubShell> {
         ]),
       ),
       RdBoxRow([for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s))]),
-      for (final m in d.menu)
+      for (final m in d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection}.contains(m.$1)))
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
           art: _aicon('m:${m.$1.name}', _menuIcon(m.$1), size: 28),
@@ -1172,8 +1172,6 @@ class _RdAppShellState extends State<AppHubShell> {
         ),
       // Tasarımda olmayan özellikler (mağaza, gizlilik, geri bildirim): aynı dille.
       RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage())),
-      RdRow(art: Icon(d.specialIcon, color: p.button.first), title: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
-      RdRow(art: Icon(Icons.grid_view_rounded, color: p.button.first), title: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),
       RdRow(
         rowKey: const ValueKey('rd-legal-row'),
         art: Icon(Icons.gavel_rounded, color: p.button.first),
