@@ -518,7 +518,7 @@ class _RdAppShellState extends State<AppHubShell> {
                       ),
                 child: d.appArt?.detail[t.id] != null
                     ? _bigArt(t, MediaQuery.sizeOf(c).width - 32, math.min((MediaQuery.sizeOf(c).width - 32) * 0.8, 320))
-                    : _art(t, math.min(MediaQuery.sizeOf(c).width * 0.6, 240), radius: 28),
+                    : _art(t, math.min(MediaQuery.sizeOf(c).width * 0.42, 170), radius: 28), // küçük kaynak aşırı büyütülmesin, net kalsın
               ),
             ),
             if (t.disclaimer != AppDisclaimer.none)
