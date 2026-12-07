@@ -537,24 +537,9 @@ class _RdAppShellState extends State<AppHubShell> {
             ),
             if (t.disclaimer != AppDisclaimer.none)
               Padding(padding: const EdgeInsets.only(top: 10), child: AppDisclaimerBanner(kind: t.disclaimer, lang: lang)),
-            RdBoxRow([
-              for (final b in d.detailBoxes) RdBoxTile(icon: b.icon, label: b.label.of(lang), iconColor: b.color),
-            ]),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: RdButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _open(t)),
-            ),
-            RdCard(
-              child: Row(children: [
-                Icon(Icons.info_outline_rounded, color: p.button.first),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${rx.t('uses')}: ${_uses(t)} · ${config.localized((_cats.where((c) => c.id == t.category).firstOrNull?.title) ?? config.title, lang)}',
-                    style: TextStyle(color: p.cardText, fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ]),
             ),
           ]);
         }),
