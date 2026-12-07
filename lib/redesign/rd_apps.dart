@@ -215,17 +215,12 @@ class _RdAppShellState extends State<AppHubShell> {
     final sec = watch.elapsed.inSeconds;
     await _addLog(tool, sec);
     if (!mounted) return;
-    // Kısa bir bakıştan sonra sonuç ekranı açılmaz (araçtan hızla çıkılabilsin).
-    String? next;
-    if (sec >= 10) {
-      next = await _push<String>((c) => _resultPage(tool, sec));
-    }
+    // Araçtan çıkınca sonuç ekranı açılmaz; kullanıcı kaldığı yere döner.
     // Araçtan çıkış doğal bir aradır; kurallar uygunsa geçiş reklamı.
     await services.naturalBreak();
     if (!mounted) return;
     setState(() {});
     _shortcuts();
-    if (next == 'again') unawaited(_open(tool));
   }
 
   // ---------------------------------------------------------------- iskelet
@@ -440,7 +435,6 @@ class _RdAppShellState extends State<AppHubShell> {
         title: rx.t('explore'),
         subtitle: d.exploreSub?.of(lang),
         actions: [
-          RdIconBtn(Icons.grid_view_rounded, tooltip: d.selectTitle.of(lang), onTap: () => _push((c) => _selectPage())),
           RdIconBtn(_searchOpen ? Icons.close_rounded : Icons.search_rounded,
               tooltip: rx.t('search'),
               onTap: () => setState(() {
