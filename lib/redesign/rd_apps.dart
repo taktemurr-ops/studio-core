@@ -1148,7 +1148,7 @@ class _RdAppShellState extends State<AppHubShell> {
         ]),
       ),
       RdBoxRow([for (final s in d.stats) RdBoxTile(icon: _statLabel(s).$1, label: _statLabel(s).$2, value: _statValue(s))]),
-      for (final m in d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection}.contains(m.$1)))
+      for (final m in d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection, RdMenu.settings}.contains(m.$1)))
         RdRow(
           rowKey: ValueKey('rd-menu-${m.$1.name}'),
           art: _aicon('m:${m.$1.name}', _menuIcon(m.$1), size: 28),
@@ -1202,35 +1202,14 @@ class _RdAppShellState extends State<AppHubShell> {
         return ListView(key: const ValueKey('rd-settings'), padding: const EdgeInsets.only(bottom: 24), children: [
           RdTopBar(leading: _back(c), title: t.t('settings')),
           tile(Icons.language_rounded, t.t('language'), sub: Strings.languageNames[lang] ?? lang, onTap: _pickLanguage),
-          tile(Icons.privacy_tip_rounded, t.t('ad_settings'), onTap: () async {
-            await services.ads.openPrivacyOptions();
-            if (!c.mounted) return;
-            await showRdDialog<void>(c,
-                design: d,
-                lang: lang,
-                builder: (dc) => RdDialog(
-                      key: const ValueKey('rd-consent-dialog'),
-                      art: const RdDialogArt(Icons.privacy_tip_rounded, color: Color(0xFF2E9E78)),
-                      title: t.t('consent_title'),
-                      actions: [
-                        RdDialogAction(t.t('accept_all'), kind: RdActionKind.primary, icon: Icons.check_rounded, onTap: () {
-                          services.setConsent(true);
-                          Navigator.pop(dc);
-                        }),
-                        RdDialogAction(t.t('essential_only'), icon: Icons.shield_outlined, onTap: () {
-                          services.setConsent(false);
-                          Navigator.pop(dc);
-                        }),
-                      ],
-                    ));
-          }),
           tile(Icons.forum_rounded, fbTx(lang, 'Send feedback'),
               key: const ValueKey('apps-feedback'),
               onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
           RdHeader(t.t('shop'), icon: Icons.storefront_rounded),
-          product(Products.removeAds, t.t('remove_ads'), t.t('remove_ads_desc')),
-          product(Products.premium, t.t('premium_pack'), t.t('premium_desc')),
-          tile(Icons.restore_rounded, t.t('restore_purchases'), onTap: services.purchases.available ? services.restore : null),
+          product(Products.removeAds, t.t('remove_ads'), appTx('shop_remove_ads_desc', lang)),
+          product(Products.premium, t.t('premium_pack'), appTx('shop_premium_desc', lang)),
+          if (defaultTargetPlatform == TargetPlatform.iOS)
+            tile(Icons.restore_rounded, t.t('restore_purchases'), onTap: services.purchases.available ? services.restore : null),
           if (!services.purchases.available)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -1241,7 +1220,15 @@ class _RdAppShellState extends State<AppHubShell> {
             await _confirmDelete(c);
             set(() {});
           }),
-          tile(Icons.info_outline_rounded, t.t('about'), sub: config.localized(config.tagline, lang)),
+          tile(Icons.info_outline_rounded, t.t('about'),
+              key: const ValueKey('apps-about'),
+              sub: config.localized(config.tagline, lang),
+              onTap: () => showAboutDialog(
+                    context: c,
+                    applicationName: config.localized(config.title, lang),
+                    applicationIcon: _scoped(const RdHubBadge(size: 48)),
+                    children: [Text(config.localized(config.tagline, lang))],
+                  )),
         ]);
       }));
     });

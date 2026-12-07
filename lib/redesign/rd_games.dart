@@ -2949,7 +2949,11 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       ));
 
   /// Profilde alt sekmeleri (Koleksiyon/Favoriler) ve geçmişi tekrar eden satırlar gösterilmez.
-  List<(RdMenu, T)> get _profMenu => d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection}.contains(m.$1)).toList();
+  List<(RdMenu, T)> get _profMenu => d.menu
+      .where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection}.contains(m.$1))
+      // Sağ üstteki dişli Ayarlar'ı açar; satır olarak ikinci kez gösterilmez.
+      .where((m) => d.kit != null || m.$1 != RdMenu.settings)
+      .toList();
 
   Widget _profileTab() {
     final total = hub.allGames.length;
