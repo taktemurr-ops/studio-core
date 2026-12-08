@@ -1253,7 +1253,11 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
       )));
       break;
     case 'result':
-      unawaited(s._push((c) => s._resultPage(t, 754)));
+      // Sonuç ekranı kaldırıldı: mağaza görselinde ikinci öne çıkan araç gösterilir.
+      final t2 = feat.length > 1 ? feat[1] : t;
+      unawaited(Navigator.of(s.context).push(MaterialPageRoute<void>(
+        builder: (_) => AppToolPage(config: s.config, tool: t2, services: s.services, lang: s.lang),
+      )));
       break;
     // Tasarımda karşılığı olmayan ekranlar (aynı tasarım diliyle çizilir).
     case 'settings':
