@@ -274,14 +274,11 @@ class _RdAppShellState extends State<AppHubShell> {
     final feat = _featured;
     final hero = feat.take(3).toList();
     final rest = feat.skip(hero.length).toList();
-    final title = switch (d.title) {
-      RdTitle.hub => config.localized(config.title, lang),
-      RdTitle.home => rx.t('home'),
-      RdTitle.greet => rx.t('hello'),
-    };
+    // 7 uygulamada aynı: ana sayfa başlığı uygulamanın adı.
+    final title = config.localized(config.title, lang);
     return ListView(key: const ValueKey('rd-home'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
-        leading: d.title == RdTitle.home
+        leading: false
             ? Container(
                 width: 40,
                 height: 40,
@@ -812,7 +809,8 @@ class _RdAppShellState extends State<AppHubShell> {
   // ---------------------------------------------------------------- Koleksiyon
 
   Widget _collectionTab() {
-    final tabs = [for (final t in d.tabs) if (t.$1 != RdTab.recent) t];
+    // 7 uygulamada aynı koleksiyon: kalple kaydedilen araçların listesi.
+    final tabs = <(RdTab, T)>[(RdTab.saved, const T('Kaydedilenler', 'Saved'))];
     final i = _colTab.clamp(0, tabs.length - 1);
     final body = <Widget>[];
     final favs = [for (final id in services.favorites) if (config.tool(id) != null) config.tool(id)!];
@@ -885,7 +883,7 @@ class _RdAppShellState extends State<AppHubShell> {
       RdTopBar(
         leading: _aicon('collection', Icons.layers_rounded, size: 34),
         title: core('collection'),
-        subtitle: d.collectionSub?.of(lang),
+        subtitle: const T('Kalple kaydettiğin araçlar', 'Tools you saved with the heart').of(lang),
       ),
       if (tabs.length > 1) RdTabs(labels: [for (final t in tabs) t.$2.of(lang)], selected: i, onSelect: (k) => setState(() => _colTab = k)),
       ...body,
@@ -925,46 +923,6 @@ class _RdAppShellState extends State<AppHubShell> {
 
   // ---------------------------------------------------------------- Profil
 
-  IconData _menuIcon(RdMenu m) => switch (m) {
-        RdMenu.history => Icons.history_rounded,
-        RdMenu.settings => Icons.settings_rounded,
-        RdMenu.theme => Icons.palette_rounded,
-        RdMenu.notifications => Icons.notifications_rounded,
-        RdMenu.about => Icons.info_outline_rounded,
-        RdMenu.privacy => Icons.cloud_rounded,
-        RdMenu.favorites => Icons.star_rounded,
-        RdMenu.collection => Icons.layers_rounded,
-        RdMenu.goals => Icons.track_changes_rounded,
-        _ => Icons.chevron_right_rounded,
-      };
-
-  Future<void> _menu(RdMenu m) async {
-    switch (m) {
-      case RdMenu.history:
-        await _push((c) => _historyPage());
-        break;
-      case RdMenu.favorites:
-      case RdMenu.collection:
-        setState(() {
-          _tab = 2;
-          _colTab = math.max(0, d.tabs.indexWhere((t) => t.$1 == RdTab.saved));
-        });
-        break;
-      case RdMenu.goals:
-        await _push((c) => d.special == RdSpecial.weekly ? _weeklyPage() : _todayPage());
-        break;
-      case RdMenu.about:
-        showAboutDialog(
-          context: context,
-          applicationName: config.localized(config.title, lang),
-          applicationIcon: _scoped(const RdHubBadge(size: 48)),
-          children: [Text(config.localized(config.tagline, lang))],
-        );
-        break;
-      default:
-        await _push((c) => _settingsPage());
-    }
-  }
 
   /// Yasal Bilgiler: koşullar (kabul edilen sürüm), gizlilik politikası, KVKK
   /// aydınlatma metni, verileri silme.
@@ -1017,15 +975,9 @@ class _RdAppShellState extends State<AppHubShell> {
           ),
         ]),
       ),
-      for (final m in d.menu.where((m) => !const {RdMenu.history, RdMenu.favorites, RdMenu.collection, RdMenu.settings}.contains(m.$1)))
-        RdRow(
-          rowKey: ValueKey('rd-menu-${m.$1.name}'),
-          art: _aicon('m:${m.$1.name}', _menuIcon(m.$1), size: 28),
-          title: m.$2.of(lang),
-          onTap: () => _menu(m.$1),
-        ),
+      // 7 uygulamada aynı profil: Mağaza, Yasal Bilgiler, Diğer uygulamalarımız.
       // Tasarımda olmayan özellikler (mağaza, gizlilik, geri bildirim): aynı dille.
-      RdRow(art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage())),
+      RdRow(rowKey: const ValueKey('rd-shop-row'), art: Icon(Icons.storefront_rounded, color: p.button.first), title: core('shop'), onTap: () => _push((c) => _settingsPage(shop: true))),
       RdRow(
         rowKey: const ValueKey('rd-legal-row'),
         art: Icon(Icons.gavel_rounded, color: p.button.first),
@@ -1044,7 +996,7 @@ class _RdAppShellState extends State<AppHubShell> {
 
   /// Ayarlar: dil, reklam tercihleri, geri bildirim, gizlilik, mağaza,
   /// satın alımları geri yükleme, verileri silme, hakkında (eski Profil sekmesi).
-  Widget _settingsPage() {
+  Widget _settingsPage({bool shop = false}) {
     return StatefulBuilder(builder: (c, set) {
       return _frame(body: Builder(builder: (c) {
         final t = Strings(lang);
@@ -1069,14 +1021,9 @@ class _RdAppShellState extends State<AppHubShell> {
         }
 
         return ListView(key: const ValueKey('rd-settings'), padding: const EdgeInsets.only(bottom: 24), children: [
-          RdTopBar(leading: _back(c), title: t.t('settings')),
-          tile(Icons.language_rounded, t.t('language'), sub: Strings.languageNames[lang] ?? lang, onTap: _pickLanguage),
-          tile(Icons.forum_rounded, fbTx(lang, 'Send feedback'),
-              key: const ValueKey('apps-feedback'),
-              onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
-          RdHeader(t.t('shop'), icon: Icons.storefront_rounded),
+          RdTopBar(leading: _back(c), title: shop ? t.t('shop') : t.t('settings')),
+          if (shop) ...[
           product(Products.removeAds, t.t('remove_ads'), appTx('shop_remove_ads_desc', lang)),
-          // Uygulamalarda Premium'un reklamsızlıktan başka avantajı yok; yalnız Reklamları kaldır satılır.
           if (defaultTargetPlatform == TargetPlatform.iOS)
             tile(Icons.restore_rounded, t.t('restore_purchases'), onTap: services.purchases.available ? services.restore : null),
           if (!services.purchases.available)
@@ -1084,6 +1031,11 @@ class _RdAppShellState extends State<AppHubShell> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(t.t('store_unavailable'), style: TextStyle(color: p.sub)),
             ),
+          ] else ...[
+          tile(Icons.language_rounded, t.t('language'), sub: Strings.languageNames[lang] ?? lang, onTap: _pickLanguage),
+          tile(Icons.forum_rounded, fbTx(lang, 'Send feedback'),
+              key: const ValueKey('apps-feedback'),
+              onTap: () => openFeedback(c, lang: lang, appName: config.localized(config.title, 'tr'), backend: services.backend)),
           RdHeader(t.t('privacy'), icon: Icons.shield_outlined),
           tile(Icons.delete_forever_rounded, t.t('delete_data'), onTap: () async {
             await _confirmDelete(c);
@@ -1103,6 +1055,7 @@ class _RdAppShellState extends State<AppHubShell> {
                         info: [Text('${t.t('version')} 1.0', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700))],
                         actions: [RdDialogAction(t.t('ok'), kind: RdActionKind.primary, onTap: () => Navigator.pop(dc))],
                       ))),
+          ],
         ]);
       }));
     });
