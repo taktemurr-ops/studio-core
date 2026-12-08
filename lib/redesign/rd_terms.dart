@@ -1448,7 +1448,7 @@ Uygulama; fotoğraf düzenleme, kolaj ve sıkıştırma, arka plan silme, fotoğ
 
 • Ekran kaydedici (yalnız Android): kayıt, sistemin ekran kaydı onayını siz verdiğinizde başlar ve sürerken bildirimde görünür. Mikrofon yalnızca “mikrofon sesi” seçeneğini açarsanız kullanılır. Video cihazınıza kaydedilir, hiçbir yere gönderilmez.
 
-• Cihazda yapay zekâ: arka plan silme, fotoğraf iyileştirme, renklendirme, yüz ve plaka bulma, vesikalık fotoğraf ve otomatik altyazı cihazınızda çalışır; görüntü ve ses gönderilmez. Yüz ve yazı bulma Google ML Kit’in cihaz üzerindeki modelleriyle yapılır; yüz tanıma veya kimlik doğrulama yapılmaz.
+• Cihazda işleme: arka plan silme, fotoğraf iyileştirme, renklendirme, yüz ve plaka bulma, vesikalık fotoğraf ve otomatik altyazı cihazınızda çalışır; görüntü ve ses gönderilmez. Yüz ve yazı bulma Google ML Kit’in cihaz üzerindeki modelleriyle yapılır; yüz tanıma veya kimlik doğrulama yapılmaz.
 
 • İsteğe bağlı indirmeler: otomatik altyazı modeli (Hugging Face) ve deneysel renklendirme modeli (GitHub) yalnızca siz düğmeye bastığınızda bir kez indirilir; bu isteklerde kişisel veri gönderilmez.
 

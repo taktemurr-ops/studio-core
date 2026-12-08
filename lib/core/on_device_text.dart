@@ -8,7 +8,7 @@
 /// * sağlayıcı yoksa ya da model indirilmemişse özellik görünmez;
 /// * çocuk modunda hiç açılmaz;
 /// * her üretilen metnin yanında "uygunsuz içerik bildir" düğmesi bulunur
-///   (Google Play üretken yapay zekâ politikası).
+///   (Google Play üretken içerik politikası).
 library;
 
 /// Model indirme durumu.
