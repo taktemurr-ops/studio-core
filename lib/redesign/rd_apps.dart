@@ -346,41 +346,9 @@ class _RdAppShellState extends State<AppHubShell> {
     );
   }
 
-  Widget _wideTile(AppTool t) {
-    return RdCard(
-      onTap: () => _push((c) => _detailPage(t)),
-      semantics: _title(t),
-      padding: const EdgeInsets.all(10),
-      child: Row(children: [
-        _art(t, 60),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(_title(t),
-              maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.cardText, fontSize: 19, fontWeight: FontWeight.w900)),
-        ),
-        Icon(Icons.chevron_right_rounded, color: p.cardText),
-      ]),
-    );
-  }
-
   List<Widget> _homeGrid(List<AppTool> rest) {
-    List<AppTool> take(int n, [int skip = 0]) => rest.skip(skip).take(n).toList();
-    switch (d.home) {
-      case RdHome.grid4:
-        return [_gridOf(take(4))];
-      case RdHome.grid4wide:
-        return [_gridOf(take(4)), if (rest.length > 4) _wideTile(rest[4])];
-      case RdHome.grid2wide:
-        return [_gridOf(take(2)), if (rest.length > 2) _wideTile(rest[2])];
-      case RdHome.big2small3:
-        return [_gridOf(take(2)), _gridOf(take(3, 2), cols: 3, aspect: 0.82)];
-      case RdHome.grid3quick:
-        return [
-          _gridOf(take(3), cols: 3, aspect: 0.78),
-          RdHeader(d.quickTitle?.of(lang) ?? rx.t('popular'), icon: Icons.bolt_rounded, action: rx.t('all'), onAction: () => setState(() => _tab = 1)),
-          _gridOf(take(3, 3), cols: 3, aspect: 0.9),
-        ];
-    }
+    // 7 uygulamada aynı ana sayfa: öne çıkan kaydırmalı kart + 2 sütun 4 araç.
+    return [_gridOf(rest.take(4).toList())];
   }
 
   // ---------------------------------------------------------------- Keşfet
