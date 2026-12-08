@@ -570,64 +570,6 @@ class _RdAppShellState extends State<AppHubShell> {
 
   // ---------------------------------------------------------------- Sonuç
 
-  Widget _resultPage(AppTool t, int sec) {
-    return StatefulBuilder(builder: (c, set) => _frame(body: Builder(builder: (c) {
-      final fav = services.isFavorite(t.id);
-      return ListView(key: const ValueKey('rd-result'), padding: const EdgeInsets.only(bottom: 20), children: [
-        RdTopBar(leading: _back(c), title: d.resultHead.of(lang), center: true, actions: const [SizedBox(width: 44)]),
-        Center(
-          child: d.appArt?.trophy != null
-              ? RdKitImage(d.appArt!.trophy!, width: 230, height: 190, fallback: RdTrophy(icon: d.resultIcon, size: 140, color: const Color(0xFF3BE07A)))
-              : RdTrophy(icon: d.resultIcon, size: 140, color: const Color(0xFF3BE07A)),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(d.resultBanner.of(lang),
-              textAlign: TextAlign.center, style: rdTitle(p, 32, italic: d.italic)),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-          child: Text(_title(t), textAlign: TextAlign.center, style: TextStyle(color: p.sub, fontSize: 16, fontWeight: FontWeight.w700)),
-        ),
-        RdCard(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            _art(t, 56),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(rx.t('usage_time'), style: TextStyle(color: p.cardText.withValues(alpha: 0.8), fontSize: 13)),
-                Text(sec >= 60 ? rx.t('mins', [(sec / 60).round()]) : rx.t('secs', [sec]),
-                    style: TextStyle(color: p.cardText, fontSize: 28, fontWeight: FontWeight.w900)),
-              ]),
-            ),
-          ]),
-        ),
-        RdBoxRow([
-          RdBoxTile(icon: Icons.bar_chart_rounded, label: rx.t('opened_n'), value: '${_uses(t)}'),
-          RdBoxTile(
-            icon: fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            label: rx.t('favorites'),
-            iconColor: const Color(0xFFFF4F7A),
-            onTap: () async {
-              await services.toggleFavorite(t.id);
-              set(() {});
-            },
-          ),
-          RdBoxTile(icon: Icons.history_rounded, label: d.specialTitle.of(lang), onTap: () => _push((c) => _specialPage())),
-        ]),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-          child: RdButton(rx.t('reopen'), icon: Icons.refresh_rounded, buttonKey: const ValueKey('rd-result-next'), onTap: () => Navigator.of(c).pop('again')),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-          child: RdButton(rx.t('home'), icon: Icons.home_rounded, secondary: true, height: 48, fontSize: 16, onTap: () => Navigator.of(c).pop('home')),
-        ),
-      ]);
-    })));
-  }
-
   // ---------------------------------------------------------------- Merkeze özel
 
   Widget _specialPage() {
