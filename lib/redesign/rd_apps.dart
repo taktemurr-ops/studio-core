@@ -1092,7 +1092,9 @@ Future<void> rdAppDebugOpen(BuildContext context, String screen) async {
       break;
     case 'result':
       // Sonuç ekranı kaldırıldı: mağaza görselinde ikinci öne çıkan araç gösterilir.
-      final t2 = feat.length > 1 ? feat[1] : t;
+      // İzin isteyen araçlar (kamera, mikrofon, konum, NFC) mağaza görselinde izin ekranı gösterir; atlanır.
+      const perm = ['qr', 'barkod', 'kamera', 'camera', 'nfc', 'ses-', 'mikrofon', 'pusula', 'konum', 'gps', 'buyutec', 'el-feneri'];
+      final t2 = feat.skip(1).firstWhere((x) => !perm.any(x.id.contains), orElse: () => feat.length > 1 ? feat[1] : t);
       unawaited(Navigator.of(s.context).push(MaterialPageRoute<void>(
         builder: (_) => AppToolPage(config: s.config, tool: t2, services: s.services, lang: s.lang),
       )));
