@@ -278,14 +278,7 @@ class _RdAppShellState extends State<AppHubShell> {
     final title = config.localized(config.title, lang);
     return ListView(key: const ValueKey('rd-home'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
-        leading: false
-            ? Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: p.button)),
-                child: Icon(Icons.home_rounded, color: p.onButton, size: 26),
-              )
-            : const RdHubBadge(),
+        leading: const RdHubBadge(),
         title: title,
         size: 21,
         // Zil (geçmiş) ve arama ana sayfada yok: arama Keşfet'te.
