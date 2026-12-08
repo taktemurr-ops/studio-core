@@ -402,30 +402,12 @@ class _RdAppShellState extends State<AppHubShell> {
     if (list.isEmpty) {
       body.add(RdEmpty(rx.t('no_results'), icon: Icons.search_off_rounded));
     } else {
-      switch (d.explore) {
-        case RdExplore.list:
-          for (final t in list) {
-            body.add(RdRow(
-              rowKey: ValueKey('rd-row-${t.id}'),
-              art: _art(t, 52),
-              title: _title(t),
-              sub: _tagline(t),
-              onTap: () => _push((c) => _detailPage(t)),
-            ));
-          }
-          break;
-        case RdExplore.popularList:
-          final pop = [...list]..sort((a, b) => _uses(b).compareTo(_uses(a)));
-          body.add(RdHeader(rx.t('popular'), icon: Icons.local_fire_department_rounded));
-          body.add(_gridOf(pop.take(3).toList(), cols: 3, aspect: 0.8, hearts: true));
-          body.add(RdHeader(rx.t('all'), icon: Icons.local_fire_department_rounded));
-          body.add(_gridOf(list, cols: 3, aspect: 0.8, hearts: true));
-          break;
-        case RdExplore.featuredCats:
-        case RdExplore.grid:
-          body.add(_gridOf(list, hearts: true, aspect: 0.95));
-          break;
-      }
+      // Tüm uygulamalarda aynı Keşfet düzeni: Popüler (3) + Tümü (3 sütun kart).
+      final pop = [...list]..sort((a, b) => _uses(b).compareTo(_uses(a)));
+      body.add(RdHeader(rx.t('popular'), icon: Icons.local_fire_department_rounded));
+      body.add(_gridOf(pop.take(3).toList(), cols: 3, aspect: 0.8, hearts: true));
+      body.add(RdHeader(rx.t('all'), icon: Icons.local_fire_department_rounded));
+      body.add(_gridOf(list, cols: 3, aspect: 0.8, hearts: true));
     }
     return ListView(key: const ValueKey('rd-explore'), padding: const EdgeInsets.only(bottom: 16), children: [
       RdTopBar(
