@@ -1276,7 +1276,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
   // ---------------------------------------------------------------- Detay
 
   Widget _detailPage(GameConfig g) {
-    if (d.kit != null) return _kitDetail(d.kit!, g);
     return StatefulBuilder(builder: (c, set) {
       final fav = _favs.contains(g.gameId);
       return _frame(
@@ -1348,96 +1347,6 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       );
     });
   }
-
-  /// Zengin görsel paketli detay: büyük çizim, ortalı başlık, önizleme,
-  /// açıklama, parlak "Oyna"; tasarımda olmayan işlevler altta korunur.
-  Widget _kitDetail(RdKit k, GameConfig g) {
-    return StatefulBuilder(builder: (c, set) {
-      final fav = _favs.contains(g.gameId);
-      final w = MediaQuery.sizeOf(c).width;
-      final big = k.detailArt[g.gameId];
-      final tile = k.tiles[g.gameId];
-      final preview = k.previews[g.gameId];
-      return _frame(
-        body: Builder(builder: (c) {
-          return ListView(key: ValueKey('rd-detail-${g.gameId}'), padding: const EdgeInsets.only(bottom: 18), children: [
-            RdTopBar(
-              leading: _back(c),
-              title: '',
-              actions: [
-                RdIconBtn(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    tooltip: rx.t('favorites'),
-                    color: fav ? const Color(0xFFFF4F7A) : null,
-                    onTap: () async {
-                      await _toggleFav(g);
-                      set(() {});
-                    }),
-                const SizedBox(width: 6),
-                RdIconBtn(Icons.more_horiz_rounded, tooltip: rx.t('more'), onTap: () => _detailMore(c, g)),
-              ],
-            ),
-            Center(
-              child: big != null
-                  ? RdKitImage(big, width: w * 0.94, height: w * 0.68)
-                  : tile != null
-                      ? SizedBox(width: w * 0.62, height: w * 0.62, child: RdArtTile(image: tile, title: '', onTap: () {}))
-                      : _art(g, math.min(w - 80, 260), radius: 20, asset: true),
-            ),
-            const SizedBox(height: 4),
-            Center(child: RdDisplayText(_title(g), size: 40, align: TextAlign.center, maxLines: 1)),
-            const SizedBox(height: 4),
-            Text(k.taglines[g.gameId]?.of(lang) ?? _tagline(g),
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
-            if (preview != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: RdKitImage(preview, width: w - 32, height: (w - 32) * 0.72, fit: BoxFit.cover),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 6),
-              child: Text(k.abouts[g.gameId]?.of(lang) ?? _about(g), textAlign: TextAlign.center, style: TextStyle(color: p.text, fontSize: 17, height: 1.4)),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
-              child: RdGlossButton(d.play.of(lang), buttonKey: const ValueKey('rd-detail-play'), onTap: () => _push((c) => _selectPage(g))),
-            ),
-          ]);
-        }),
-      );
-    });
-  }
-
-  /// Detay sayfasının ek eylemleri (Nasıl Oynanır, İstatistik, Başarımlar,
-  /// Oyun Menüsü): zengin paketli merkezde "…" düğmesinden açılır.
-  Future<void> _detailMore(BuildContext c, GameConfig g) => showModalBottomSheet<void>(
-        context: c,
-        backgroundColor: p.card.last,
-        showDragHandle: true,
-        builder: (sc) => _scoped(SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final b in d.detailBoxes)
-              ListTile(
-                leading: Icon(b.icon, color: const Color(0xFFFFC83A)),
-                title: Text(b.label.of(lang), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
-                onTap: () {
-                  Navigator.pop(sc);
-                  _detailAct(c, g, b.act);
-                },
-              ),
-            ListTile(
-              leading: const Icon(Icons.apps_rounded, color: Color(0xFFFFC83A)),
-              title: Text(rx.t('game_menu'), style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
-              onTap: () {
-                Navigator.pop(sc);
-                _open(g);
-              },
-            ),
-          ]),
-        )),
-      );
 
   Future<void> _detailAct(BuildContext c, GameConfig g, RdAct act) async {
     switch (act) {
