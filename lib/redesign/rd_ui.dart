@@ -773,7 +773,6 @@ class RdTile extends StatelessWidget {
                           )
                         : IconButton(
                             key: tileKey == null ? null : ValueKey('${(tileKey as ValueKey).value}-fav'),
-                            tooltip: fav! ? 'Favorilerden çıkar' : 'Favorilere ekle',
                             visualDensity: VisualDensity.compact,
                             onPressed: onFav,
                             icon: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -2054,7 +2053,6 @@ class RdArtTile extends StatelessWidget {
                       right: 0,
                       child: IconButton(
                         key: tileKey is ValueKey ? ValueKey('${(tileKey as ValueKey).value}-fav') : null,
-                        tooltip: fav! ? 'Favorilerden çıkar' : 'Favorilere ekle',
                         visualDensity: VisualDensity.compact,
                         onPressed: onFav,
                         icon: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,

@@ -2297,6 +2297,27 @@ class _RdGameShellState extends State<ApprovedHubShell> {
       if (!kids && Online.instance.available)
         row('rd-account-row', Icons.account_circle_rounded, sx(lang, 'Account and cloud save'),
             () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AccountScreen(lang: lang)))),
+      // Cihaz desteği olan merkezlerde TV kumandası (her merkezde aynı koşul).
+      if (tvRemoteAvailable(hub.hubId, tv: TvMode.isTv, platform: defaultTargetPlatform))
+        RdRow(
+          rowKey: const ValueKey('drawer-tv-remote'),
+          art: Icon(TvMode.isTv ? Icons.phonelink_rounded : Icons.settings_remote_rounded, color: p.button.first),
+          title: tvTx(lang, TvMode.isTv ? 'Use phone as remote' : 'TV remote'),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => TvMode.isTv ? TvRemoteHostScreen(lang: lang, name: hub.localized(hub.title, lang)) : TvRemotePadScreen(lang: lang),
+          )),
+        ),
+      // Çocuk merkezi: ebeveyn paneli (süre sınırı) ebeveyn kapısının arkasında.
+      if (kids)
+        RdRow(
+          rowKey: const ValueKey('drawer-parent-dashboard'),
+          art: Icon(Icons.family_restroom_rounded, color: p.button.first),
+          title: ktTx('kt_title', lang),
+          onTap: () async {
+            if (!await parentalGateFor(context, lang) || !mounted) return;
+            await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ParentDashboard(lang: lang, gameTitle: _gameTitle(hub, lang))));
+          },
+        ),
       row('rd-legal-row', Icons.gavel_rounded, rdLegalTx('legal', lang), _openLegal),
       // Çocuk merkezinde çapraz tanıtım yok.
       if (!kids && rdMoreAppsAvailable(d)) row('rd-more-apps-row', Icons.apps_rounded, rx.t('other_apps'), _openMoreApps),
