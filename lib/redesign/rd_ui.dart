@@ -1099,8 +1099,8 @@ class RdNavBar extends StatelessWidget {
 extension _RdNavKit on RdNavBar {
   /// Zengin paket: tam genişlik koyu çubuk, ince üst çizgi, Keşfet büyüteç.
   Widget _kit(BuildContext context, RdPalette p) {
-    const icons = [Icons.home_rounded, Icons.search_rounded, Icons.layers_rounded, Icons.person_rounded];
-    const outline = [Icons.home_outlined, Icons.search_rounded, Icons.layers_outlined, Icons.person_outline_rounded];
+    const icons = [Icons.home_rounded, Icons.explore_rounded, Icons.layers_rounded, Icons.person_rounded];
+    const outline = [Icons.home_outlined, Icons.explore_outlined, Icons.layers_outlined, Icons.person_outline_rounded];
     return Container(
       padding: EdgeInsets.fromLTRB(4, 8, 4, 6 + MediaQuery.paddingOf(context).bottom),
       decoration: BoxDecoration(
