@@ -1954,6 +1954,9 @@ class RdArtTile extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
   final bool? fav;
+
+  /// Kalbe dokununca favori ekler/çıkarır (verilmezse kalp yalnız gösterge).
+  final VoidCallback? onFav;
   final Key? tileKey;
   final double radius;
   final Alignment textAlign;
@@ -1964,6 +1967,7 @@ class RdArtTile extends StatelessWidget {
       required this.title,
       required this.onTap,
       this.fav,
+      this.onFav,
       this.tileKey,
       this.radius = 16,
       this.textAlign = Alignment.bottomCenter,
@@ -2037,12 +2041,25 @@ class RdArtTile extends StatelessWidget {
                       ]),
                     ),
                   ),
-                  if (fav != null)
+                  if (fav != null && onFav == null)
                     Positioned(
                       bottom: 6,
                       right: 6,
                       child: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                           color: fav! ? const Color(0xFFFF4D5E) : Colors.white, size: 22, shadows: const [Shadow(blurRadius: 6, color: Colors.black)]),
+                    ),
+                  if (fav != null && onFav != null)
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: IconButton(
+                        key: tileKey is ValueKey ? ValueKey('${(tileKey as ValueKey).value}-fav') : null,
+                        tooltip: fav! ? 'Favorilerden çıkar' : 'Favorilere ekle',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onFav,
+                        icon: Icon(fav! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            color: fav! ? const Color(0xFFFF4D5E) : Colors.white, size: 22, shadows: const [Shadow(blurRadius: 6, color: Colors.black)]),
+                      ),
                     ),
                 ]),
               ),

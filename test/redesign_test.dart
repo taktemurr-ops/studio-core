@@ -284,6 +284,51 @@ void main() {
           expect(find.byKey(ValueKey('rd-$screen')), findsOneWidget, reason: screen);
           _noError(tester, screen);
         }
+        // 15 merkezde aynı düzen: ana sayfa başlığı merkezin adı, sağ üstte
+        // yalnız Mağaza; öne çıkan + en çok 4 oyun.
+        final home = find.byKey(const ValueKey('rd-home'));
+        expect(find.descendant(of: home, matching: find.text(lang == 'tr' ? 'Deneme Merkezi' : 'Test Hub')), findsOneWidget);
+        expect(find.byKey(const ValueKey('rd-shop-top')), findsOneWidget);
+        expect(find.descendant(of: home, matching: find.byIcon(Icons.notifications_rounded)), findsNothing);
+        expect(find.descendant(of: home, matching: find.byIcon(Icons.search_rounded)), findsNothing);
+        final homeTiles = find.descendant(
+            of: home, matching: find.byWidgetPredicate((w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('rd-tile-')));
+        expect(homeTiles.evaluate().length, inInclusiveRange(1, 4));
+        // Keşfet: Popüler + Tümü; kalp dokununca favori ekler.
+        await rdDebugOpen(ctx, 'explore');
+        await _settle(tester);
+        expect(find.text(lang == 'tr' ? 'Popüler' : 'Popular'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('rd-tile-oyun-a-fav')).first);
+        await _settle(tester);
+        // Koleksiyon: sekmesiz tek liste (kalple kaydedilenler).
+        await rdDebugOpen(ctx, 'collection');
+        await _settle(tester);
+        expect(find.byType(RdTabs), findsNothing);
+        expect(find.byKey(const ValueKey('rd-saved-oyun-a')), findsOneWidget);
+        // Profil: aynı satırlar aynı sırayla; ayarlar yalnız dişliden.
+        await rdDebugOpen(ctx, 'profile');
+        await _settle(tester);
+        expect(find.byKey(const ValueKey('rd-settings-top')), findsOneWidget);
+        const rows = [
+          'rd-shop-row', 'rd-missions-row', 'rd-achievements-row', 'rd-tournament-row',
+          'rd-account-row', 'rd-legal-row', 'rd-more-apps-row',
+        ];
+        final kidsHub = id == 'merkez-egitici-ve-cocuk';
+        for (final k in rows) {
+          final want = k == 'rd-account-row' || (kidsHub && k == 'rd-more-apps-row') ? findsNothing : findsOneWidget;
+          expect(find.byKey(ValueKey(k)), want, reason: k);
+        }
+        var y = -1.0;
+        for (final k in rows) {
+          final f = find.byKey(ValueKey(k));
+          if (f.evaluate().isEmpty) continue;
+          final dy = tester.getTopLeft(f).dy;
+          expect(dy, greaterThan(y), reason: k);
+          y = dy;
+        }
+        await rdDebugOpen(ctx, 'home');
+        await _settle(tester);
+        _noError(tester, 'layout');
         for (final screen in ['detail', 'select', 'result', 'special']) {
           await tester.runAsync(() => rdDebugOpen(ctx, screen));
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
