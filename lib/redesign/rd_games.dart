@@ -444,6 +444,10 @@ class _RdGameShellState extends State<ApprovedHubShell> {
     unawaited(_load());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // Kart görselleri önceden çözülür: Keşfet ve detayda boş kutu görünmez.
+      for (final a in {...?_pack?.tiles.values, ...?_pack?.detailArt.values}) {
+        unawaited(precacheImage(AssetImage(a), context).catchError((Object _) {}));
+      }
       // Giriş ekranı karşılamayı üstlenir; eski tanıtım bir daha açılmaz.
       unawaited(_b.write('hub.guide.v1', '1'));
       if (kids) return;
